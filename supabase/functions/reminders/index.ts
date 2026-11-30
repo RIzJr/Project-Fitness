@@ -7,7 +7,9 @@ import webpush from "npm:web-push@3.6.7";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-cron-secret", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const CONTACT = "mailto:rizalitojrmangilit@yahoo.com";
-export const DEF = { food: { on: false, time: "19:00" }, ready: { on: false, time: "09:00" }, plan: { on: false, time: "17:00" }, gym: { on: false, time: "08:00", days: null as number[] | null }, idle: { on: true, mins: 45 }, sleep: { on: false, plan: null as any } };
+export const DEF = { food: { on: false, time: "19:00" }, ready: { on: false, time: "09:00" }, plan: { on: false, time: "17:00" }, gym: { on: false, time: "08:00", days: null as number[] | null }, idle: { on: true, mins: 45 }, sleep: { on: false, plan: null as any }, water: { on: false, from: "09:00", to: "20:00", every: 2 }, habits: { on: false, time: "20:00" } };
+// same wording as the app (WATER_LINES / habitsMsg in index.html)
+export const WATER_LINES = [["Water break 💧", "Have a glass of water now. Little and often adds up."], ["Time to top up 💧", "A glass of water now helps your energy and focus."], ["Hydration check 💧", "Grab a glass of water before you carry on."], ["Sip, sip 💧", "Another glass of water gets you closer to today's goal."]];
 // the kind training nudge: same wording as the app (GYM_LINES in index.html), picked by date
 const GYM_LINES = [
   ["{hi}, {n}! 💪", "{s} is ready for you. Future you is already grateful."],
@@ -34,7 +36,7 @@ export function localParts(tz: string, now: Date) {
 const toMins = (t: string) => { const [h, m] = String(t || "").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
 
 // Which reminders are due for one person right now (pure, so it can be tested)
-export function decide(o: { cfg: any; tz: string; now: Date; day: any; ready: any; plansToday: any[]; doneIds: Set<string>; active: any; sent: Set<string>; trainedToday?: boolean; usualDays?: number[]; name?: string }) {
+export function decide(o: { cfg: any; tz: string; now: Date; day: any; ready: any; plansToday: any[]; doneIds: Set<string>; active: any; sent: Set<string>; trainedToday?: boolean; usualDays?: number[]; name?: string; habits?: string[] }) {
   const L = localParts(o.tz, o.now), R = { ...DEF, ...(o.cfg || {}) }, out: any[] = [];
   const due = (c: any) => c && c.on && L.mins >= toMins(c.time) && L.mins < toMins(c.time) + 60;
   if (due(R.food) && !(o.day && o.day.foods && o.day.foods.length) && !o.sent.has("food|" + L.date))
@@ -54,6 +56,23 @@ export function decide(o: { cfg: any; tz: string; now: Date; day: any; ready: an
   const SL = R.sleep && R.sleep.on && R.sleep.plan ? R.sleep.plan[L.date] : null;
   if (SL && SL.at && L.mins >= toMins(SL.at) && L.mins < toMins(SL.at) + 60 && !o.sent.has("sleep|" + L.date))
     out.push({ kind: "sleep", key: L.date, title: SL.title || "Wind down for bed 🌙", body: SL.body || "Time to start winding down for bed.", url: "./?go=sleep" });
+  // water: every few hours between from and to, until a water habit is ticked today
+  const ticked = (h: string) => !!(o.day && o.day.habits && o.day.habits[h]);
+  const H = Array.isArray(o.habits) ? o.habits : [], wh = H.find(h => /water|hydrat|drink|litre/i.test(h));
+  const W = { ...DEF.water, ...(R.water || {}) };
+  if (W.on && !(wh && ticked(wh))) {
+    const a = toMins(W.from), b = toMins(W.to), e = Math.max(1, +W.every || 2) * 60;
+    for (let m = a, k = 0; m <= b && k < 8; m += e, k++) {
+      const key = L.date + "|" + m;
+      if (L.mins >= m && L.mins < m + 30 && !o.sent.has("water|" + key)) { const w = WATER_LINES[k % WATER_LINES.length]; out.push({ kind: "water", key, title: w[0], body: w[1], url: "./?go=food" }); break; }
+    }
+  }
+  // habits: in the evening, if any of today's habits aren't ticked
+  const HB = { ...DEF.habits, ...(R.habits || {}) }, left = H.filter(h => !ticked(h));
+  if (HB.on && H.length && left.length && due(HB) && !o.sent.has("habits|" + L.date)) {
+    const names = left.length <= 2 ? left.join(" and ") : left.slice(0, 2).join(", ") + ` and ${left.length - 2} more`;
+    out.push({ kind: "habits", key: L.date, title: `${left.length} habit${left.length === 1 ? "" : "s"} to go 🌱`, body: `${names} ${left.length === 1 ? "is" : "are"} left for today. Tick ${left.length === 1 ? "it" : "them"} off to make it a perfect day.`, url: "./?go=food" });
+  }
   if (R.idle && R.idle.on && o.active && o.active.last && o.now.getTime() - o.active.last > (+R.idle.mins || 45) * 60000 && !o.sent.has("idle|" + o.active.started))
     out.push({ kind: "idle", key: String(o.active.started), title: "Still training?", body: `Your workout has had no activity for ${Math.round((o.now.getTime() - o.active.last) / 60000)} min. Tap to finish and save it, or keep going.`, url: "./?go=train" });
   return out;
@@ -101,7 +120,7 @@ export async function run(sb: any, push: any, now = new Date()) {
       usualDays = Object.keys(cnt).filter(k => cnt[+k] >= 2).map(Number);
     }
     const { data: prof } = await sb.from("docs").select("data").eq("user_id", uid).eq("id", "profile").maybeSingle();
-    const due = decide({ cfg: settings.reminders, tz, now, day: get("day_" + L.date), ready: get("ready_" + L.date), plansToday, doneIds, active: get("active"), sent, trainedToday, usualDays, name: prof && prof.data ? prof.data.name : "" });
+    const due = decide({ cfg: settings.reminders, tz, now, day: get("day_" + L.date), ready: get("ready_" + L.date), plansToday, doneIds, active: get("active"), sent, trainedToday, usualDays, name: prof && prof.data ? prof.data.name : "", habits: Array.isArray(settings.habits) ? settings.habits : [] });
     for (const d of due) {
       for (const s of list) {
         try { await push.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: d.title, body: d.body, tag: d.kind, url: d.url }), { TTL: 3600 }); sentCount++; }

@@ -438,6 +438,16 @@ details summary{cursor:pointer;color:var(--muted)}
 .set .done{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:18px;font-weight:700;line-height:1}
 .set .done[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 /* rest timer */
+.scanv .scanbox{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:#000;display:grid;place-items:center;margin:4px 0}
+.scanv video{width:100%;height:100%;object-fit:cover;display:block}
+.scanaim{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.scanaim i{width:78%;max-width:360px;aspect-ratio:2.2/1;border:3px solid var(--accent);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.scanaim i::after{content:"";display:block;height:2px;margin:calc(22%) 8% 0;background:var(--accent);opacity:.8;animation:scanln 1.6s ease-in-out infinite alternate}
+@keyframes scanln{to{transform:translateY(60px)}}@media (prefers-reduced-motion:reduce){.scanaim i::after{animation:none}}
+.scanerr{display:flex;flex-direction:column;gap:6px;padding:24px;text-align:center;color:#fff}
+.scanmsg{text-align:center;margin:6px 0}.scantype{gap:8px;flex-wrap:nowrap}.scantype input{flex:1}
+.hbstreak{display:flex;flex-direction:column;gap:6px;margin-top:10px}.hbbadges{display:flex;flex-wrap:wrap;gap:6px}
+.hbb{font-size:12px;padding:4px 9px;border-radius:99px;border:1px dashed var(--line);color:var(--muted)}.hbb.on{border:1px solid var(--accent);color:var(--fg);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .cfocus .cfbody{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 6px 12px;-webkit-overflow-scrolling:touch}
 .cftime{font-family:var(--display);font-size:76px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cfocus.paused .cftime{opacity:.55}
@@ -782,10 +792,10 @@ function renderToday(){
     <button class="tp-row" data-act="addTo" data-m="${nextMeal[0]}" data-focus="1"><span class="spread"><b>Protein</b><span class="muted">${pL>0?`<b class="fg">${pL} g</b> to go of ${+tg.protein||0} g`:`<b class="fg">Hit</b> · ${Math.round(tot.protein)} g`}</span></span>${bar(tot.protein,+tg.protein,"var(--protein)")}</button>
     <span class="small muted">Carbs ${Math.round(tot.carbs)}/${+tg.carbs||0} g · Fat ${Math.round(tot.fat)}/${+tg.fat||0} g · <button class="linkbtn" data-act="targets">${S.showTargets?"Done":"Targets"}</button></span>
     ${S.showTargets?renderTargets():""}
-    ${S.editHabits?renderHabitEditor():hchips}</section>`;
+    ${S.editHabits?renderHabitEditor():hchips+habitStreakLine()}</section>`;
   const upNext=isToday&&!S.editHabits?(()=>{const left=MEALS.filter(([k])=>!(d.foods||[]).some(f=>f.meal===k)&&k!=="snacks").length||1,per=pL>0?Math.round(pL/left):0;
     return `<button class="upnext" data-act="addTo" data-m="${nextMeal[0]}" data-focus="1"><span><span class="label">Up next</span><b>Log ${nextMeal[1].toLowerCase()}${NUM()&&per?` · aim for ${per} g protein`:""}</b></span><span class="acc">+ Log</span></button>`})():"";
-  const habitTiles=NUM()?"":`<section class="panel">${S.editHabits?renderHabitEditor():hchips}</section>`;
+  const habitTiles=NUM()?"":`<section class="panel">${S.editHabits?renderHabitEditor():hchips+habitStreakLine()}</section>`;
   return `${exampleBanner()}${isToday?backupBanner():""}
   ${isToday?todayHero(rsc):`<header class="top today-top"><div><div class="sub daynav2" style="margin:0 0 4px"><button data-act="prevDay" aria-label="Previous day">‹</button>${isToday?"":`<button data-act="nextDay" aria-label="Next day">›</button>`}${PROF.list.length>1?esc(activeProf().name)+" · ":""}${isToday?fmtDay(S.day):"Viewing a past day"}${isToday&&dl?" · Week "+dl.pos+" of "+dl.every:""}${isToday&&planStreak().n?" · 🔥 "+planStreak().n+" in a row":""}</div><h1>${isToday?greeting():fmtDay(S.day).replace(/^\w+, /,"")}</h1></div>
     <div class="hdright"><button class="iconbtn" data-act="themeToggle" aria-label="Switch to ${curTheme()==="dark"?"light":"dark"} mode">${curTheme()==="dark"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>${isToday?(rsc!=null?`<button class="ready-mini" data-tab="recover" aria-label="Readiness ${rsc}, open Recover"><b>${rsc}</b><span>Readiness</span></button>`:`<button class="btn" data-act="rdPopOpen">Check in</button>`):""}
@@ -800,7 +810,7 @@ function renderToday(){
     <div class="mealpick" role="group" aria-label="Add to meal">${MEALS.map(([k,l])=>`<button data-act="addTo" data-m="${k}" aria-pressed="${(S.addTo||(S.addTo=defaultMeal()))===k}">${l}</button>`).join("")}</div>
     <div class="chiprow srctabs" role="tablist" aria-label="Search in">${SEARCH_SRC.map(([k,l])=>`<button class="qchip" role="tab" data-act="srcTab" data-v="${k}" aria-pressed="${(S.searchSrc||"all")===k}">${l}</button>`).join("")}</div>
     <form class="row" id="searchForm" style="flex-wrap:nowrap"><input id="q" aria-label="Search foods" placeholder="${({world:"Dish or cuisine, e.g. jollof, adobo, korean",menu:"e.g. Nando's chicken wrap, Big Mac",shop:"Product, brand or barcode",basic:"e.g. chicken breast, rice, banana"})[S.searchSrc]||"Food, restaurant item, brand or barcode"}" autocomplete="off" enterkeyhint="search"><button class="btn primary" type="submit" ${S.searching?"disabled":""} style="min-width:92px">${S.searching?'<span class="spin dark" aria-hidden="true"></span>':"Search"}</button></form>
-    <div class="row"><button class="btn" data-act="photo" ${S.searching?"disabled":""}>Scan barcode or label</button><button class="btn" data-act="newFood">Add manually</button></div>
+    <div class="row"><button class="btn" data-act="scanOpen" ${S.searching?"disabled":""}>Scan barcode</button><button class="btn" data-act="photo" ${S.searching?"disabled":""}>Photo</button><button class="btn" data-act="newFood">Add manually</button></div>
     ${quick}
     ${mealCard()}
     <div class="status${S.searching?" busy":""}" aria-live="polite">${S.searching?'<span class="spin" aria-hidden="true"></span>':""}<span class="msg">${esc(S.searchMsg)}</span>${S.searching?'<button class="btn ghost" data-act="cancelSearch" style="margin-left:auto">Cancel</button>':""}</div>
@@ -1237,7 +1247,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-11-30-1";
+const APP_VERSION="2026-11-30-2";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -1735,7 +1745,7 @@ const appUrl=()=>NATIVE?WEB_URL:location.origin+location.pathname;
 let nPerm=null;
 async function nativePermCheck(){const L=NPlug("LocalNotifications");if(!L)return null;try{nPerm=(await L.checkPermissions()).display}catch(e){}return nPerm}
 async function nativePermAsk(){const L=NPlug("LocalNotifications");if(!L)return "unsupported";try{nPerm=(await L.requestPermissions()).display;if(nPerm==="granted"){nativeDaily();return "on"}return "denied"}catch(e){return "error"}}
-const N_ID={rest:9001,idle:9002,food:1000,ready:1100,plan:1200,gym:1300,sleep:1400,pulse:1500};
+const N_ID={rest:9001,idle:9002,food:1000,ready:1100,plan:1200,gym:1300,sleep:1400,pulse:1500,water:1600,habits:1700};
 async function nCancel(ids){const L=NPlug("LocalNotifications");if(!L||!ids.length)return;try{await L.cancel({notifications:ids.map(id=>({id}))})}catch(e){}}
 async function nSchedule(list){const L=NPlug("LocalNotifications");if(!L||nPerm!=="granted"||!list.length)return;
   if(ANDROID)await andChannels();
@@ -1751,7 +1761,9 @@ async function nativeDaily(){if(!NATIVE||nPerm!=="granted"||S.lock||S.example)re
   const at=(day,tm)=>{const [h,m]=String(tm).split(":").map(Number),d=new Date(day+"T12:00:00");d.setHours(h||0,m||0,0,0);return d.getTime()};
   const ups=upcomingPlans(),trained=ofType("workout").some(w=>w.date===t);
   const SB=R.sleep.on?sleepBase():null,PN=pulseNudge();ids.push(N_ID.pulse);if(PN&&PN.at>now)L.push({id:N_ID.pulse,title:PN.title,body:PN.body,at:PN.at,go:"pulse"});
-  for(let i=0;i<7;i++){const day=addDays(t,i);ids.push(N_ID.food+i,N_ID.ready+i,N_ID.plan+i,N_ID.gym+i,N_ID.sleep+i);
+  for(let i=0;i<7;i++){const day=addDays(t,i);ids.push(N_ID.food+i,N_ID.ready+i,N_ID.plan+i,N_ID.gym+i,N_ID.sleep+i,N_ID.habits+i);for(let k=0;k<8;k++)ids.push(N_ID.water+i*10+k);
+    if(R.water.on&&!waterDone(day))waterSlots(R.water).forEach((tm,k)=>{const w=at(day,tm);if(w>now){const m=WATER_LINES[(i*3+k)%WATER_LINES.length];L.push({id:N_ID.water+i*10+k,title:m[0],body:m[1],at:w,go:"food"})}});
+    if(R.habits.on&&habitList().length&&!perfectDay(day)&&at(day,R.habits.time)>now){const m=habitsMsg(day);L.push({id:N_ID.habits+i,title:m.title,body:m.body,at:at(day,R.habits.time),go:"food"})}
     if(R.sleep.on){const N=sleepNight(day,SB),w=nightDate(N,N.wind).getTime(),m=sleepMsg(N,day,i===0?sleepTip(day):null);if(w>now)L.push({id:N_ID.sleep+i,title:m.title,body:m.body,at:w,go:"sleep"})}
     if(R.food.on){const d=S.docs["day_"+day];if(!(d&&d.foods&&d.foods.length)&&at(day,R.food.time)>now)L.push({id:N_ID.food+i,title:"Log today's food 🍽️",body:"Nothing logged yet today. A quick log keeps you on track.",at:at(day,R.food.time),go:"food"})}
     if(R.ready.on&&!S.docs["ready_"+day]&&at(day,R.ready.time)>now)L.push({id:N_ID.ready+i,title:"Morning check-in ⚡",body:"30 seconds: how did you sleep and how do you feel?",at:at(day,R.ready.time),go:"ready"});
@@ -1899,6 +1911,39 @@ function todayBody(){const I=heroInfo(),t=todayKey(),ws=weekStart(),G=myGoals()[
     ${isCoach()?trainClientRow():""}
     ${aheadInfo()?`<button class="duerow" data-tab="train"><span><b>You're ahead of schedule</b><span class="small muted" style="display:block">Bring your programme forward so it carries on from when you train</span></span><span style="color:var(--accent);font-weight:800">›</span></button>`:""}
     ${ciDue?`<button class="duerow" data-act="goCheckin"><span><b>Weekly check-in due Sunday</b><span class="small muted" style="display:block">Weight, photos and how the week felt · 2 min</span></span><span style="color:var(--accent);font-weight:800">›</span></button>`:""}`}
+/* ---------- habits: perfect days, streak and badges ----------
+   A perfect day = every habit on the list ticked (the day doc keeps allHabits:true from the moment it happens; older days count
+   if all of today's habits were ticked). Ticking the last habit celebrates (confetti, haptic, toast) and awards streak badges. */
+const HB_BADGES=[[3,"3-day streak"],[7,"One week"],[14,"Two weeks"],[30,"30 days"],[60,"60 days"],[100,"100 days"],[365,"A whole year"]];
+const habitList=()=>settings().habits||[];
+function habitsAll(day){const H=habitList(),d=S.docs["day_"+day];return H.length>0&&!!d&&H.every(h=>d.habits&&d.habits[h])}
+const perfectDay=day=>{const d=S.docs["day_"+day];return !!d&&(!!d.allHabits||habitsAll(day))};
+function habitStreak(){const t=todayKey();let n=0;for(let i=perfectDay(t)?0:1;i<800;i++){if(perfectDay(addDays(t,-i)))n++;else break}
+  const days=Object.keys(S.docs).filter(k=>k.startsWith("day_")&&perfectDay(k.slice(4))).map(k=>k.slice(4)).sort();let best=0,run=0;
+  days.forEach((d,j)=>{run=j&&addDays(days[j-1],1)===d?run+1:1;best=Math.max(best,run)});return {n,best:Math.max(best,n),today:perfectDay(t)}}
+const habitBadges=()=>(S.docs.badges&&S.docs.badges.got)||{};
+function habitStreakLine(){const H=habitList();if(!H.length)return"";const st=habitStreak(),got=habitBadges(),next=HB_BADGES.find(([n])=>!got["hab"+n]&&n>st.n);
+  const done=H.filter(h=>(dayDoc(S.day).habits||{})[h]).length;
+  return `<div class="hbstreak">${st.today?`<b>🔥 ${st.n}-day perfect streak</b>`:st.n?`<b>🔥 ${st.n}-day streak</b> <span class="small muted">${H.length-done} to go today to keep it</span>`:`<span class="small muted">Tick every habit to start a perfect-day streak</span>`}
+    <div class="hbbadges" aria-label="Habit badges">${HB_BADGES.filter(([n])=>got["hab"+n]).map(([n,l])=>`<span class="hbb on" title="Earned ${esc(got["hab"+n])}">🏅 ${l}</span>`).join("")}${next?`<span class="hbb">Next: ${next[1]} · ${next[0]-st.n} day${next[0]-st.n===1?"":"s"} to go</span>`:""}</div></div>`}
+function habitCelebrate(){const st=habitStreak(),got={...habitBadges()},t=todayKey();const fresh=HB_BADGES.filter(([n])=>st.n>=n&&!got["hab"+n]);
+  fresh.forEach(([n])=>{got["hab"+n]=t});if(fresh.length)save("badges",{...(S.docs.badges||{}),type:"badges",got});
+  buzz(25);setTimeout(()=>buzz(40),140);confetti();
+  const b=fresh[fresh.length-1];toast(b?`🏅 New badge: ${b[1]}! Every habit done, ${st.n} days in a row.`:`Every habit done today 🎉${st.n>1?` · 🔥 ${st.n}-day streak`:""}`)}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas"),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  c.className="confetti";c.width=W*dpr;c.height=H*dpr;c.setAttribute("aria-hidden","true");document.body.appendChild(c);const x=c.getContext("2d");x.scale(dpr,dpr);
+  const cols=["#D4FF3A","#7CC8FF","#FF7A59","#B98CFF","#FFFFFF"],P=Array.from({length:110},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,w:5+Math.random()*5,h:8+Math.random()*7,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();(function f(now){const k=(now-t0)/1000;x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-k/2.4);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(k<2.4)requestAnimationFrame(f);else c.remove()})(t0)}
+// water and habit reminders
+const WATER_LINES=[["Water break 💧","Have a glass of water now. Little and often adds up."],["Time to top up 💧","A glass of water now helps your energy and focus."],["Hydration check 💧","Grab a glass of water before you carry on."],["Sip, sip 💧","Another glass of water gets you closer to today's goal."]];
+const waterHabit=()=>habitList().find(h=>/water|hydrat|drink|litre/i.test(h));
+const waterDone=day=>{const h=waterHabit(),d=S.docs["day_"+day];return !!(h&&d&&d.habits&&d.habits[h])};
+function waterSlots(W){const toM=t=>{const [h,m]=String(t).split(":").map(Number);return (h||0)*60+(m||0)},a=toM(W.from),b=toM(W.to),e=Math.max(1,+W.every||2)*60,out=[];for(let m=a;m<=b&&out.length<8;m+=e)out.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return out}
+function habitsMsg(day){const H=habitList(),d=S.docs["day_"+day]||{},left=H.filter(h=>!(d.habits||{})[h]),st=habitStreak();
+  if(day!==todayKey()||!left.length)return {title:"Check your habits 🌱",body:"Tick off today's habits to make it a perfect day."};
+  const names=left.length<=2?left.join(" and "):left.slice(0,2).join(", ")+` and ${left.length-2} more`;
+  return {title:`${left.length} habit${left.length===1?"":"s"} to go 🌱`,body:`${names} ${left.length===1?"is":"are"} left for today. Tick ${left.length===1?"it":"them"} off to ${st.n?`keep your 🔥 ${st.n}-day streak`:"make it a perfect day"}.`}}
 /* ---------- programme status: missed sessions, streaks, finished programmes ---------- */
 const planMeta=()=>S.docs.planMeta||{type:"planMeta",skips:[],ack:[]};
 const planSkipped=id=>(planMeta().skips||[]).includes(id);
@@ -2570,7 +2615,7 @@ function render(){bumpDocs();
     vr.innerHTML=workoutPlayer();const np=vr.querySelector(".player"),key=wpScreenKey();S._wpKey=key;
     if(np){wpWrapFoot(np);np.scrollTop=S._wpScroll[key]||0;if(fk){const el=np.querySelector(fk);if(el){el.focus({preventScroll:true});try{if(sel!=null)el.setSelectionRange(sel,sel)}catch(e){}}}wpPinFoot()}
     document.getElementById("restbar").hidden=true;cfMini();return}
-  document.getElementById("viewerRoot").innerHTML=S.tab==="you"&&S.youView==="body"?photoViewer():S.routine?routineRunner():S.cLive&&S.cFocus?cardioFocus():"";cfMini();if(S.cLive&&S.cFocus)setTimeout(hrPaint,0);if(S.pwShow&&!document.querySelector(".pwwrap"))S.pwShow=false;if(document.documentElement.classList.contains("kb"))setTimeout(kbCheck,0);
+  document.getElementById("viewerRoot").innerHTML=S.tab==="you"&&S.youView==="body"?photoViewer():S.scan?scanView():S.routine?routineRunner():S.cLive&&S.cFocus?cardioFocus():"";cfMini();if(S.cLive&&S.cFocus)setTimeout(hrPaint,0);if(S.scan)scanAttach();if(S.pwShow&&!document.querySelector(".pwwrap"))S.pwShow=false;if(document.documentElement.classList.contains("kb"))setTimeout(kbCheck,0);
   renderTabs();
   const app=document.getElementById("app");
   const fe=document.activeElement, fid=fe&&fe.id, sel=fe&&fe.selectionStart;
@@ -2898,8 +2943,8 @@ function loadPhoto(file){const img=new Image(),url=URL.createObjectURL(file);
 
 /* ---------- rest timer ---------- */
 /* ---------- reminders: on this phone (while the app is open or in the background) and, once set up, real push notifications ---------- */
-const REM_DEF={food:{on:false,time:"19:00"},ready:{on:false,time:"09:00"},plan:{on:false,time:"17:00"},gym:{on:false,time:"08:00",days:null},idle:{on:true,mins:45},sleep:{on:false,goal:"keep",wake:"",wind:30}};
-const remCfg=()=>{const r=settings().reminders||{};return {food:{...REM_DEF.food,...r.food},ready:{...REM_DEF.ready,...r.ready},plan:{...REM_DEF.plan,...r.plan},gym:{...REM_DEF.gym,...r.gym},idle:{...REM_DEF.idle,...r.idle},sleep:{...REM_DEF.sleep,...r.sleep}}}
+const REM_DEF={food:{on:false,time:"19:00"},ready:{on:false,time:"09:00"},plan:{on:false,time:"17:00"},gym:{on:false,time:"08:00",days:null},idle:{on:true,mins:45},sleep:{on:false,goal:"keep",wake:"",wind:30},water:{on:false,from:"09:00",to:"20:00",every:2},habits:{on:false,time:"20:00"}};
+const remCfg=()=>{const r=settings().reminders||{};return {food:{...REM_DEF.food,...r.food},ready:{...REM_DEF.ready,...r.ready},plan:{...REM_DEF.plan,...r.plan},gym:{...REM_DEF.gym,...r.gym},idle:{...REM_DEF.idle,...r.idle},sleep:{...REM_DEF.sleep,...r.sleep},water:{...REM_DEF.water,...r.water},habits:{...REM_DEF.habits,...r.habits}}}
 /* ---------- bedtime: worked out from the person's own sleep data ----------
    lights out = wake time − (sleep need ÷ how efficiently they sleep). Wake time = the one they set, else their usual from the watch (weekdays and
    weekends separately), else 07:00. Sleep need = sleepNeed() (8 h + a little after hard days + catch-up after short nights; adults need 7+ h, Watson 2015).
@@ -2981,6 +3026,8 @@ function scheduleReminders(){clearTimeout(scheduleReminders._d);scheduleReminder
   if(R.food.on&&!NATIVE)add(at(R.food.time),()=>{const d=S.docs["day_"+todayKey()];if(!(d&&d.foods&&d.foods.length)&&!remSent("food|"+today)){markRem("food|"+today);showNote("Log today's food 🍽️","Nothing logged yet today. A quick log keeps you on track.","food","./?go=food")}});
   if(R.ready.on&&!NATIVE)add(at(R.ready.time),()=>{if(!S.docs["ready_"+todayKey()]&&!remSent("ready|"+today)){markRem("ready|"+today);showNote("Morning check-in ⚡","30 seconds: how did you sleep and how do you feel?","ready","./?go=ready")}});
   if(R.plan.on&&!NATIVE)add(at(R.plan.time),()=>{const p=upcomingPlans().find(x=>x.date===todayKey()&&!x.anyDay);if(p&&!S.draftWorkout&&!remSent("plan|"+today)){markRem("plan|"+today);showNote("Today's session is ready 💪",(p.name||"Your coach's session")+" is waiting. Press Start and everything is set up.","plan","./?go=train")}});
+  if(R.water.on&&!NATIVE)waterSlots(R.water).forEach(tm=>add(at(tm),()=>{if(!waterDone(todayKey())&&!remSent("water|"+today+"|"+tm)){markRem("water|"+today+"|"+tm);const m=WATER_LINES[Math.floor(Math.random()*WATER_LINES.length)];showNote(m[0],m[1],"water","./?go=food")}}));
+  if(R.habits.on&&!NATIVE)add(at(R.habits.time),()=>{if(habitList().length&&!perfectDay(todayKey())&&!remSent("habits|"+today)){markRem("habits|"+today);const m=habitsMsg(todayKey());showNote(m.title,m.body,"habits","./?go=food")}});
   if(R.sleep.on&&!NATIVE){const N=sleepNight(today),w=nightDate(N,N.wind).getTime()-now.getTime();add(w,()=>{if(!remSent("sleep|"+today)){markRem("sleep|"+today);const m=sleepMsg(N,today,sleepTip(today));showNote(m.title,m.body,"sleep","./?go=sleep")}})}
   const dw=S.draftWorkout;if(R.idle.on&&dw&&dw.lastAct)add(dw.lastAct+R.idle.mins*60000-now.getTime()+1000,()=>{const d=S.draftWorkout;if(!d||idleMins()<R.idle.mins)return;
     if(document.hidden){if(!remSent("idle|"+d.started)){markRem("idle|"+d.started);showNote("Still training?",`Your workout has had no activity for ${Math.round(idleMins())} min. Tap to finish and save it, or keep going.`,"idle","./?go=train")}}else{S.idlePrompt=true;render()}});
@@ -3015,6 +3062,11 @@ function setReminders(){const R=remCfg(),perm=NATIVE?(nPerm==="granted"?"granted
       <span class="label">Days</span><div class="row" style="gap:4px">${[1,2,3,4,5,6,0].map(d=>`<button class="qchip" data-act="gymDay" data-v="${d}" aria-pressed="${gymDays().includes(d)}" style="min-width:42px">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d]}</button>`).join("")}</div>
       <span class="small muted">${Array.isArray(R.gym.days)&&R.gym.days.length?"Your chosen days, plus any day with a planned session.":"Picked from your planned sessions and the days you usually train. Tap to choose your own."} Example: “${esc(gymMsg(todayKey(),(upcomingPlans()[0]||{}).name,R.gym.time).title)} ${esc(gymMsg(todayKey(),(upcomingPlans()[0]||{}).name,R.gym.time).body)}”</span></div>`:""}
     ${R.gym.on?"":row("plan","Coach's planned session","On days with a session, if not started by",`<input type="time" data-act="remTime" data-k="plan" value="${R.plan.time}">`)}
+    ${row("water","Drink water","A nudge every few hours, until you tick your water habit","")}
+    ${R.water.on?`<div class="row" style="gap:8px;padding:0 0 6px 34px;flex-wrap:wrap;align-items:center"><span class="small">From</span><input type="time" data-act="remWater" data-k="from" value="${R.water.from}" style="width:auto"><span class="small">to</span><input type="time" data-act="remWater" data-k="to" value="${R.water.to}" style="width:auto">
+      <div class="row" style="gap:6px" role="group" aria-label="How often">${[1,2,3].map(h=>`<button class="qchip" data-act="remWaterEvery" data-v="${h}" aria-pressed="${+R.water.every===h}">Every ${h} h</button>`).join("")}</div>
+      ${waterHabit()?"":`<span class="small muted">Tip: add a water habit (Today › Habits) so the reminders stop once you've had enough.</span>`}</div>`:""}
+    ${row("habits","Habits","If any of today's habits aren't ticked by",`<input type="time" data-act="remTime" data-k="habits" value="${R.habits.time}">`)}
     ${row("sleep","Bedtime reminder","A wind-down nudge at the right time for the sleep you need","")}
     ${R.sleep.on?sleepPanel():""}
     ${row("idle","Workout left running","If a session has no activity for",`<select data-act="remMins">${[20,30,45,60,90].map(n=>`<option value="${n}" ${R.idle.mins===n?"selected":""}>${n} min</option>`).join("")}</select>`)}
@@ -4366,7 +4418,46 @@ function mergeResults(lists){const seen=new Set(),off=[],us=[];
   lists.forEach(l=>(l||[]).forEach(x=>{const k=(x.name+"|"+x.kcal).toLowerCase();if(seen.has(k))return;seen.add(k);(x.src==="USDA"?us:off).push(x)}));
   // UK products first, then USDA's generic foods
   const a=off.slice(0,6),b=us.slice(0,10-a.length);return a.concat(b,off.slice(6,10-b.length)).slice(0,10)}
-async function readBarcode(img){if(!("BarcodeDetector" in window))return null;try{const bd=new BarcodeDetector();const bmp=await createImageBitmap(img);const c=await bd.detect(bmp);return c[0]&&c[0].rawValue||null}catch(e){return null}}
+/* Barcode scanning. The phone's own BarcodeDetector where it has one that reads EAN (Android), else ZXing in WebAssembly
+   (vendor/barcode-ponyfill.js + vendor/zxing_reader.wasm, loaded on first use). iPhones have no BarcodeDetector, which is why
+   scanning used to fail there. Live camera view: scanView() in #viewerRoot, scanOpen/scanClose/scanLoop; photo fallback: readBarcode(). */
+const BC_FORMATS=["ean_13","ean_8","upc_a","upc_e","code_128"];
+let bcDetP=null;
+function bcDetector(){return bcDetP||(bcDetP=(async()=>{
+  try{if("BarcodeDetector" in window){const f=await BarcodeDetector.getSupportedFormats();if(f.includes("ean_13"))return new BarcodeDetector({formats:BC_FORMATS.filter(x=>f.includes(x))})}}catch(e){}
+  await loadScript("vendor/barcode-ponyfill.js");const A=window.BarcodeDetectionAPI;
+  await A.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith(".wasm")?new URL("vendor/"+p,location.href).href:pre+p},fireImmediately:true});
+  return new A.BarcodeDetector({formats:BC_FORMATS})})().catch(e=>{bcDetP=null;throw e}))}
+// product barcodes carry a check digit: only accept a read that adds up, so a half-seen code never searches for the wrong food
+function bcValid(c){c=String(c||"").replace(/\D/g,"");if(!/^(\d{8}|\d{12,14})$/.test(c))return c.length>=6&&c.length<=20?c:null;
+  const d=c.split("").map(Number),chk=d.pop();let sum=0;d.reverse().forEach((x,i)=>{sum+=x*(i%2?1:3)});return (10-sum%10)%10===chk?c:null}
+async function readBarcode(img){try{const det=await bcDetector();let src=img;try{src=await createImageBitmap(img)}catch(e){}
+  const c=await det.detect(src);for(const x of c||[]){const v=bcValid(x.rawValue);if(v)return v}return null}catch(e){return null}}
+const SC={stream:null,timer:null,busy:false};
+function scanView(){const st=S.scan||{};
+  return `<div class="viewer scanv" role="dialog" aria-label="Scan a barcode"><div class="vbar"><b>Scan a barcode</b><button class="btn" data-act="scanClose">Close</button></div>
+    <div class="scanbox">${st.err?`<div class="scanerr"><b>${esc(st.err)}</b><span class="small">You can take a photo of the barcode or type its numbers instead.</span></div>`:`<video id="scanVid" playsinline muted autoplay aria-label="Camera"></video><div class="scanaim" aria-hidden="true"><i></i></div>`}</div>
+    ${st.err?"":`<p class="small scanmsg" id="scanMsg" aria-live="polite">${esc(st.msg||"Point the camera at the barcode. It scans by itself.")}</p>`}
+    <form class="row scantype" id="scanForm"><input id="scanCode" inputmode="numeric" pattern="[0-9 ]*" placeholder="Or type the numbers" aria-label="Barcode numbers" autocomplete="off"><button class="btn primary" type="submit">Find</button></form>
+    <div class="vbar"><button class="btn" data-act="scanPhoto">Use a photo instead</button>${st.torch!=null?`<button class="btn" data-act="scanTorch" aria-pressed="${!!st.torch}">${st.torch?"Light off":"Light on"}</button>`:""}</div></div>`}
+async function scanOpen(){S.scan={msg:"Starting the camera…"};render();
+  bcDetector().catch(()=>{});
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("none");
+    SC.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+    if(!S.scan){scanStop();return}
+    const tr=SC.stream.getVideoTracks()[0];try{const caps=tr.getCapabilities&&tr.getCapabilities();if(caps&&caps.torch)S.scan.torch=false}catch(e){}
+    S.scan.msg="Point the camera at the barcode. It scans by itself.";render();scanAttach();
+    try{await bcDetector()}catch(e){S.scan.msg="The scanner didn't load. Check your connection, or type the numbers.";render();return}
+    clearInterval(SC.timer);SC.timer=setInterval(scanLoop,180)}
+  catch(e){S.scan={err:/NotAllowed|Permission|denied/i.test(e&&(e.name+e.message))?"Camera access is off for Project Fitness.":"The camera isn't available here."};
+    if(/NotAllowed|Permission|denied/i.test(e&&(e.name+e.message)))S.scan.err+=NATIVE?" Turn it on in your phone's Settings › Project Fitness › Camera.":" Allow the camera for this site in your browser settings.";render()}}
+function scanAttach(){const v=document.getElementById("scanVid");if(v&&SC.stream&&v.srcObject!==SC.stream){v.srcObject=SC.stream;v.play().catch(()=>{})}}
+function scanStop(){clearInterval(SC.timer);SC.timer=null;if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
+function scanClose(){scanStop();S.scan=null;render()}
+async function scanLoop(){const v=document.getElementById("scanVid");if(!S.scan||SC.busy||!v||v.readyState<2||!v.videoWidth)return;SC.busy=true;
+  try{const det=await bcDetector(),c=await det.detect(v);for(const x of c||[]){const code=bcValid(x.rawValue);if(code){scanFound(code);break}}}catch(e){}finally{SC.busy=false}}
+function scanFound(code){if(!S.scan)return;buzz(40);scanStop();S.scan=null;render();const q=document.getElementById("q");if(q)q.value=code;runSearch(code)}
+
 /* restaurant menus and world dishes live in foods.js, loaded on first search or in the background */
 let menuSearch=()=>[],worldSearch=()=>[],WORLD_DB=[];
 let foodsP=null;function loadFoods(){return foodsP||(foodsP=loadScript("foods.js").then(()=>{({menuSearch,worldSearch,WORLD_DB}=window.PFFOODS)}).catch(()=>{foodsP=null}))}
@@ -4453,6 +4544,10 @@ document.addEventListener("click",e=>{
       S.editHabits=null;save("settings",st);if(moved){Object.keys(oh).forEach(k=>{if(!(k in nh)&&!H.some(h=>h.old===k&&h.old!==h.name))nh[k]=oh[k]});x.habits=nh;save("day_"+S.day,x)}
       toast("Habits saved");break}
     case "photo":document.getElementById("photoIn").click();break;
+    case "scanOpen":scanOpen();break;
+    case "scanClose":scanClose();break;
+    case "scanPhoto":scanClose();document.getElementById("photoIn").click();break;
+    case "scanTorch":{const t=SC.stream&&SC.stream.getVideoTracks()[0];if(!t)break;S.scan.torch=!S.scan.torch;t.applyConstraints({advanced:[{torch:S.scan.torch}]}).catch(()=>{});render();break}
     case "mealQty":{const it=S.meal.items[+ds.i];it.qty=Math.max(0.5,r1(it.qty+(+ds.d)));render();break}
     case "clearMeal":S.meal=null;render();break;
     case "addMeal":{const items=S.meal.items.map(it=>({...it,...scaleFood(it.base,it.qty),meal:S.addTo}));S.meal=null;S.results=[];S.searchMsg="";const q=document.getElementById("q");if(q)q.value="";addFoodsToDay(items,"Added to "+mealName(S.addTo));break}
@@ -4523,6 +4618,7 @@ document.addEventListener("click",e=>{
     case "hqSave":{const h=S.healthDraft;if(HEALTH_Q.some(([k])=>!h[k])){toast("Answer each question with yes or no");break}if(!h.consent){toast("Tick the box to agree to your answers being stored");break}
       S.healthDraft=null;const rec=healthRecord(h);save("profile",{...(S.docs.profile||{type:"profile",name:activeProf().name}),health:rec});toast(rec.flagged?"Saved. Please check with your GP before increasing exercise":"Saved. All clear");break}
     case "hkConnect":hkConnect();break;
+    case "remWaterEvery":{const st=clone(settings()),R=remCfg();R.water.every=+ds.v;st.reminders=R;save("settings",st);scheduleReminders();break}
     case "restMusic":{const st=clone(settings());st.rest={...REST_DEF,...(st.rest||{}),music:ds.v};save("settings",st);break}
     case "restTone":{const st=clone(settings());st.rest={...REST_DEF,...(st.rest||{}),tone:ds.v};save("settings",st);unlockAudio();setTimeout(restSound,30);break}
     case "restTest":unlockAudio();setTimeout(restSound,30);break;
@@ -4779,7 +4875,7 @@ document.addEventListener("click",e=>{
       break}
     case "resumeWo":S.tab="train";S.woList=false;if(!S.wp)S.wp={step:0};wakeOn();render();window.scrollTo(0,0);break;
     case "goCardio":S.tab="train";S.trainView="cardio";render();window.scrollTo(0,0);break;
-    case "habitTap":{const x=editDay();x.habits=x.habits||{};x.habits[ds.h]=!x.habits[ds.h];save("day_"+S.day,x);if(x.habits[ds.h])buzz(20);break}
+    case "habitTap":{const x=editDay();x.habits=x.habits||{};const was=habitsAll(S.day);x.habits[ds.h]=!x.habits[ds.h];const H=habitList(),all=H.length>0&&H.every(h=>x.habits[h]);if(all)x.allHabits=true;else delete x.allHabits;save("day_"+S.day,x);if(x.habits[ds.h])buzz(20);if(all&&!was)habitCelebrate();scheduleReminders();break}
     case "openSettings":S.tab="settings";S.setPage=null;render();window.scrollTo(0,0);break;
     case "wpGo":S.wu=null;S.cdRun=null;S.cdAdd=false;S.hold=null;clearInterval(holdTick._i);S.wpRename=null;S.pick=null;S.wpOpen=null;S.demoOpen=null;S.wp.step=Math.max(0,+ds.v);S.wp.si=null;S.wpEnd=false;stopRest();render();window.scrollTo(0,0);break;
     case "wpList":S.woList=true;render();window.scrollTo(0,0);break;
@@ -4906,6 +5002,7 @@ document.addEventListener("change",e=>{const t=e.target,ds=t.dataset;
   if(ds.act==="shareNotes"){S.share={...(S.share||{weeks:8}),notes:t.checked};render()}
   if(ds.act==="hcNote"){const c=S.docs[ds.id];if(c)save(ds.id,{...c,hcNotes:{...(c.hcNotes||{}),[ds.v]:t.value}})}
   if(ds.act==="clientNotes"){const c=S.docs[ds.id];if(c)save(ds.id,{...c,notes:t.value})}
+  if(ds.act==="remWater"){const st=clone(settings()),R=remCfg();R.water[ds.k]=t.value||R.water[ds.k];st.reminders=R;save("settings",st);scheduleReminders()}
   if(ds.act==="remOn"||ds.act==="remTime"||ds.act==="remMins"){const st=clone(settings()),R=remCfg();if(ds.act==="remOn")R[ds.k].on=t.checked;else if(ds.act==="remTime")R[ds.k].time=t.value||R[ds.k].time;else R.idle.mins=+t.value;if(ds.k==="gym")R.plan={...R.plan,on:R.gym.on,time:R.gym.time};st.reminders=R;save("settings",st);if(ds.k==="sleep"){sleepSync();nativeDaily();render()}
     if(ds.act==="remOn"&&t.checked&&"Notification" in window&&Notification.permission==="default"){enablePush().then(r=>{S.pushStatus=r;render()})}}
   if(["slWake","slEarlyWake","slEarlyDate","slTrDate","slTrDiff"].includes(ds.act)){const st=clone(settings()),R=remCfg(),SL={...R.sleep};
@@ -4968,6 +5065,7 @@ document.addEventListener("input",e=>{const t=e.target,ds=t.dataset;
   if(ds.act==="habName")S.editHabits[+ds.i].name=t.value;
 });
 document.addEventListener("submit",e=>{e.preventDefault();
+  if(e.target.id==="scanForm"){const v=(document.getElementById("scanCode").value||"").replace(/\D/g,"");if(v.length<6){toast("Type the numbers under the barcode");return}scanFound(v);return}
   if(e.target.dataset.form==="pulse"){const el=document.getElementById("pulseIn");pulseSend(el&&el.value);return}
   if(e.target.dataset.form==="food"){const g=id=>document.getElementById(id).value;const name=g("ef_name").trim();if(!name){toast("Give the food a name");return}
     const old=e.target.dataset.i!=="new"?dayDoc(S.day).foods[+e.target.dataset.i]:null;
