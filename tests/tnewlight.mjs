@@ -7,7 +7,7 @@ if(await p.locator('[data-act=obSkip]').count()){await p.locator('[data-act=ob][
 await p.click('[data-tab=train]');await p.click('[data-act=progOpenTrain]');await p.click('[data-act=libAdd][data-k=strength-size-10k]');await p.waitForTimeout(150);
 await p.click('[data-act=assignNew]');await p.selectOption('[data-act=asF][data-k=clientUid]','me');await p.fill('[data-act=asF][data-k=start]','2026-10-26');await p.dispatchEvent('[data-act=asF][data-k=start]','change');await p.click('[data-act=assignGo]');await p.waitForTimeout(300);
 await p.click('[data-tab=today]');await p.waitForTimeout(200);
-console.log('header:',(await p.locator('header.top').innerText()).replace(/\n/g,' | '));
+console.log('header:',(await p.locator('section.hero, header.top').first().innerText()).replace(/\n/g,' | '));
 console.log('panel:',(await p.locator('.today-panel').innerText()).replace(/\n/g,' | '));
 console.log('upnext:',(await p.locator('.upnext').innerText()).replace(/\n/g,' | '));
 await p.locator('.hchip').first().click();await p.waitForTimeout(100);console.log('habit ticked:',await p.locator('.hchip[aria-pressed=true]').count());
