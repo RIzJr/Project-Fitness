@@ -16,7 +16,7 @@ console.log('picked:',await p.locator(P+'h1').innerText());
 await p.click(P+'[data-act=wpDone]');await p.click(P+'[data-act=wpGo]:has-text("wind down")').catch(()=>{});await p.waitForTimeout(100);
 console.log('cooldown items:',(await p.locator(P+'.wp-card').allInnerTexts()).map(t=>t.replace(/\n/g,' / ')).join(' ; '));
 const howto=p.locator(P+'.wp-more:has-text("How to")');console.log('how-to buttons',await howto.count());if(await howto.count()){await howto.first().click();console.log('demo svg in cooldown',await p.locator(P+'svg.demo').count())}
-await p.click(P+'.wp-big');await p.click(P+'[data-act=saveWo]');await p.waitForTimeout(150);
+await p.click(P+'[data-act=wpGo]:has-text("finish workout")');await p.click(P+'[data-act=saveWo]');await p.waitForTimeout(600);if(!(await p.locator('[data-act=newWo][data-v=bodyweight]').count()))await p.click('[data-tab=train]');
 // new bodyweight session: Recent tab should list the core exercise
 await p.click('[data-act=newWo][data-v=bodyweight]');await p.click(P+'[data-act=wpGo]');await p.waitForTimeout(100);
 console.log('recent tab first?',await p.locator(P+'[data-act=pickTab][aria-pressed=true]').innerText(),'|',(await p.locator(P+'.pick-row b').allInnerTexts()).join(', '));

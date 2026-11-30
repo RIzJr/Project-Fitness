@@ -1066,7 +1066,7 @@ function weekBars(wo){const ws=weekStart(),weeks=[...Array(8)].map((_,i)=>addDay
   const W=320,H=150,T=16,B=34,bw=(W-8)/8;
   const bars=data.map((d,i)=>{const h=val(d)/max*(H-T-B),x=4+i*bw;return `<rect x="${(x+5).toFixed(1)}" y="${(H-B-h).toFixed(1)}" width="${(bw-10).toFixed(1)}" height="${Math.max(h,val(d)?2:0).toFixed(1)}" rx="3" fill="var(--accent)" opacity="${i===7?1:.65}"><title>Week of ${fmtDay(d.s)}: ${d.n} session${d.n===1?"":"s"}, ${val(d).toLocaleString("en-GB")} ${useVol?"kg":"reps"}</title></rect>
     ${val(d)?`<text x="${(x+bw/2).toFixed(1)}" y="${(H-B-h-4).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="var(--fg)">${fmtBig(val(d))}</text>`:""}
-    <text x="${(x+bw/2).toFixed(1)}" y="${H-B+13}" font-size="9.5" text-anchor="middle" fill="var(--muted)">${fmtDay(d.s).replace(/^\w+, /,"")}</text>
+    <text x="${(x+bw/2).toFixed(1)}" y="${H-B+13}" font-size="9.5" text-anchor="middle" fill="var(--muted)">${fmtDay(d.s).replace(/^\w+,? /,"")}</text>
     <text x="${(x+bw/2).toFixed(1)}" y="${H-B+25}" font-size="9.5" text-anchor="middle" fill="var(--muted)">${d.n?d.n+"×":"–"}</text>`}).join("");
   return `<div class="label">${useVol?"Weight lifted (kg)":"Reps"} per week · sessions underneath</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${useVol?"Weight lifted":"Reps"} per week for the last 8 weeks">${bars}</svg>`}
 function renderProgress(){const wo=ofType("workout");
@@ -1237,7 +1237,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-11-24-1";
+const APP_VERSION="2026-11-30-1";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -2300,7 +2300,7 @@ const actMins=c=>(+c.mins||0)*((+c.rpe||5)>=7?2:1);
 function paceTxt(c){if(!(+c.km>0)||!(+c.mins>0)||!["Run","Walk"].includes(c.activity))return"";const p=c.mins/c.km,m=Math.floor(p),sec=Math.round((p-m)*60);return `${m}:${String(sec===60?0:sec).padStart(2,"0")}/km`}
 function renderCardio(){const all=ofType("cardio"),ws=weekStart(),wk=all.filter(c=>c.date>=ws),am=wk.reduce((a,c)=>a+actMins(c),0),mins=wk.reduce((a,c)=>a+(+c.mins||0),0),km=wk.reduce((a,c)=>a+(+c.km||0),0);
   const d=S.cDraft||(S.cDraft={activity:"Run",date:todayKey(),mins:"",km:"",hr:"",rpe:5,notes:""});
-  return `<div class="stack"><section class="panel"><div class="spread"><h2>This week</h2><span class="label">since ${fmtDay(ws).replace(/^\w+, /,"")}</span></div>
+  return `<div class="stack"><section class="panel"><div class="spread"><h2>This week</h2><span class="label">since ${fmtDay(ws).replace(/^\w+,? /,"")}</span></div>
     <div class="spread"><div><div class="count" style="text-align:left">${am}<small> / 150</small></div><div class="small muted">activity minutes (vigorous count double)</div></div><div class="small" style="text-align:right">${wk.length} session${wk.length===1?"":"s"}<br>${mins} min${km?` · ${fmtN(r1(km))} km`:""}</div></div>
     <div class="bar" style="--c:var(--veg)"><i style="width:${Math.min(100,am/150*100)}%"></i></div>
     <span class="small muted">The UK guideline is 150 minutes of moderate activity (or 75 vigorous) a week. Moderate: you can talk but not sing. Vigorous: only a few words at a time.</span></section>
@@ -2476,7 +2476,7 @@ function weightChart(list){
 function weightStats(list){const all=list.filter(b=>b.weight).slice().reverse();if(!all.length)return"";
   const av=rollAvg(all),now=av[av.length-1],wk=addDays(todayKey(),-7),before=all.map((p,i)=>[p,av[i]]).filter(([p])=>p.date<=wk).pop();
   const ch=before?r1(now-before[1]):null,tot=all.length>1?r1(av[av.length-1]-(+all[0].weight)):null;
-  return `<div class="tiles">${glanceTile("7-day avg",fmtN(r1(now)),"kg")}${glanceTile("This week",ch==null?"—":(ch>0?"+":"")+fmtN(ch),ch==null?"need a week of data":"kg vs last week")}${glanceTile("Overall",tot==null?"—":(tot>0?"+":"")+fmtN(tot),"kg since "+fmtDay(all[0].date).replace(/^\w+, /,""))}</div>`}
+  return `<div class="tiles">${glanceTile("7-day avg",fmtN(r1(now)),"kg")}${glanceTile("This week",ch==null?"—":(ch>0?"+":"")+fmtN(ch),ch==null?"need a week of data":"kg vs last week")}${glanceTile("Overall",tot==null?"—":(tot>0?"+":"")+fmtN(tot),"kg since "+fmtDay(all[0].date).replace(/^\w+,? /,""))}</div>`}
 const MEAS=[["waist","Waist"],["hips","Hips"],["chest","Chest"],["arm","Arm"],["thigh","Thigh"]];
 function renderBody(){
   const list=ofType("body"),coach=isCoach();
@@ -3545,7 +3545,7 @@ function hcTrendSvg(D,end,key,unit,band,dp){const ds=[];for(let i=29;i>=0;i--)ds
     <path d="${path}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>${dots}
     <text x="${L}" y="${H-4}" font-size="9.5" fill="var(--muted)">${fmtDay(ds[0])}</text><text x="${W-R}" y="${H-4}" text-anchor="end" font-size="9.5" fill="var(--muted)">this week</text></svg>`}
 const zbar=z=>{const tot=(z||[]).reduce((a,b)=>a+b,0);return tot?`<div class="zbar" role="img" aria-label="Time in heart-rate zones: ${ZONES.map(([,l],i)=>l+" "+Math.round(z[i]/tot*100)+"%").join(", ")}">${ZONES.map(([,,c],i)=>z[i]?`<span style="width:${(z[i]/tot*100).toFixed(1)}%;background:${c}"></span>`:"").join("")}</div>`:""};
-function hcTile(label,v,prev,fmt,better){const d=v!=null&&prev!=null?v-prev:null,good=d==null||!better?null:(d*better>0),arrow=d==null||Math.abs(d)<0.05?"":d>0?"▲":"▼";
+function hcTile(label,v,prev,fmt,better){const d=v!=null&&prev!=null?v-prev:null,arrow=d==null||Math.abs(d)<0.05||fmt(Math.abs(d))===fmt(0)?"":d>0?"▲":"▼",good=d==null||!better||!arrow?null:(d*better>0);
   return `<div class="tile"><span class="label">${label}</span><b>${v==null?"—":fmt(v)}</b><span class="delta" style="color:${good==null?"var(--muted)":good?"var(--veg)":"var(--carb)"}">${d==null?"&nbsp;":arrow?arrow+" "+fmt(Math.abs(d)).replace(/^0h /,"")+" vs last wk":"same as last wk"}</span></div>`}
 function hcCalls(D,ws,nm){const t=todayKey(),cells=wkKeys(ws).map((d,i)=>{const C=d<=t?coachCall(D,d,{}):null;return {d,i,C}}),any=cells.some(x=>x.C);if(!any)return"";
   const short={push:"Push",train:"Plan",easy:"Easy",rest:"Rest"},n=k=>cells.filter(x=>x.C&&x.C.k===k).length;
@@ -3859,7 +3859,7 @@ function photoPanel(){if(S.photosFor!==PROF.active){phLoad();return `<section cl
   const P=S.photos||[],pose=S.pose||"Front";
   return `<section class="panel"><div class="spread"><h2>Progress photos</h2>${P.length?`<span class="label">${P.length}</span>`:""}</div>
     <div class="row" style="flex-wrap:nowrap"><div class="seg" style="flex:1" role="group" aria-label="Pose">${["Front","Side","Back"].map(v=>`<button data-act="pose" data-v="${v}" aria-pressed="${pose===v}">${v}</button>`).join("")}</div><button class="btn primary" data-act="addPhoto">Add photo</button></div>
-    ${P.length?`<div class="phgrid">${P.map(ph=>`<button class="phthumb" data-act="viewPhoto" data-id="${ph.id}" aria-label="${ph.pose} photo, ${fmtDay(ph.date)}"><img src="${ph.url}" alt=""><span>${fmtDay(ph.date).replace(/^\w+, /,"")} · ${ph.pose}</span></button>`).join("")}</div>`:""}
+    ${P.length?`<div class="phgrid">${P.map(ph=>`<button class="phthumb" data-act="viewPhoto" data-id="${ph.id}" aria-label="${ph.pose} photo, ${fmtDay(ph.date)}"><img src="${ph.url}" alt=""><span>${fmtDay(ph.date).replace(/^\w+,? /,"")} · ${ph.pose}</span></button>`).join("")}</div>`:""}
     <span class="small muted">${S.photoErr?"Photos aren't available in this browser.":"Photos stay on this phone only. They're never included in reports, backups or sync. Same pose, same lighting, every 2–4 weeks works best."}</span></section>`}
 function photoViewer(){const v=S.viewPhoto;if(!v)return"";const P=S.photos||[],ph=P.find(x=>x.id===v.id);if(!ph)return"";
   const first=P.filter(x=>x.pose===ph.pose).slice(-1)[0],cmp=v.compare&&first&&first.id!==ph.id;
