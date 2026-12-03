@@ -64,7 +64,7 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Project Fitness saves your finished workouts and weigh-ins to Apple Health so they count towards your Activity rings.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take progress photos and photos of food or labels to log them.</string>
+	<string>Project Fitness uses the camera to scan food barcodes, and to take progress photos or photos of food labels to log them. Pictures stay on your phone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose progress photos or a backdrop image from your library.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

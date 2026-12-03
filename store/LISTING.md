@@ -36,9 +36,10 @@ RECOVER LIKE AN ATHLETE
 • Sleep stages, sleep need and a bedtime reminder that helps you keep a steady routine
 
 EAT TO YOUR GOAL
-• Quick food logging with a UK food list, restaurant menus and barcode lookup
+• Quick food logging with a UK food list and restaurant menus
 • Calories and protein at a glance, with targets set for your goal
-• Daily habits like water, steps and sleep
+• Scan barcodes with your camera to log packaged food in seconds
+• Daily habits like water, steps and sleep, with perfect-day streaks, badges and gentle water reminders
 
 SEE YOUR PROGRESS
 • Goals that fill in as you log: a lift, a bodyweight, sessions a week
