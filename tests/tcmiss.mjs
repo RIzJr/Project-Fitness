@@ -11,6 +11,8 @@ const signup=async(p,email,name)=>{await p.click('[data-act=gateMode][data-v=up]
   if(await p.locator('[data-act=obSkip]').count()){await p.locator('[data-act=ob][data-k=name]').fill(name);await p.click('[data-act=obSkip]')}await p.waitForTimeout(300)};
 const settings=async p=>{await p.click('[data-tab=you]');await p.click('[data-act=openSettings], [data-tab=settings]').catch(()=>{})};
 const sync=async(from,to)=>{const db=await from.evaluate(()=>localStorage.getItem('MOCKDB'));await to.evaluate(d=>localStorage.setItem('MOCKDB',d),db);await to.reload();await to.waitForTimeout(2500)};
+// start the 6-week programme on the Monday two weeks ago, so it is still running and has missed sessions whatever today's date is
+const START=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)-14);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const A=await device();await signup(A,'coach@x.com','Riz');await settings(A);
 await A.click('[data-act=setPage][data-v=profile]');await A.check('[data-act=coachMode]');await A.click('.back');await A.click('[data-act=setPage][data-v=cloud]');await A.waitForTimeout(600);
 await A.click('[data-act=newCode]');await A.waitForTimeout(500);const code=await A.textContent('.code');
@@ -20,7 +22,7 @@ await sync(B,A);await A.click('[data-tab=you]');await A.click('[data-act=youView
 await A.click('[data-act=progOpen]');await A.waitForTimeout(100);
 const [fc]=await Promise.all([A.waitForEvent('filechooser'),A.click('[data-act=progImport]')]);await fc.setFiles('tests/fixtures/siham-upper-lower-programme.json');await A.waitForTimeout(400);
 await A.click('[data-act=pgSave]');await A.waitForTimeout(200);
-await A.click('[data-act=assignNew]');await A.selectOption('[data-act=asF][data-k=clientUid]',{label:'Siham'});await A.fill('[data-act=asF][data-k=start]','2026-10-19');await A.dispatchEvent('[data-act=asF][data-k=start]','change');await A.click('[data-act=assignGo]');await A.waitForTimeout(1200);
+await A.click('[data-act=assignNew]');await A.selectOption('[data-act=asF][data-k=clientUid]',{label:'Siham'});await A.fill('[data-act=asF][data-k=start]',START);await A.dispatchEvent('[data-act=asF][data-k=start]','change');await A.click('[data-act=assignGo]');await A.waitForTimeout(1200);
 await A.click('[data-act=progClose]').catch(()=>{});await A.waitForTimeout(200);
 await A.click('.clientrow').catch(e=>console.log('no row'));await A.waitForTimeout(300);
 const hint=A.locator('.hint:has-text("Missed")');console.log('coach hint:',(await hint.innerText().catch(()=>'-')).replace(/\n/g,' | '));
