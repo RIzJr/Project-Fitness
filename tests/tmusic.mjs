@@ -38,5 +38,5 @@ for(let i=0;i<20&&await left()>25;i++){await p.locator('[data-act=restAdj][data-
 const L=await left(),t0=Date.now();console.log('rest left',L,'s');
 await p.waitForTimeout(L*1000+1500);const m=await music();console.log('music calls',JSON.stringify(m));console.log('all',JSON.stringify(await p.evaluate(()=>window.__hk.map(c=>c[0]).slice(-30))));console.log('rest text',await p.locator('.player').innerText().then(t=>t.slice(0,160).replace(/\n/g,' ')));
 chk(m.some(x=>x.startsWith('pause@')),'music paused as rest ends');
-const at=m.length?+m[0].split('@')[1]-t0:0;console.log('paused at +'+at+' ms (rest of 15 s)');chk(at>(L-2.6)*1000&&at<(L-0.5)*1000,'about 1.5 s before the bell');
+const at=m.length?+m[0].split('@')[1]-t0:0;console.log('paused at +'+at+' ms (rest of 15 s)');chk(at>(L-3.2)*1000&&at<(L-0.8)*1000,'about 2 s before the bell');
 chk(!errs.length,'no page errors '+JSON.stringify(errs));await b.close();process.exitCode=ok.every(Boolean)?0:1;
