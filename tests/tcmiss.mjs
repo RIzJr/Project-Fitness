@@ -20,7 +20,8 @@ await sync(B,A);await A.click('[data-tab=you]');await A.click('[data-act=youView
 await A.click('[data-act=progOpen]');await A.waitForTimeout(100);
 const [fc]=await Promise.all([A.waitForEvent('filechooser'),A.click('[data-act=progImport]')]);await fc.setFiles('tests/fixtures/siham-upper-lower-programme.json');await A.waitForTimeout(400);
 await A.click('[data-act=pgSave]');await A.waitForTimeout(200);
-await A.click('[data-act=assignNew]');await A.selectOption('[data-act=asF][data-k=clientUid]',{label:'Siham'});await A.fill('[data-act=asF][data-k=start]','2026-10-19');await A.dispatchEvent('[data-act=asF][data-k=start]','change');await A.click('[data-act=assignGo]');await A.waitForTimeout(1200);
+await A.click('[data-act=assignNew]');await A.selectOption('[data-act=asF][data-k=clientUid]',{label:'Siham'});const st=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)-14);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(); // Monday two weeks ago, so there are misses in the last 7 days
+await A.fill('[data-act=asF][data-k=start]',st);await A.dispatchEvent('[data-act=asF][data-k=start]','change');await A.click('[data-act=assignGo]');await A.waitForTimeout(1200);
 await A.click('[data-act=progClose]').catch(()=>{});await A.waitForTimeout(200);
 await A.click('.clientrow').catch(e=>console.log('no row'));await A.waitForTimeout(300);
 const hint=A.locator('.hint:has-text("Missed")');console.log('coach hint:',(await hint.innerText().catch(()=>'-')).replace(/\n/g,' | '));

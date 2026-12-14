@@ -1247,7 +1247,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-10-1";
+const APP_VERSION="2026-12-14-1";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -1905,7 +1905,7 @@ function todayBody(){const I=heroInfo(),t=todayKey(),ws=weekStart(),G=myGoals()[
   const ciDue=!S.docs["ci_"+ws]&&days>=5;let gb="";
   if(G){const P=goalProgress(G);gb=`<button class="goalbar" data-act="goGoals"><span class="gt"><span class="label">${G.coach?"Your goal · from "+esc(G.coachBy):"Your goal"}</span><span class="small muted">${G.by?"by "+fmtDay(G.by):esc(P.label)}</span></span><span class="gt"><b>${esc(goalName(G))}</b><b style="color:${P.status==="behind"?"var(--carb)":"var(--accent)"}">${Math.round(P.pct*100)}%</b></span><span class="bar"><i style="width:${Math.round(P.pct*100)}%;background:${P.status==="behind"?"var(--carb)":"var(--accent)"}"></i></span></button>`}
   return `${coachNote(I.cp)}${I.act}${gb}
-    <div class="wkstats"><div><b>${done}${planned?"/"+planned:""}</b><span>Sessions this week</span></div>${NUM()?`<div><b>${pd}/${days}</b><span>Protein days</span></div>`:`<div><b>${(settings().habits||[]).filter(h=>(dayDoc(t).habits||{})[h]).length}/${(settings().habits||[]).length}</b><span>Habits today</span></div>`}<div><b>${planStreak().n?"🔥 "+planStreak().n:planStreak().best||0}</b><span>${planStreak().n?"In a row":"Best streak"}</span></div></div>
+    <div class="wkstats"><div><b>${done}${planned?"/"+planned:""}</b><span>${done===1&&!planned?"Session":"Sessions"} this week</span></div>${NUM()?`<div><b>${pd}/${days}</b><span>Protein days</span></div>`:`<div><b>${(settings().habits||[]).filter(h=>(dayDoc(t).habits||{})[h]).length}/${(settings().habits||[]).length}</b><span>Habits today</span></div>`}<div><b>${planStreak().n?"🔥 "+planStreak().n:planStreak().best||0}</b><span>${planStreak().n?"In a row":"Best streak"}</span></div></div>
     ${!G?`<button class="btn ghost" style="align-self:flex-start;padding:2px 0" data-act="goGoals">+ Set a goal</button>`:""}
     ${recoveryRow()}${watchPrompt()}${pulseRow()}
     ${isCoach()?trainClientRow():""}
