@@ -1073,14 +1073,28 @@ declineDb:{...EX.decline,
 function gait(J,ph,A,B,fy,back){for(const z of [1,-1]){const k=z>0?"L":"R",f=2*Math.PI*(ph+(z>0?0:.5)),th=rad(A*Math.sin(f))*(back?-1:1),kb=rad(B*Math.max(0,Math.cos(f)*(back?-1:1))),ps=th-kb*(back?-1:1)*(back?-1:1);
   const H=J["hp"+k],K=add(H,[44*Math.sin(th),-44*Math.cos(th),0]);let An=add(K,[43*Math.sin(th-kb),-43*Math.cos(th-kb),0]);
   if(An[1]<fy+9){An=[An[0],fy+9,An[2]];J["kn"+k]=ik(H,An,L.thigh,L.shin,[1,0,0])[0]}else J["kn"+k]=K;J["an"+k]=An;J["ft"+k]=[1,0,0]}}
-function stride(J,ph,o){const fy=o.fy||(()=>0),st=o.run?.4:.6;let hipY=-1e9;const legs={};
-  for(const z of [1,-1]){const k=z>0?"L":"R",p=((ph+(z>0?0:.5))%1+1)%1;let th,kb;
-    if(p<st){const q=p/st;th=lerp(o.A,-o.A*.8,q);kb=rad(o.run?lerp(18,10,q)+18*Math.sin(Math.PI*q):10*Math.sin(Math.PI*q))}else{const q=(p-st)/(1-st);th=lerp(-o.A*.8,o.A,ease(q));kb=rad(o.K*Math.sin(Math.PI*Math.min(1,q*1.25)))}
-    th=rad(th);const d1=[Math.sin(th),-Math.cos(th),0],d2=[Math.sin(th-kb),-Math.cos(th-kb),0],drop=44*Math.cos(th)+43*Math.cos(th-kb);legs[k]={p,th,kb,d1,d2,st:p<st};
-    if(p<st)hipY=Math.max(hipY,fy(J["hp"+k][0]+44*d1[0]+43*d2[0])+9+drop)}
-  if(hipY<-1e8)hipY=J.pelvis[1];const dy=hipY+(o.run?6*Math.sin(Math.PI*((ph*2)%1)):0)-J.pelvis[1];xform(J,v=>v,[0,dy,0]);
-  for(const k of ["L","R"]){const g=legs[k],H=J["hp"+k];let K=add(H,mul(g.d1,44)),A=add(K,mul(g.d2,43));const f=fy(A[0])+9;if(A[1]<f){A=[A[0],f,A[2]];K=ik(H,A,L.thigh,L.shin,[1,0,0])[0]}
-    J["kn"+k]=K;J["an"+k]=A;const toeOff=g.st&&g.p/(o.run?.4:.6)>.75;J["ft"+k]=g.st?(toeOff?norm([1,-.5,0]):[1,(fy(A[0]+10)-fy(A[0]))/10,0]):norm([1,.15,0])}}
+// treadmill gait (Dec 2026): each foot follows one smooth closed path. Stance = flat on the belt, moving back at constant belt speed;
+// swing = Hermite curve whose speed matches the belt at both ends (no snap), with a heel lift (bump) that peaks early for running.
+// Hip height is a smooth bounce (running: lowest at mid-stance; walking: highest), the stance heel only rises when the leg can't reach.
+function stride(J,ph,o){const fy=o.fy||(()=>0),run=!!o.run,st=run?.38:.62,xf=run?16:21,xb=run?30:21,D=xf+xb,Lm=run?84.5:86.2,H=run?29:11,
+    hh=p=>(run?85.5:84.5)+(run?-4.5:1.5)*Math.cos(4*Math.PI*(p-st/2)),hx=(J.hpL[0]+J.hpR[0])/2,dy=fy(hx)+9+hh(((ph%1)+1)%1)-(J.hpL[1]+J.hpR[1])/2;
+  xform(J,v=>v,[0,dy,0]);
+  const stance=q=>{const p=q*st,x=xf-D*q,fl=fy(hx+x)+9,reach=Math.sqrt(Math.max(0,Lm*Lm-x*x));let lift=Math.max(0,(fy(hx)+9+hh(p))-fl-reach);
+      if(!run)lift+=7*ss(.72,1,q);return {x,lift}},
+    s0=stance(0),s1=stance(1),dl0=(stance(.02).lift-s0.lift)/.02,dl1=(s1.lift-stance(.98).lift)/.02,
+    herm=(a,b,ma,mb,q)=>{const q2=q*q,q3=q2*q;return (2*q3-3*q2+1)*a+(q3-2*q2+q)*ma+(-2*q3+3*q2)*b+(q3-q2)*mb},
+    ang=(q,lift)=>(run?0:12*(1-ss(0,.16,q)))-Math.asin(Math.min(.95,lift/16))*180/Math.PI;
+  const legs={};for(const z of [1,-1]){const k=z>0?"L":"R",p=((ph+(z>0?0:.5))%1+1)%1;let x,lift,a;
+    if(p<st){const q=p/st,r=stance(q);x=r.x;lift=r.lift;a=ang(q,lift)}
+    else{const q=(p-st)/(1-st),m=-D/st*(1-st),m1=m*(run?.45:.6),b=run?q*q*Math.pow(1-q,4.5)/.01807:q*q*(1-q)*(1-q)/.0625;
+      x=herm(-xb,xf,m,m1,q);lift=herm(s1.lift,s0.lift,dl1/st*(1-st),dl0/st*(1-st),q)+H*b;a=lerp(ang(1,s1.lift),ang(0,s0.lift),ss(0,1,q))+(run?6:8)*Math.sin(Math.PI*q)}
+    const Hp=J["hp"+k];let A=[hx+x,fy(hx+x)+9+Math.max(0,lift),Hp[2]];const d=sub(A,Hp),dl=len(d);if(dl>Lm+.3)A=add(Hp,mul(d,(Lm+.3)/dl));
+    const [K,A2]=ik(Hp,A,L.thigh,L.shin,[1,0,0]);J["kn"+k]=K;J["an"+k]=A2;const sl=Math.atan((fy(A2[0]+1)-fy(A2[0]-1))/2)+rad(a);J["ft"+k]=[Math.cos(sl),Math.sin(sl),0];legs[k]=p}
+  J._legs=legs;J._st=st}
+// arms matched to the legs: the arm swings forward as the same-side foot goes back
+function armRun(J,A,bend,run){for(const z of [1,-1]){const k=z>0?"L":"R",p=J._legs[k],c=Math.cos(2*Math.PI*(p+.02)),a=rad(-A*c),S=J["sh"+k],
+    E=add(S,[31*Math.sin(a),-31*Math.cos(a),2*z]),b=a+rad(bend+(run?12:8)*Math.max(0,-c));
+    J["el"+k]=E;J["wr"+k]=add(E,[27*Math.sin(b),-27*Math.cos(b),run?-6*z:0])}}
 function armSwing(J,ph,A,bend){for(const z of [1,-1]){const k=z>0?"L":"R",f=2*Math.PI*(ph+(z>0?.5:0)),a=rad(A*Math.sin(f)),S=J["sh"+k],E=add(S,[31*Math.sin(a),-31*Math.cos(a),2*z]),b=a+rad(Math.abs(bend));J["el"+k]=E;J["wr"+k]=add(E,[27*Math.sin(b),-27*Math.cos(b),0])}}
 function fixLimbs(J){const off=(a,m,b)=>{const d=norm(sub(b,a)),v=sub(m,a),q=dot(v,d);return sub(v,mul(d,q))};
   for(const k of ["L","R"]){if(J["hp"+k]&&J["kn"+k]&&J["an"+k]){let o=off(J["hp"+k],J["kn"+k],J["an"+k]);if(len(o)<1)o=J.fwd;const [K,A]=ik(J["hp"+k],J["an"+k],L.thigh,L.shin,o);J["kn"+k]=K;J["an"+k]=A}
@@ -1161,15 +1175,15 @@ rower:{cam:{yaw:-30,pitch:12,s:.82,cx:96,cy:186},
 bike:{cam:{yaw:-30,pitch:8,s:.9,cx:96,cy:190},loop:1,
   tl:[[.9,1,"Smooth, steady pedalling"],[.9,1,"Stay tall through the chest"]],
   hlFor:()=>({thighL:.6,thighR:.6}),
-  pose(t){const J={};trunk(J,[-4,96,0],38,30);const c=[30,36,0],th=2*Math.PI*t*2;
-    for(const z of [1,-1]){const k=z>0?"L":"R",a=th+(z>0?0:Math.PI),An=add(c,[17*Math.cos(a),17*Math.sin(a)+6,12*z]);J["an"+k]=An;J["ft"+k]=[1,0,0];J["kn"+k]=ik(J["hp"+k],An,L.thigh,L.shin,[1,.3,.1*z])[0];grip(J,k,[56,118,18*z],[0,-1,.6*z])}J.c=c;J.th=th;return J},
+  pose(t){const J={};trunk(J,[-4,96,0],38,30);const c=[30,36,0],th=-2*Math.PI*t*2;
+    for(const z of [1,-1]){const k=z>0?"L":"R",a=th+(z>0?0:Math.PI),An=add(c,[17*Math.cos(a),17*Math.sin(a)+6,12*z]);J["an"+k]=An;J["ft"+k]=norm([1,-.12-.12*Math.sin(a+.6),0]);J["kn"+k]=ik(J["hp"+k],An,L.thigh,L.shin,[1,.3,.1*z])[0];grip(J,k,[56,118,18*z],[0,-1,.6*z])}J.c=c;J.th=th;return J},
   gear(P,J){const o=[],c=J.c;for(const s of [0,Math.PI])o.push(capsule(P,c,add(c,[17*Math.cos(J.th+s),17*Math.sin(J.th+s),0]),1.6,1.6,"metal"));return o},
   floor(P){return [...flr(P,-60,90),disc(P,[30,36,0],[0,0,1],24,8,"plate"),...box(P,-30,74,0,6,-14,14,"bench"),capsule(P,[-6,90,0],[24,30,0],2.6,2.6,"metal"),capsule(P,[56,116,0],[40,30,0],2.6,2.6,"metal"),capsule(P,[56,118,-22],[56,118,22],2,2,"metal"),...box(P,-16,8,88,93,-7,7,"pad")]}},
 walk:{cam:{yaw:-20,pitch:9,s:.9,cx:96,cy:192},loop:1,
-  tl:[[.55,1,"Tall posture, relaxed arms"],[.55,1,"Even strides"]],
+  tl:[[1.05,1,"Tall posture, relaxed arms"],[1.05,1,"Even strides"]],
   hlFor:()=>({thighL:.4,thighR:.4,shinL:.3,shinR:.3}),
-  pose(t,v){v=v||"";const J={},run=/run/.test(v),inc=/incline/.test(v),ph=t*2,g=inc?Math.tan(rad(8)):0,out=/out/.test(v),fy=x=>(out?0:17)+x*g;trunk(J,[0,110,0],run?10:inc?8:3,run?8:inc?6:2);
-    stride(J,ph,{A:run?30:inc?22:20,K:run?95:54,run,fy});armSwing(J,ph,run?34:inc?20:16,run?88:18);return J},
+  pose(t,v){v=v||"";const J={},run=/run/.test(v),inc=/incline/.test(v),ph=t*(run?3:2),g=inc?Math.tan(rad(8)):0,out=/out/.test(v),fy=x=>(out?0:17)+x*g;trunk(J,[0,110,0],run?10:inc?8:3,run?8:inc?6:2);
+    stride(J,ph,{run,fy});armRun(J,run?32:inc?20:17,run?84:16,run);return J},
   gear(){return[]},floor(P,J,v){v=v||"";if(/out/.test(v))return flr(P,-90,90);if(!/incline/.test(v))return TREAD(P);const a=rad(8),u=[Math.cos(a),Math.sin(a),0],n=[-Math.sin(a),Math.cos(a),0];
     return [...flr(P,-80,80),...obox(P,[-5,8,0],u,n,[0,0,1],66,8,26,"bench"),...obox(P,[-5,16.5,0],u,n,[0,0,1],62,.6,20,"mat"),...box(P,50,56,22,128,22,28,"bench"),...box(P,50,56,22,128,-28,-22,"bench"),...box(P,46,60,120,126,-28,28,"bench")]}},
 
