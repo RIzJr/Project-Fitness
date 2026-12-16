@@ -1247,7 +1247,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-14-1";
+const APP_VERSION="2026-12-16-1";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -2001,7 +2001,7 @@ function finishedCard(){const F=finishedProgs()[0];if(!F)return"";const pct=Math
     <div class="row" style="gap:4px">${F.own?`<button class="btn primary" data-act="progOpenTrainGo">Choose my next programme</button>`:`<span class="small muted">Your coach will set your next block.</span>`}<button class="btn ghost" data-act="progAck" data-k="${esc(F.name+"|"+F.last)}">Dismiss</button></div></section>`}
 /* ---------- daily readiness pop-up (first open of the day) ---------- */
 const rdPopKey=()=>"pf-rdpop:"+PROF.active,rdPopOffKey=()=>"pf-rdpopoff:"+PROF.active;
-function rdPopCheck(){const t=todayKey(),fe=document.activeElement;if(S.rdPop||S.lock||S.onboard||S.example||playerOn()||S.sheet||S.tab!=="today"||(fe&&/INPUT|TEXTAREA|SELECT/.test(fe.tagName))||(typeof gateOn==="function"&&gateOn()))return;
+function rdPopCheck(){const t=todayKey(),fe=document.activeElement;if(S.obAt||S.rdPop||S.lock||S.onboard||S.example||playerOn()||S.sheet||S.tab!=="today"||(fe&&/INPUT|TEXTAREA|SELECT/.test(fe.tagName))||(typeof gateOn==="function"&&gateOn()))return;
   if(S.docs["ready_"+t]||lsGet(rdPopKey())===t||lsGet(rdPopOffKey())==="1"||localStorage.getItem("pf-rdpopoff")==="1")return;
   lsSet(rdPopKey(),t);S.rdDraft={type:"readiness",date:t};S.rdPop="form";render()}
 function rdPopup(){const t=todayKey(),r=S.docs["ready_"+t];
@@ -2009,7 +2009,7 @@ function rdPopup(){const t=todayKey(),r=S.docs["ready_"+t];
     return `<div class="sheetback" data-act="rdPopClose"></div><div class="sheet rdpop" role="dialog" aria-label="Today's readiness"><div class="grab"></div><span class="label">Today's readiness</span>${readinessCard(r,sc,adv)}
       ${r.pain?`<button class="btn" data-act="rdPopPain">Tell us about the pain</button>`:""}<button class="btn primary" data-act="rdPopClose">Got it</button></div>`}
   return `<div class="sheetback" data-act="rdPopLater"></div><div class="sheet rdpop" role="dialog" aria-label="Morning check-in"><div class="grab"></div>
-    <h2>Morning check-in ⚡</h2><span class="small muted">30 seconds. It tells you how hard to train today${myPlans().some(p=>p.date===t)?", and adjusts today's planned session if you need a lighter day":""}.</span>
+    <h2>${new Date().getHours()<12?"Morning":"Today's"} check-in ⚡</h2><span class="small muted">30 seconds. It tells you how hard to train today${myPlans().some(p=>p.date===t)?", and adjusts today's planned session if you need a lighter day":""}.</span>
     ${readinessForm(S.rdDraft||(S.rdDraft={type:"readiness",date:t}))}
     <button class="btn primary" data-act="rdSave">Save</button>
     <div class="spread"><button class="btn ghost" data-act="rdPopLater">Not now</button><button class="btn ghost small muted" data-act="rdPopOff">Don't show this each day</button></div></div>`}
@@ -3849,7 +3849,7 @@ function renderOnboard(){const O=S.onboard,d=O.d,N=6;
     <div class="stack" style="gap:2px">${[...new Set([...HABIT_IDEAS,...d.habits])].map(h=>`<label class="habit"><input type="checkbox" data-act="obHabit" data-h="${esc(h)}" ${d.habits.includes(h)?"checked":""}><span>${esc(h)}</span></label>`).join("")}</div>
     <form class="row" id="obHabitForm" style="flex-wrap:nowrap"><input id="ob_newhabit" placeholder="Add your own" autocomplete="off"><button class="btn" type="submit">Add</button></form>${nav("Finish")}`;
   return `<div class="onboard stack">${dots}${body}</div>`}
-function finishOnboard(skip){const d=S.onboard.d,name=(d.name||"").trim()||activeProf().name;
+function finishOnboard(skip){S.obAt=Date.now();const d=S.onboard.d,name=(d.name||"").trim()||activeProf().name;
   const pr={...(S.docs.profile||{}),type:"profile",name,onboarded:true};
   if(!skip){Object.assign(pr,{goal:d.goal,activity:d.activity,dob:d.dob,sex:d.sex,height:d.height?+d.height:"",weight:d.weight?+d.weight:""});
     if(d.health&&HEALTH_Q.every(([k])=>d.health[k])&&d.health.consent)pr.health=healthRecord(d.health);
