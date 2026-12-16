@@ -596,7 +596,8 @@ thread:{cam:{yaw:-24,pitch:14,s:1.0,cx:100,cy:176},
   tl:[[.6,0,"Reach the top arm up"],[1.6,1,"Slide it under, shoulder to the floor"],[1.0,1,"Hold and breathe"],[1.4,0,"Open back up"]],
   hlFor:t=>({upback:.3+.5*t,deltL:.3*t}),
   pose(t){const J={};quad(J,72,lerp(66,95,t));J.shL=add(J.shL,[0,lerp(10,-14,t),0]);reach(J,"R",[.03,-1,-.04],[-1,0,-.3]);
-    if(t<.5){const a=rad(lerp(90,-84,t*2));reach(J,"L",[Math.cos(a),Math.sin(a),.05],[-1,0,.3])}else{const s2=(t-.5)*2;grip(J,"L",[J.shL[0]+lerp(4,2,s2),6,lerp(J.shL[2],-46,s2)],[0,1,.3])}return J},
+    {const a=rad(lerp(90,-84,Math.min(1,t*2))),s2=Math.max(0,(t-.5)*2),J1={...J},J2={...J},w=ss(.4,.6,t);reach(J1,"L",[Math.cos(a),Math.sin(a),.05],[-1,0,.3]);
+      grip(J2,"L",[J.shL[0]+lerp(4,2,s2),6,lerp(J.shL[2],-46,s2)],[0,1,.3]);J.elL=lerp3(J1.elL,J2.elL,w);J.wrL=lerp3(J1.wrL,J2.wrL,w)}return fixLimbs(J)},
   gear(){return[]},floor(P){return [...flr(P,-80,90),...box(P,-76,76,0,1.6,-30,30,"mat")]}},
 wgs:{cam:{yaw:-30,pitch:12,s:.92,cx:104,cy:182},
   tl:[[.6,0,"Long lunge, hands down"],[1.4,1,"Rotate and reach to the ceiling"],[1.0,1,"Follow the hand with your eyes"],[1.2,0,"Hand back down"]],
@@ -619,9 +620,9 @@ deepSquat:{cam:{yaw:-50,pitch:9,s:1.0,cx:102,cy:190},
     const G=add(add(J.chest,mul(J.fwd,16)),mul(J.up,-10));for(const z of [1,-1])grip(J,z>0?"L":"R",add(G,[0,0,2*z]),[.2,-1,lerp(1.2,1.6,t)*z]);return J},
   gear(){return[]},floor(P){return flr(P)}},
 armCircles:{cam:{yaw:-70,pitch:8,s:.9,cx:100,cy:190},loop:1,
-  tl:[[2.4,1,"Small circles, getting bigger"],[2.4,1,"Then reverse"]],
+  tl:[[2.4,1,"Small circles, getting bigger"],[2.4,1,"Reverse, getting smaller"]],
   hlFor:()=>({deltL:.6,deltR:.6}),
-  pose(t){const J={};stand(J,2);const fw=t<.5,u=fw?t*2:(t-.5)*2,th=(fw?1:-1)*u*6*Math.PI,r=lerp(.08,.4,u);
+  pose(t){const J={};stand(J,2);const fw=t<.5,u=fw?t*2:(t-.5)*2,us=u-Math.sin(2*Math.PI*u)/(2*Math.PI),th=(fw?us:1-us)*6*Math.PI,r=fw?lerp(.08,.4,u):lerp(.4,.08,u);
     for(const z of [1,-1]){const k=z>0?"L":"R",d=norm([r*Math.cos(th),r*Math.sin(th),1]);reach(J,k,[d[0],d[1],d[2]*z],[0,1,0])}return J},
   gear(){return[]},floor(P){return flr(P)}},
 childPose:{cam:{yaw:-28,pitch:12,s:1.08,cx:96,cy:176},
@@ -828,7 +829,7 @@ benchOne:{...EX.benchDb,hlFor:t=>({pecL:.3+.7*t,deltL:.5*t,upperL:.6*t}),
   pose(t){const J=EX.benchDb.pose(t),c=J.chest;J.g=[J.g[0]];grip(J,"R",[J.shR[0]+20,44,-15],[0,-1,-1]);return J}},
 pulldownClose:{...EX.pulldown,
   pose(t,v){const J={};const lean=lerp(-10,-20,t);trunk(J,[-3,51,0],lean,lean*.6);legs(J,[34,9,16],8,[1,1,.15]);const S=J.shL,top=[J.chest[0]+8,S[1]+56],bot=[J.chest[0]+21,S[1]+4],one=v==="one";
-    const g=[];for(const z of (one?[1]:[1,-1]))g.push(grip(J,z>0?"L":"R",[lerp(top[0],bot[0],t),lerp(top[1],bot[1],t),(one?14:7)*z],[-.6,-1,.5*z]));
+    const g=[];for(const z of (one?[1]:[1,-1]))g.push(grip(J,z>0?"L":"R",[lerp(top[0],bot[0],t),lerp(top[1],bot[1],t),(one?14:7)*z],[.1,-1,.5*z]));
     if(one){grip(J,"R",add(J.knR,[0,8,0]),[0,-1,-1])}J.g=g;J.bar=one?g[0]:mid2(g[0],g[1]);return J},
   hlFor:(t,v)=>v==="one"?{latL:.25+.75*t,upperL:.4*t}:{latL:.25+.75*t,latR:.25+.75*t,upback:.5*t},
   gear(P,J,v){const o=[],b=J.bar,top=add(b,[0,9,0]);if(v==="one")o.push(capsule(P,add(b,[0,0,-5]),add(b,[0,0,5]),1.6,1.6,"metal"));else for(const g of J.g)o.push(capsule(P,top,g,1.5,1.5,"metal"));
@@ -1099,7 +1100,10 @@ function armSwing(J,ph,A,bend){for(const z of [1,-1]){const k=z>0?"L":"R",f=2*Ma
 function fixLimbs(J){const off=(a,m,b)=>{const d=norm(sub(b,a)),v=sub(m,a),q=dot(v,d);return sub(v,mul(d,q))};
   for(const k of ["L","R"]){if(J["hp"+k]&&J["kn"+k]&&J["an"+k]){let o=off(J["hp"+k],J["kn"+k],J["an"+k]);if(len(o)<1)o=J.fwd;const [K,A]=ik(J["hp"+k],J["an"+k],L.thigh,L.shin,o);J["kn"+k]=K;J["an"+k]=A}
     if(J["sh"+k]&&J["el"+k]&&J["wr"+k]){let o=off(J["sh"+k],J["el"+k],J["wr"+k]);if(len(o)<1)o=mul(J.up,-1);const [E,W]=ik(J["sh"+k],J["wr"+k],L.upper,L.fore,o);J["el"+k]=E;J["wr"+k]=W}}return J}
-const lerpJ=(A,B,s)=>{const J={};for(const k in A){const a=A[k],b=B[k];if(Array.isArray(a)&&a.length===3&&typeof a[0]==="number"&&b)J[k]=lerp3(a,b,s);else J[k]=a}return fixLimbs(J)};
+// explicit foot points (fpL/fpR, toes on the floor) blend when both poses have them; otherwise they travel with the ankle and are dropped halfway, so feet never stay behind
+const lerpJ=(A,B,s)=>{const J={};for(const k in A){const a=A[k],b=B[k];if(Array.isArray(a)&&a.length===3&&typeof a[0]==="number"&&b)J[k]=lerp3(a,b,s);else if(!/^fp[LR]$/.test(k))J[k]=a}
+  for(const k of ["fpL","fpR"]){const a=A[k],b=B[k],an="an"+k[2];if(a&&b)J[k]=a.map((p,i)=>lerp3(p,b[i],s));else if(a&&s<.5)J[k]=a.map(p=>add(p,sub(J[an],A[an])));else if(b&&s>=.5)J[k]=b.map(p=>add(p,sub(J[an],B[an])))}
+  for(const k of ["ftL","ftR"])if(!J[k])J[k]=B[k]||A[k]||[1,0,0];return fixLimbs(J)};
 const rotX=(c,p,a)=>{const d=sub(p,c),co=Math.cos(a),si=Math.sin(a);return add(c,[d[0],d[1]*co-d[2]*si,d[1]*si+d[2]*co])};
 const TREAD=P=>[...flr(P,-80,80),...box(P,-70,60,0,16,-26,26,"bench"),...box(P,-66,56,16,17,-20,20,"mat"),...box(P,50,56,16,120,22,28,"bench"),...box(P,50,56,16,120,-28,-22,"bench"),...box(P,46,60,112,118,-28,28,"bench")];
 Object.assign(EX,{
@@ -1155,14 +1159,16 @@ kbSwing:{cam:{yaw:-30,pitch:9,s:.95,cx:96,cy:190},
   pose(t,v){const J={};trunk(J,[lerp(-20,-1,t),lerp(86,95,t),0],lerp(58,-2,t),lerp(40,0,t));legs(J,[0,9,18],15,[1,0,.4]);const S0=mid2(J.shL,J.shR),a=rad(lerp(-115,-2,t));J.G=add(S0,[62*Math.cos(a),62*Math.sin(a),0]);
     for(const z of [1,-1]){if(v==="one"&&z<0){handsOnHips(J);continue}grip(J,z>0?"L":"R",add(J.G,[0,0,(v==="one"?0:4)*z]),[0,1,.3*z])}if(v==="one")grip(J,"L",J.G,[0,1,.3]);return J},
   gear(P,J){return kettlebell(P,J.G,[])},floor(P){return flr(P)}},
-burpee:{cam:{yaw:-24,pitch:10,s:.86,cx:96,cy:190},
-  tl:[[.5,0,"Stand tall"],[.5,.3,"Squat, hands down"],[.4,.55,"Jump the feet back"],[.4,.3,"Jump them in"],[.6,1,"Jump up, arms overhead"]],
+burpee:{cam:{yaw:-24,pitch:10,s:.86,cx:96,cy:190},cyc:1,
+  tl:[[.5,0,"Stand tall"],[.5,.25,"Squat, hands down"],[.4,.45,"Jump the feet back"],[.4,.65,"Jump them in"],[.8,1,"Jump up, arms overhead"]],
   hlFor:t=>({thighL:.5,thighR:.5,abs:.4}),
   pose(t){const st=()=>{const J={};stand(J,2);for(const z of [1,-1]){const k=z>0?"L":"R",S=J["sh"+k];grip(J,k,[S[0]+3,S[1]-62,24*z],[-1,0,.3*z])}return J};
     const sq=()=>{const J={};trunk(J,[-14,46,0],55,40);legs(J,[0,9,15],12,[1,0,.4]);for(const z of [1,-1])grip(J,z>0?"L":"R",[30,4,20*z],[-1,0,.3*z]);return J};
     const pl=()=>{const J={},A=[-90,13,12],b=rad(22),pc=add([A[0],A[1],0],[87*Math.cos(b),87*Math.sin(b),0]);trunk(J,pc,68,60);for(const z of [1,-1]){const k=z>0?"L":"R",An=[A[0],A[1],12*z];J["an"+k]=An;J["kn"+k]=ik(J["hp"+k],An,L.thigh,L.shin,[0,-1,0])[0];J["fp"+k]=[add(An,[-2,2,0]),add(An,[7,-10,0])];grip(J,k,[30,4,20*z],[-1,.2,.9*z])}return J};
     const up=()=>{const J={};stand(J,0,0,14);for(const z of [1,-1]){const k=z>0?"L":"R";reach(J,k,[.06,1,.1*z],[0,0,1*z])}for(const k of ["L","R"])J["ft"+k]=norm([1,-.6,0]);return J};
-    if(t<=.3)return lerpJ(st(),sq(),t/.3);if(t<=.55)return lerpJ(sq(),pl(),(t-.3)/.25);if(t<.75)return lerpJ(sq(),up(),0);{const u=(t-.75)/.25,J=lerpJ(st(),up(),u),a=rad(lerp(4,176,u));for(const z of [1,-1])reach(J,z>0?"L":"R",[Math.sin(a),-Math.cos(a),.12*z],[0,0,1*z]);return J}},
+    if(t<=.25)return lerpJ(st(),sq(),t/.25);if(t<=.45)return lerpJ(sq(),pl(),(t-.25)/.2);if(t<=.65)return lerpJ(pl(),sq(),(t-.45)/.2);
+    {const u=(t-.65)/.35,J=u<.5?lerpJ(sq(),up(),ss(0,.5,u)):lerpJ(up(),st(),ss(.5,1,u)),a=rad(u<.5?lerp(30,176,ss(0,.5,u)):lerp(176,4,ss(.5,1,u))),w=ss(0,.15,u)*(1-ss(.85,1,u)),R={};
+      for(const k of ["elL","wrL","elR","wrR"])R[k]=J[k];for(const z of [1,-1])reach(J,z>0?"L":"R",[Math.sin(a),-Math.cos(a),.12*z],[0,0,1*z]);for(const k in R)J[k]=lerp3(R[k],J[k],w);return fixLimbs(J)}},
   gear(){return[]},floor(P){return flr(P,-110,70)}},
 rower:{cam:{yaw:-30,pitch:12,s:.82,cx:96,cy:186},
   tl:[[1.0,1,"Legs, then lean back, then arms"],[1.6,0,"Arms, body, then slide forward"]],
@@ -1188,7 +1194,7 @@ walk:{cam:{yaw:-20,pitch:9,s:.9,cx:96,cy:192},loop:1,
     return [...flr(P,-80,80),...obox(P,[-5,8,0],u,n,[0,0,1],66,8,26,"bench"),...obox(P,[-5,16.5,0],u,n,[0,0,1],62,.6,20,"mat"),...box(P,50,56,22,128,22,28,"bench"),...box(P,50,56,22,128,-28,-22,"bench"),...box(P,46,60,120,126,-28,28,"bench")]}},
 
 sled:{cam:{yaw:-24,pitch:10,s:.86,cx:84,cy:190},loop:1,
-  tl:[[.5,1,"Low body angle, drive the legs"],[.5,1,"Short powerful steps"]],
+  tl:[[.9,1,"Low body angle, drive the legs"],[.9,1,"Short powerful steps"]],
   hlFor:()=>({thighL:.7,thighR:.7,glute:.6}),
   pose(t,v){const J={},pull=v==="pull",ph=t*2;trunk(J,[pull?10:0,86,0],pull?-12:46,pull?-6:30);gait(J,ph,pull?24:30,pull?40:60,0,pull);
     for(const z of [1,-1]){const k=z>0?"L":"R";grip(J,k,pull?add(J.chest,[40,-30,14*z]):[J.shL[0]+46,J.shL[1]+4,22*z],[0,-1,.5*z])}return J},
@@ -1202,7 +1208,7 @@ ropes:{cam:{yaw:-26,pitch:10,s:.82,cx:72,cy:190},loop:1,
   gear(P,J){const o=[];for(const [i,g] of J.g.entries()){const z=i?-1:1;let p=g;for(let s=1;s<=10;s++){const x=lerp(g[0],150,s/10),amp=16*(1-s/10)*(1-s/10)+2,y=lerp(g[1],8,s/10)+amp*Math.sin(J.ph+(z>0?0:Math.PI)-s*.9),q=[x,y,lerp(g[2],12*z,s/10)];o.push(capsule(P,p,q,1.6,1.6,"band"));p=q}}return o},
   floor(P){return [...flr(P,-50,160),...box(P,148,160,0,14,-18,18,"bench")]}},
 carry:{cam:{yaw:-24,pitch:9,s:.9,cx:96,cy:192},loop:1,
-  tl:[[.6,1,"Tall, shoulders back"],[.6,1,"Short, steady steps"]],
+  tl:[[1,1,"Tall, shoulders back"],[1,1,"Short, steady steps"]],
   hlFor:(t,v)=>v==="oh"?{deltL:.6,deltR:.6,abs:.5}:{foreL:.6,foreR:.6,trapL:.5,trapR:.5,abs:.3},
   pose(t,v){const J={},ph=t*2;trunk(J,[0,95,0],2,2);gait(J,ph,18,26,0);J.g=[];
     for(const z of [1,-1]){const k=z>0?"L":"R",S=J["sh"+k];if(v==="suit"&&z<0){grip(J,k,add(S,[4,-58,10*z]),[-1,0,.3*z]);continue}if(v==="sand"){J.g.push(grip(J,k,add(J.chest,add(mul(J.fwd,22),[0,-10,10*z])),[0,-1,1*z]));continue}
@@ -1210,35 +1216,43 @@ carry:{cam:{yaw:-24,pitch:9,s:.9,cx:96,cy:192},loop:1,
   gear(P,J,v){const o=[];if(v==="sand"){o.push(capsule(P,add(mid2(J.g[0],J.g[1]),[4,0,-18]),add(mid2(J.g[0],J.g[1]),[4,0,18]),11,11,"plate"));return o}
     for(const g of J.g)dumbbell(P,g,v==="oh"?[0,0,1]:[1,0,0],o);return o},
   floor(P){return flr(P,-80,80)}},
-boxJump:{cam:{yaw:-26,pitch:10,s:.8,cx:96,cy:192},
-  tl:[[.6,0,"Arms back, quarter squat"],[.5,.55,"Jump, swing the arms"],[.4,1,"Land soft on the box"],[1.0,1,"Stand tall, step down"]],
-  hlFor:t=>({thighL:.4+.5*(t<.6?1:0),thighR:.4+.5*(t<.6?1:0),glute:.5}),
-  pose(t){const J={},jp=ss(.1,.75,t),air=bump(.15,.85,t),x=lerp(-40,22,jp),y=lerp(76,138,jp)+22*air,dip=t<.15?t/.15:0;
-    trunk(J,[x,y-12*dip,0],lerp(30,8,ss(.1,.9,t))+20*dip,10);const fy=lerp(0,52,ss(.4,.8,t));
-    for(const z of [1,-1]){const k=z>0?"L":"R",An=[x+lerp(4,6,jp)-14*air,Math.max(fy+9,y-40-36*air+(air>.2?20*air:0)),14*z];J["an"+k]=An;J["ft"+k]=[1,-.2*air,0];J["kn"+k]=ik(J["hp"+k],An,L.thigh,L.shin,[1,.2,.2*z])[0]}
-    armSwing(J,0,0,0);for(const z of [1,-1]){const k=z>0?"L":"R",a=rad(lerp(-50,160,ss(.05,.45,t))-lerp(0,150,ss(.6,1,t)));reach(J,k,[Math.sin(a),-Math.cos(a),.07*z],[0,-1,.3*z])}return J},
-  gear(){return[]},floor(P){return [...flr(P,-80,80),...box(P,6,46,0,52,-26,26,"pad")]}},
-jumpSquat:{cam:{yaw:-48,pitch:9,s:.92,cx:102,cy:192},
-  tl:[[.6,0,"Stand tall"],[.8,.45,"Squat down"],[.35,.8,"Explode up"],[.5,1,"Land soft, back into the squat"]],
+boxJump:{cam:{yaw:-26,pitch:10,s:.8,cx:96,cy:192},cyc:1,
+  tl:[[.5,.14,"Arms back, quarter squat"],[.45,.36,"Jump, swing the arms"],[.35,.5,"Land soft on the box"],[.55,.62,"Stand tall"],[1.3,1,"Step down, one foot at a time"]],
+  hlFor:t=>{const a=.4+.5*bump(.08,.55,t);return {thighL:a,thighR:a,glute:.5}},
+  // feet: X0/F0 = ankle on the floor in front of the box, X1/F1 = ankle on the 44-high box; P = pelvis
+  pose(t){const J={},X0=-8,X1=26,F0=9,F1=53;let P,lean,aL,aR,arm,toes=0;
+    if(t<.14){const u=ss(0,.14,t);aL=aR=[X0,F0];P=[X0-2-8*u,F0+86-24*u];lean=lerp(4,32,u);arm=lerp(-4,-42,u)}
+    else if(t<.36){const u=(t-.14)/.22;aL=aR=[lerp(X0,X1,ss(.25,.95,u)),lerp(F0,F1,ss(.05,.6,u))+18*bump(.2,.95,u)];toes=bump(0,1,u);
+      P=[lerp(X0-10,X1-10,ss(0,1,u)),lerp(F0+62,F1+58,ss(0,1,u))+26*bump(0,1,u)];lean=lerp(32,30,u)-14*bump(0,.7,u);arm=lerp(-42,122,ss(0,.62,u))-lerp(0,77,ss(.55,1,u))}
+    else if(t<.5){const u=(t-.36)/.14;aL=aR=[X1,F1];P=[X1-10+2*u,F1+58-4*bump(0,1,u)];lean=30;arm=45-10*u}
+    else if(t<.62){const u=ss(.5,.62,t);aL=aR=[X1,F1];P=[lerp(X1-8,X1-2,u),lerp(F1+58,F1+86,u)];lean=lerp(30,4,u);arm=lerp(35,-4,u)}
+    else{const u=(t-.62)/.38;aR=[lerp(X1,X0,ss(0,.32,u)),lerp(F1,F0,ss(.24,.46,u))+10*bump(0,.28,u)];aL=[lerp(X1,X0,ss(.5,.78,u)),lerp(F1,F0,ss(.62,.86,u))+10*bump(.5,.74,u)];
+      P=u<.46?[lerp(X1-2,6,ss(0,.46,u)),lerp(F1+86,92,ss(0,.46,u))]:[lerp(6,X0-2,ss(.46,.92,u)),lerp(92,F0+86,ss(.5,.95,u))];lean=4+20*bump(0,.9,u);arm=-4+22*bump(0,.9,u)}
+    trunk(J,[P[0],P[1],0],lean,lean*.4+3);
+    for(const z of [1,-1]){const k=z>0?"L":"R",A=z>0?aL:aR,[K,A2]=ik(J["hp"+k],[A[0],A[1],13*z],L.thigh,L.shin,[1,.2,.2*z]);J["kn"+k]=K;J["an"+k]=A2;J["ft"+k]=norm([1,-.5*toes,0])}
+    for(const z of [1,-1]){const k=z>0?"L":"R",a=rad(arm);reach(J,k,[Math.sin(a),-Math.cos(a),.07*z],[0,-1,.3*z])}return J},
+  gear(){return[]},floor(P){return [...flr(P,-80,80),...box(P,6,46,0,44,-26,26,"pad")]}},
+jumpSquat:{cam:{yaw:-48,pitch:9,s:.92,cx:102,cy:192},cyc:1,
+  tl:[[.5,0,"Stand tall"],[.8,.4,"Squat down"],[.35,.72,"Explode up"],[.3,.86,"Land soft"],[.55,1,"Stand back up"]],
   hlFor:t=>({thighL:.6,thighR:.6,glute:.6}),
-  pose(t){const sq=t<.45?t/.45:t<.6?1-(t-.45)/.15:t<.85?0:(t-.85)/.15*.5,air=bump(.6,.85,t)*18,J={};
+  pose(t){const sq=t<.4?t/.4:t<.55?1-(t-.4)/.15:t<.74?0:t<.86?.5*ss(.74,.86,t):.5*(1-ss(.86,1,t)),air=bump(.55,.74,t)*18,J={};
     trunk(J,[lerp(-3,-18,sq),lerp(95,48,sq)+air,0],lerp(4,36,sq),lerp(3,14,sq));legs(J,[0,9+air,15],16,[1,0,.42]);if(air>1)for(const k of ["L","R"])J["ft"+k]=norm([1,-.5,0]);
     for(const z of [1,-1]){const k=z>0?"L":"R",S=J["sh"+k],d=norm(lerp3([.08,-1,.05],[1,.02,.02],sq));grip(J,k,add(S,[58*d[0],58*d[1],58*d[2]*z]),[0,-.3,1*z])}return J},
   gear(){return[]},floor(P){return flr(P)}},
 jacks:{cam:{yaw:-74,pitch:8,s:.9,cx:100,cy:192},loop:1,
-  tl:[[.4,1,"Jump out, arms up"],[.4,1,"Jump in, arms down"]],
+  tl:[[1,1,"Jump out, arms up"],[1,1,"Jump in, arms down"]],
   hlFor:()=>({deltL:.5,deltR:.5,shinL:.4,shinR:.4}),
   pose(t,v){const J={},s=(1-Math.cos(2*Math.PI*t*2))/2,hop=Math.abs(Math.sin(2*Math.PI*t*2))*5;
-    if(v==="rope"){const h=Math.abs(Math.sin(2*Math.PI*t*3))*6;stand(J,2,2,h);for(const z of [1,-1])grip(J,z>0?"L":"R",add(J["sh"+(z>0?"L":"R")],[12,-50,14*z]),[-1,0,.6*z]);J.ra=2*Math.PI*t*3;return J}
-    trunk(J,[-1,95+hop,0],2,2);legs(J,[0,9+hop,lerp(12,34,s)],8,[1,0,.3]);for(const z of [1,-1]){const k=z>0?"L":"R",a=rad(lerp(8,168,s));grip(J,k,add(J["sh"+k],[4,-60*Math.cos(a),60*Math.sin(a)*z]),[0,0,1*z])}return J},
+    if(v==="rope"){const h=Math.abs(Math.sin(2*Math.PI*t*4))*6;stand(J,2,2,h);for(const z of [1,-1])grip(J,z>0?"L":"R",add(J["sh"+(z>0?"L":"R")],[12,-50,14*z]),[-1,0,.6*z]);J.ra=2*Math.PI*t*4;return J}
+    trunk(J,[-1,95+hop,0],2,2);legs(J,[0,9+hop,lerp(12,34,s)],8,[1,0,.3]);for(const z of [1,-1]){const k=z>0?"L":"R",a=rad(lerp(8,168,s));reach(J,k,[.07,-Math.cos(a),Math.sin(a)*z],[1,0,0])}return J},
   gear(P,J,v){if(v!=="rope")return[];const o=[],c=[J.pelvis[0],J.pelvis[1]+10,0];let p=null;for(let i=0;i<=16;i++){const a=J.ra+i/16*Math.PI*2*0+(-Math.PI/2+i/16*Math.PI),r=[c[0]+70*Math.cos(J.ra)*Math.sin(i/16*Math.PI)*0+0,0,0];
       const ang=J.ra,u=i/16,q=[c[0]+38*Math.cos(ang)*Math.sin(u*Math.PI),c[1]+105*Math.sin(ang)*Math.sin(u*Math.PI)*.0+(-95+0)*0+ (c[1]*0),lerp(-36,36,u)];
       const pt=[J.wrL[0]+ (38*Math.cos(ang))*Math.sin(u*Math.PI), J.wrL[1]+ (60*Math.sin(ang)-10)*Math.sin(u*Math.PI)*1.6, lerp(J.wrL[2]+4,J.wrR[2]-4,u)];if(p)o.push(capsule(P,p,pt,.7,.7,"metal"));p=pt}return o},
   floor(P){return flr(P)}},
 highKnees:{cam:{yaw:-24,pitch:9,s:.92,cx:98,cy:192},loop:1,
-  tl:[[.25,1,"Drive the knees to hip height"],[.25,1,"Quick feet, pump the arms"]],
+  tl:[[.6,1,"Drive the knees to hip height"],[.6,1,"Quick feet, pump the arms"]],
   hlFor:()=>({thighL:.6,thighR:.6,abs:.4}),
-  pose(t){const J={},ph=t*2;trunk(J,[0,96+2*Math.abs(Math.sin(2*Math.PI*ph)),0],2,2);for(const z of [1,-1]){const k=z>0?"L":"R",f=2*Math.PI*(ph+(z>0?0:.5)),s=Math.max(0,Math.sin(f)),th=rad(88*s),kb=rad(95*s),H=J["hp"+k];
+  pose(t){const J={},ph=t*2;trunk(J,[0,96+2*Math.abs(Math.sin(2*Math.PI*ph)),0],2,2);for(const z of [1,-1]){const k=z>0?"L":"R",f=2*Math.PI*(ph+(z>0?0:.5)),s=Math.pow(Math.max(0,Math.sin(f)),1.6),th=rad(88*s),kb=rad(95*s),H=J["hp"+k];
     J["kn"+k]=add(H,[44*Math.sin(th),-44*Math.cos(th),0]);J["an"+k]=add(J["kn"+k],[43*Math.sin(th-kb),-43*Math.cos(th-kb),0]);if(J["an"+k][1]<9){J["an"+k][1]=9;J["kn"+k]=ik(H,J["an"+k],L.thigh,L.shin,[1,0,0])[0]}J["ft"+k]=norm([1,-.3*s,0])}armSwing(J,ph,40,-90);return J},
   gear(){return[]},floor(P){return flr(P)}},
 declineSitup:{cam:{yaw:-40,pitch:16,s:.9,cx:100,cy:180,dy:1},
@@ -1254,11 +1268,11 @@ woodchop:{cam:{yaw:-66,pitch:8,s:.88,cx:104,cy:192},
     for(const z of [1,-1])grip(J,z>0?"L":"R",add(J.G,[0,0,4*z]),[0,-1,.6*z]);return J},
   gear(P,J,v){return v==="cable"?cab(P,J.G,[4,186,-80],[ball(P,J.G,2.6,"metal")]):dumbbell(P,J.G,[0,1,0],[])},
   floor(P,J,v){return v==="cable"?[...flr(P,-60,70),...box(P,-4,10,0,192,-92,-80,"bench")]:flr(P)}},
-thruster:{cam:{yaw:-48,pitch:9,s:.88,cx:102,cy:192},
-  tl:[[.5,0,"Bar in the front rack"],[1.0,.45,"Front squat down"],[.9,1,"Drive up and press overhead"],[1.1,0,"Back to the rack"]],
+thruster:{cam:{yaw:-48,pitch:9,s:.88,cx:102,cy:192},cyc:1,
+  tl:[[.5,0,"Bar in the front rack"],[1.0,.35,"Front squat down"],[.9,.75,"Drive up and press overhead"],[1.1,1,"Back to the rack"]],
   hlFor:t=>({thighL:.6,thighR:.6,deltL:.3+.6*ss(.5,1,t),deltR:.3+.6*ss(.5,1,t)}),
-  pose(t,v){const sq=t<.45?t/.45:Math.max(0,1-(t-.45)/.3),pr=ss(.55,1,t),J=EX.frontSquat.pose(sq);const rack=J.bar,S0=mid2(J.shL,J.shR),G=lerp3(rack,add(S0,[2,62,0]),pr);J.bar=G;
-    for(const z of [1,-1]){const k=z>0?"L":"R";const [E,W]=ik(J["sh"+k],add(G,[0,0,22*z]),L.upper,L.fore,lerp3([1,.7,.3*z],[.3,-.6,1*z],pr));J["el"+k]=E;J["wr"+k]=W}J.v=v;return J},
+  pose(t,v){const sq=t<.35?t/.35:Math.max(0,1-(t-.35)/.25),pr=t<.75?ss(.45,.75,t):1-ss(.75,1,t),J=EX.frontSquat.pose(sq);const rack=J.bar,S0=mid2(J.shL,J.shR),G=add(lerp3(rack,add(S0,[2,62,0]),pr),[9*bump(0,1,pr),0,0]);J.bar=G;
+    for(const z of [1,-1]){const k=z>0?"L":"R";const [E,W]=ik(J["sh"+k],add(G,[0,0,22*z]),L.upper,L.fore,lerp3([1,.7,.3*z],[.2,.3,1*z],ss(0,.25,pr)));J["el"+k]=E;J["wr"+k]=W}J.v=v;return J},
   gear(P,J,v){return v==="ball"?[ball(P,add(J.bar,[0,J.pelvis[1]>80?ss(.85,1,1)*0:0,0]),11,"plate")]:barbell(P,J.bar,[])},floor(P){return box(P,-62,62,-2,0,-50,50,"plat")}},
 slam:{cam:{yaw:-40,pitch:9,s:.88,cx:100,cy:192},
   tl:[[.6,0,"Ball overhead, rise on the toes"],[.45,1,"Slam it into the floor"],[.6,1,"Squat to pick it up"],[.7,0,"Lift it back overhead"]],
@@ -1270,7 +1284,7 @@ kbClean:{cam:{yaw:-42,pitch:9,s:.95,cx:98,cy:190},
   tl:[[.5,0,"Hike the bell back"],[.8,1,"Drive the hips, pull the elbow back"],[.6,1,"Bell rests on the forearm"],[.9,0,"Drop it back between the legs"]],
   hlFor:t=>({glute:.3+.6*t,upback:.4*t}),
   pose(t,v){const J={};trunk(J,[lerp(-20,-1,t),lerp(86,95,t),0],lerp(56,0,t),lerp(40,0,t));legs(J,[0,9,18],15,[1,0,.4]);const S=J.shL,snatch=v==="snatch"||v==="db";
-    const arc=(a,r,z)=>add(S,[r*Math.cos(rad(a)),r*Math.sin(rad(a)),z]);const G=t<.6?arc(lerp(-118,-62,t/.6),62,lerp(4,12,t/.6)):snatch?arc(lerp(-62,88,(t-.6)/.4),62,lerp(12,-4,(t-.6)/.4)):lerp3(arc(-62,62,12),add(S,[20,-4,-8]),(t-.6)/.4);J.G=G;grip(J,"L",G,snatch?[0,0,1]:[0,-1,.5]);handsOnHips(J);grip(J,"L",G,snatch?[0,0,1]:[0,-1,.5]);return J},
+    const arc=(a,r,z)=>add(S,[r*Math.cos(rad(a)),r*Math.sin(rad(a)),z]);const G=snatch?arc(lerp(-118,88,t),62,lerp(4,-4,t)+16*bump(0,1,t)):t<.6?arc(lerp(-118,-62,t/.6),62,lerp(4,12,t/.6)):lerp3(arc(-62,62,12),add(S,[20,-4,-8]),(t-.6)/.4);J.G=G;grip(J,"L",G,snatch?[0,0,1]:[0,-1,.5]);handsOnHips(J);grip(J,"L",G,snatch?[0,0,1]:[0,-1,.5]);return J},
   gear(P,J,v){return v==="db"?dumbbell(P,J.G,[0,0,1],[]):v==="sand"?[capsule(P,add(J.G,[4,-4,-14]),add(J.G,[4,-4,14]),10,10,"plate")]:kettlebell(P,add(J.G,[0,2,0]),[])},floor(P){return flr(P)}},
 bear:{cam:{yaw:-24,pitch:12,s:1.0,cx:100,cy:176},loop:1,
   tl:[[.7,1,"Knees hover just off the floor"],[.7,1,"Opposite hand and foot step together"]],
@@ -1439,8 +1453,8 @@ typewriter:{...EX.pullup,tl:[[.6,0,"Pull to the top"],[1.2,1,"Slide across to on
     for(const z of [1,-1])grip(J,z>0?"L":"R",[0,215,58*z],[.3,-1,1*z]);return J}},
 skinCat:{...EX.pullup,cam:{yaw:-35,pitch:6,s:.58,cx:100,cy:196},tl:[[.6,0,"Hang, arms straight"],[1.6,1,"Tuck and roll the legs through the arms"],[.6,1,"Hang upside down"],[1.6,0,"Roll back slowly"]],
   hlFor:t=>({latL:.5,latR:.5,abs:.6}),
-  pose(t){const J=EX.pullup.pose(0),B=[0,215,0],a=rad(lerp(0,200,t)),M=v=>{const d=sub(v,B),c=Math.cos(a),s=Math.sin(a);return add(B,[d[0]*c-d[1]*s,d[0]*s+d[1]*c,d[2]])};
-    for(const k of ["L","R"]){const H=J["hp"+k];J["kn"+k]=add(H,[30*Math.sin(a/2),-30,0]);J["an"+k]=add(J["kn"+k],[-20,-30*Math.cos(a/2),0])}
+  pose(t){const J=EX.pullup.pose(0),Sm=mid2(J.shL,J.shR),B=[Sm[0],Sm[1],0],a=rad(lerp(0,140,ss(.12,1,t))),tu=ss(0,.5,t),M=v=>{const d=sub(v,B),c=Math.cos(a),s=Math.sin(a);return add(B,[d[0]*c-d[1]*s,d[0]*s+d[1]*c,d[2]])};
+    for(const k of ["L","R"]){const H=J["hp"+k],th=rad(lerp(0,135,tu)),sh=th-rad(lerp(0,145,tu));J["kn"+k]=add(H,[44*Math.sin(th),-44*Math.cos(th),0]);J["an"+k]=add(J["kn"+k],[43*Math.sin(sh),-43*Math.cos(sh),0]);J["ft"+k]=norm([Math.cos(sh)+.3,Math.sin(sh)-.4,0])}
     const rot=v=>{const c=Math.cos(a),s=Math.sin(a);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]]};for(const k in J){const v=J[k];if(Array.isArray(v)&&v.length===3&&typeof v[0]==="number")J[k]=/^(up|back|fwd|look|ft)/.test(k)?rot(v):M(v)}
     for(const z of [1,-1])grip(J,z>0?"L":"R",[0,215,32*z],[.3,-1,1*z]);return fixLimbs(J)}},
 wipers:{...EX.t2b,tl:[[.8,1,"Legs up, sweep to one side"],[.8,-1,"And over to the other"]],
@@ -1476,7 +1490,8 @@ function frame(name,t,v){const X=EX[name],P=cam(X.cam),build=t=>{const J=X.pose(
   const B=build(t),J=B.J,bg=X.floor(P,J,v),items=ORDER[ok].map(i=>B.items[i]);
   const pc=J.pelvis,sh=P([pc[0]+4,0,0]);
   return bg.sort((a,b)=>a.d-b.d).map(o=>o.svg).join("")+(X.noShadow?"":`<ellipse class="shadow" cx="${f1(sh.x)}" cy="${f1(sh.y)}" rx="${f1(48*P.s)}" ry="${f1(9*P.s)}"/>`)+items.map(o=>o.svg).join("")}
-function timeline(name,clock){const tl=EX[name].tl,tot=tl.reduce((s,x)=>s+x[0],0);let c=clock%tot,prev=tl[tl.length-1][1];
+// cyc: moves that run one way and restart (burpee, box jump, jump squat, thruster) start each loop from t=0 instead of running back from the end
+function timeline(name,clock){const tl=EX[name].tl,tot=tl.reduce((s,x)=>s+x[0],0);let c=clock%tot,prev=EX[name].cyc?0:tl[tl.length-1][1];
   if(EX[name].loop){let acc=0;for(const x of tl){acc+=x[0];if(c<acc)return{t:c/tot,cue:x[2]}}return{t:c/tot,cue:tl[0][2]}}
   for(const [dur,to,cue] of tl){if(c<dur){return{t:lerp(prev,to,ease(c/dur)),cue}}c-=dur;prev=to}return{t:prev,cue:tl[0][2]}}
 return{frame,timeline,EX};
