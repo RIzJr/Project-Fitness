@@ -317,7 +317,7 @@ nav.tabs button{font-size:10.5px;letter-spacing:0;text-transform:none}
 .wp-card{scroll-margin-top:12px}
 .motive{text-align:center;gap:12px}.motive .mp-em{font-size:44px;line-height:1}.motive .mp-h{margin:0;font-family:var(--display);font-size:30px;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
 .motive .mp-sub{margin:0;font-size:15px;color:var(--fg)}.motive .mp-line{margin:4px 0;padding:12px 14px;border-radius:14px;background:var(--sunk);font-size:16px;font-weight:600;line-height:1.35;border-left:3px solid var(--accent);text-align:left}
-.motive .mp-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mpchip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}.cd-hr{display:flex;gap:8px;align-items:center;justify-content:center;font-size:15px}.cd-hr b{font-size:22px}.cd-hr.ok{color:var(--veg)}
+.motive .mp-line cite{display:block;margin-top:6px;font-size:13px;font-weight:500;font-style:normal;color:var(--muted)}.motive .mp-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mpchip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}.cd-hr{display:flex;gap:8px;align-items:center;justify-content:center;font-size:15px}.cd-hr b{font-size:22px}.cd-hr.ok{color:var(--veg)}
 .cd-sub{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 .wp-tick svg{width:16px;height:16px;stroke:var(--accent-ink);fill:none;stroke-width:3}
 .wp-card{background:var(--surface);border-radius:16px;display:flex;flex-direction:column}
@@ -1252,7 +1252,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-21-3";
+const APP_VERSION="2026-12-21-4";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -2016,7 +2016,7 @@ const MOTIVE=["You don't have to be extreme, just consistent.","The session you 
   "Start, and the motivation catches up with you.","Each session is proof you keep promises to yourself.","Hard work today, stronger tomorrow.","Rest well, eat well, train well. Repeat.",
   "You're one session away from a better mood.","Don't count the days. Make the days count.","Be proud of how far you've come, and keep going.","Discipline is remembering what you want."];
 function motivePopup(){const t=todayKey(),I=heroInfo(),n=String((S.docs.profile&&S.docs.profile.name)||activeProf().name||"").trim().split(/\s+/)[0],nm=n&&n!=="Me"?", "+n:"",h=new Date().getHours(),hi=h<12?"Morning":h<17?"Afternoon":"Evening";
-  const ws=weekStart(),wk=ofType("workout").filter(w=>w.date>=ws&&w.date<=t).length,hs=habitList().length?habitStreak().n:0,line=MOTIVE[(dayIndex()%MOTIVE.length+MOTIVE.length)%MOTIVE.length];
+  const ws=weekStart(),wk=ofType("workout").filter(w=>w.date>=ws&&w.date<=t).length,hs=habitList().length?habitStreak().n:0,qn=QUOTES.length,qi=(((dayIndex()+(S.quoteShift||0))%qn)+qn)%qn,[qt,qa]=QUOTES[qi]||[MOTIVE[0],""];
   let em="💪",head=`${hi}${nm}!`,sub="",act="";
   if(S.draftWorkout){em="🔥";head=`Your workout's waiting${nm}`;sub="Pick up right where you left off.";act=`<button class="btn primary" data-act="motiveGo" data-v="resumeWo">${PLAY} Continue workout</button>`}
   else if(I.k==="Done today"){em="🙌";head=`Already trained today${nm}`;sub="That's how it's done. Refuel, drink some water and recover well."}
@@ -2026,7 +2026,7 @@ function motivePopup(){const t=todayKey(),I=heroInfo(),n=String((S.docs.profile&
   const chips=[wk?`<span class="mpchip">🏋️ ${wk} session${wk===1?"":"s"} this week</span>`:"",hs>=2?`<span class="mpchip">🔥 ${hs} perfect habit days</span>`:""].filter(Boolean).join("");
   return `<div class="sheetback" data-act="rdPopClose"></div><div class="sheet rdpop motive" role="dialog" aria-label="Today's motivation"><div class="grab"></div>
     <div class="mp-em" aria-hidden="true">${em}</div><h2 class="mp-h">${esc(head)}</h2>${sub?`<p class="mp-sub">${sub}</p>`:""}
-    <blockquote class="mp-line">${esc(line)}</blockquote>${chips?`<div class="mp-chips">${chips}</div>`:""}
+    <blockquote class="mp-line">“${esc(qt)}”${qa?`<cite>${esc(qa)}</cite>`:""}</blockquote>${chips?`<div class="mp-chips">${chips}</div>`:""}
     <div class="stack" style="gap:8px">${act}<button class="btn ghost" data-act="rdPopOpen">How are you feeling? Check in</button></div>
     <div class="spread"><button class="btn ghost" data-act="rdPopClose">Not now</button><button class="btn ghost small muted" data-act="rdPopOff">Don't show this each day</button></div></div>`}
 function rdPopup(){const t=todayKey(),r=S.docs["ready_"+t];if(S.rdPop==="motive")return motivePopup();
