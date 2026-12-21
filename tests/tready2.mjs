@@ -13,6 +13,7 @@ await p.click('[data-act=assignGo]');await p.waitForTimeout(300);
 const hasToday=await p.evaluate(()=>{const n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');for(const k of Object.keys(localStorage))if(k.startsWith('hpc-docs:'))return Object.values(JSON.parse(localStorage.getItem(k))).filter(d=>d.type==='mplan'&&d.date===t).map(d=>d.name)});console.log('planned today:',hasToday);
 await p.reload();await p.waitForTimeout(3500);
 console.log('popup shown:',await p.locator('.sheet.rdpop').count());await p.locator('.sheet.rdpop').screenshot({path:'tests/shots/rdpop.png'});
+if(await p.locator('.sheet.rdpop [data-act=rdPopOpen]').count()){await p.click('.sheet.rdpop [data-act=rdPopOpen]');await p.waitForTimeout(300)}// the daily pop-up is now motivation; check in from it
 await p.fill('#rd_sleepH','4.5');for(const [k,n] of [['sleepQ',1],['energy',1],['soreness',5],['stress',5],['mood',2]])await p.click(`.sheet.rdpop [data-act=rdS][data-k=${k}][data-n="${n}"]`);
 await p.click('.sheet.rdpop [data-act=rdPain][data-v=no]');await p.click('.sheet.rdpop [data-act=rdSave]');await p.waitForTimeout(300);
 console.log('result:',(await p.locator('.sheet.rdpop').innerText()).replace(/\n/g,' | ').slice(0,160));await p.click('.sheet.rdpop [data-act=rdPopClose] >> nth=-1');
