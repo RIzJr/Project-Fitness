@@ -250,6 +250,10 @@ nav.tabs button{font-size:10.5px;letter-spacing:0;text-transform:none}
 .wp-rest .wp-ring>div .label{font-size:12px}
 .wl-row{border:0;background:var(--surface);color:var(--fg);border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%}
 .wl-open{background:var(--surface);border:2px solid var(--accent);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sw-wrap{position:relative;border-radius:12px;overflow:hidden}.sw-wrap.sw-on{background:#E5484D}
+.sw-wrap.sw-on::after{content:"Remove";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#fff;font-weight:800;font-size:14px;pointer-events:none}
+.sw-row{touch-action:pan-y}.sw-wrap>.sw-row{position:relative;z-index:1;background:var(--surface)}.sw-row.swiping{transition:none!important}.sw-row:not(.swiping){transition:transform .18s ease,opacity .18s ease}
+.wp-chip.sw-row.swiping{border-color:#E5484D}.wp-chip.sw-go{background:#E5484D;color:#fff;border-color:#E5484D}
 .wl-grid{display:grid;grid-template-columns:30px 54px minmax(0,1fr) minmax(0,1fr) 48px;gap:6px;align-items:center}
 .wl-grid input{height:44px;text-align:center;font-weight:800;padding:0 4px;min-width:0}
 .wl-grid.done input{background:color-mix(in srgb,var(--veg) 22%,var(--surface))}
@@ -617,6 +621,8 @@ body:has(.player),body:has(.sheet),body:has(.viewer){overflow:hidden}
 .player{overscroll-behavior:contain}
 .player,.player *:not(input):not(textarea){-webkit-user-select:none;user-select:none}
 html.kb nav.tabs,html.kb .restbar,html.kb .toast{display:none!important}
+/* toasts (incl. Undo) sit above the workout player and its bottom bar; they used to be hidden behind it */
+body:has(.player) .toast{z-index:40;bottom:calc(140px + var(--sab))}
 html.kb .wrap{padding-bottom:24px}
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 </style>
@@ -1252,7 +1258,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-21-4";
+const APP_VERSION="2026-12-21-5";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -2200,7 +2206,7 @@ function workoutPlayer(){const dw=S.draftWorkout,steps=wpSteps(dw);if(!S.wp)S.wp
       ?`<section class="exdemo"><div class="demo-wrap">${demoSVG(ex.name,150)}</div><div class="exdemo-txt"><span class="label">Works</span><b>${esc(demoMuscles(ex.name))}</b><span class="small muted">${esc(demoTip(ex.name))}</span>
         <span class="row" style="gap:10px"><a class="vidlink" href="${videoLink(ex.name)}" target="_blank" rel="noopener">▶ Video</a><button class="btn ghost" data-act="demoToggle" data-v="${esc(ex.name)}">Hide</button></span></div></section>`
       :`<button class="howto" data-act="demoToggle" data-v="${esc(ex.name)}">${demoSVG(ex.name,40,1)}<span>How to do it · <b>${esc(demoMuscles(ex.name))}</b></span></button>`})():ex.name&&S.wpRename!==cur.ei?`<a class="howto" href="${videoLink(ex.name)}" target="_blank" rel="noopener"><span class="howto-play" aria-hidden="true">▶</span><span>How to do it · <b>watch a video</b></span></a>`:""}
-    <div class="wp-sets">${ex.sets.map((x,i)=>`<button class="wp-chip${x.done?" done":""}${i===si?" cur":""}" data-act="wpSet" data-i="${i}">${x.done?fmtSet(x):"Set "+(i+1)}</button>`).join("")}<button class="wp-chip add" data-act="wpAddSet" aria-label="Add a set">+</button></div>
+    <div class="wp-sets">${ex.sets.map((x,i)=>`<button class="wp-chip sw-row${x.done?" done":""}${i===si?" cur":""}" data-act="wpSet" data-i="${i}" data-ei="${cur.ei}" data-si="${i}">${x.done?fmtSet(x):"Set "+(i+1)}</button>`).join("")}<button class="wp-chip add" data-act="wpAddSet" aria-label="Add a set">+</button></div>
     ${st?`<div class="wp-pair">
       <div class="wp-cell"><label class="label" for="wpKg">${bw?"Added kg":"kg"}</label><input id="wpKg" class="wp-num" type="number" inputmode="decimal" step="any" min="0" data-act="wpType" data-f="kg" value="${fmtN(+st.kg||0)}" aria-label="${bw?"Added kg":"Weight in kg"}"><div class="wp-adj"><button data-act="wpAdj" data-f="kg" data-d="-${kgStep}" aria-label="${fmtN(kgStep)} kg less">−${fmtN(kgStep)}</button><button data-act="wpAdj" data-f="kg" data-d="${kgStep}" aria-label="${fmtN(kgStep)} kg more">+${fmtN(kgStep)}</button></div></div>
       <div class="wp-cell"><label class="label" for="wpRp">${mode==="time"?"seconds":"reps"}</label><input id="wpRp" class="wp-num" type="number" inputmode="numeric" step="1" min="0" data-act="wpType" data-f="${mode==="time"?"secs":"reps"}" value="${mode==="time"?st.secs:st.reps}" aria-label="${mode==="time"?"Seconds":"Reps"}"><div class="wp-adj"><button data-act="wpAdj" data-f="${mode==="time"?"secs":"reps"}" data-d="${mode==="time"?-5:-1}" aria-label="${mode==="time"?"5 seconds less":"One rep fewer"}">${mode==="time"?"−5":"−1"}</button><button data-act="wpAdj" data-f="${mode==="time"?"secs":"reps"}" data-d="${mode==="time"?5:1}" aria-label="${mode==="time"?"5 seconds more":"One rep more"}">${mode==="time"?"+5":"+1"}</button></div></div></div>
@@ -3300,7 +3306,7 @@ function wpListView(dw,head,steps,cur){const R=S.rest,openEi=S.wlOpen!=null?S.wl
     if(ei!==openEi)return `<button class="wl-row" data-act="wlOpen" data-ei="${ei}"><span style="min-width:0"><b>${esc(e.name||"Exercise "+(ei+1))}</b><span class="small muted" style="display:block">${e.sets.some(x=>x.done)?e.sets.filter(x=>x.done).map(fmt).join(", "):e.rx?esc(rxText(e)):e.sets.length+" sets"}</span></span><span class="${all?"good":"muted"}" style="font-weight:800">${all?"✓":"›"}</span></button>`;
     return `<section class="wl-open"><div><b style="font-size:17px">${esc(e.name||"Exercise "+(ei+1))}</b>${e.rx?`<span class="small muted" style="display:block">${esc(rxText(e))}</span>`:""}</div>
       <div class="wl-grid wl-hd"><span>Set</span><span>Last</span><span>${md==="time"?"+kg":"kg"}</span><span>${md==="time"?"secs":"reps"}</span><span></span></div>
-      ${e.sets.map((x,si)=>{const l=ls[si]||ls[ls.length-1];return `<div class="wl-grid${x.done?" done":""}"><b>${si+1}</b><span class="small muted">${l?fmt(l):"–"}</span><input type="number" inputmode="decimal" step="any" min="0" data-act="wlSet" data-ei="${ei}" data-si="${si}" data-f="kg" value="${x.kg===""||x.kg==null?"":fmtN(+x.kg)}" aria-label="Set ${si+1} kg"><input type="number" inputmode="numeric" step="1" min="0" data-act="wlSet" data-ei="${ei}" data-si="${si}" data-f="${md==="time"?"secs":"reps"}" value="${md==="time"?(x.secs??""):(x.reps??"")}" aria-label="Set ${si+1} ${md==="time"?"seconds":"reps"}"><button class="wl-tick" data-act="wlDone" data-ei="${ei}" data-si="${si}" aria-pressed="${!!x.done}" aria-label="${x.done?"Undo set "+(si+1):"Mark set "+(si+1)+" done"}">✓</button></div>`}).join("")}
+      ${e.sets.map((x,si)=>{const l=ls[si]||ls[ls.length-1];return `<div class="sw-wrap"><div class="wl-grid sw-row${x.done?" done":""}" data-ei="${ei}" data-si="${si}"><b>${si+1}</b><span class="small muted">${l?fmt(l):"–"}</span><input type="number" inputmode="decimal" step="any" min="0" data-act="wlSet" data-ei="${ei}" data-si="${si}" data-f="kg" value="${x.kg===""||x.kg==null?"":fmtN(+x.kg)}" aria-label="Set ${si+1} kg"><input type="number" inputmode="numeric" step="1" min="0" data-act="wlSet" data-ei="${ei}" data-si="${si}" data-f="${md==="time"?"secs":"reps"}" value="${md==="time"?(x.secs??""):(x.reps??"")}" aria-label="Set ${si+1} ${md==="time"?"seconds":"reps"}"><button class="wl-tick" data-act="wlDone" data-ei="${ei}" data-si="${si}" aria-pressed="${!!x.done}" aria-label="${x.done?"Undo set "+(si+1):"Mark set "+(si+1)+" done"}">✓</button></div></div>`}).join("")}
       <div class="row" style="gap:4px"><button class="btn ghost" data-act="wlAddSet" data-ei="${ei}">+ Add set</button><button class="btn ghost" data-act="wlFocus" data-ei="${ei}">Open in Focus</button></div></section>`}).join("");
   return `<div class="player">${head}<div class="wp-body"><div class="spread"><span class="small muted">${dn} of ${tot} sets done</span><button class="btn ghost" data-act="wpList">Edit whole workout</button></div>
     <div class="stack" style="gap:8px">${rows}</div><button class="btn" data-act="wlAddEx">+ Add exercise</button></div>
@@ -5074,7 +5080,27 @@ document.addEventListener("click",e=>{
 });
 // typing a number then tapping a button (e.g. Done): the blur's change event re-rendered the screen under the finger and the tap was lost,
 // so when a press is under way the redraw waits until after that tap
-let _ptrAt=0;document.addEventListener("pointerdown",()=>{_ptrAt=Date.now()},true);
+let _ptrAt=0;document.addEventListener("pointerdown",()=>{_ptrAt=Date.now()},true)
+/* Swipe a set left to remove it (Dec 2026): list-view rows (.wl-grid) and focus-view chips (.wp-chip). Starts only on a clear sideways
+   drag to the left (vertical scrolling is untouched: touch-action pan-y); past ~45% of the width (max 110 px) it removes, with Undo.
+   An exercise keeps at least one set. The click that follows a swipe is swallowed so it doesn't also select or tick. */
+let SW=null,swEnd=0;
+addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest(".sw-row");if(!el||e.button>0||!S.draftWorkout)return;SW={el,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,dx:0}},true);
+addEventListener("pointermove",e=>{if(!SW||e.pointerId!==SW.id)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
+  if(!SW.on){if(dx<-12&&Math.abs(dx)>Math.abs(dy)*1.4){SW.on=true;SW.el.classList.add("swiping");SW.el.parentElement.classList.add("sw-on");try{SW.el.setPointerCapture(e.pointerId)}catch(_){}
+      const a=document.activeElement;if(a&&a.blur&&SW.el.contains(a))a.blur()}else if(Math.abs(dy)>12||dx>12){SW=null;return}else return}
+  SW.dx=Math.min(0,dx);SW.el.style.transform=`translateX(${SW.dx}px)`;SW.el.classList.toggle("sw-go",-SW.dx>swThr(SW.el))});
+const swThr=el=>Math.min(110,el.offsetWidth*.45);
+function swStop(e){if(!SW||(e&&e.pointerId!==SW.id))return;const s=SW;SW=null;if(!s.on)return;swEnd=Date.now();s.el.classList.remove("swiping");
+  if(e&&e.type==="pointerup"&&-s.dx>swThr(s.el)){s.el.style.transform="translateX(-110%)";s.el.style.opacity="0";setTimeout(()=>setRemove(+s.el.dataset.ei,+s.el.dataset.si),170)}
+  else{s.el.style.transform="";s.el.classList.remove("sw-go");setTimeout(()=>s.el.parentElement&&s.el.parentElement.classList.remove("sw-on"),190)}}
+addEventListener("pointerup",swStop,true);addEventListener("pointercancel",swStop,true);
+addEventListener("click",e=>{if(Date.now()-swEnd<400&&e.target.closest&&e.target.closest(".sw-row")){e.stopPropagation();e.preventDefault()}},true);
+function setRemove(ei,si){const dw=S.draftWorkout,e=dw&&dw.exercises[ei];if(!e||!e.sets[si]){render();return}
+  if(e.sets.length<=1){render();toast("An exercise needs at least one set");return}
+  const [gone]=e.sets.splice(si,1),cur=S.wp&&wpSteps(dw)[S.wp.step],here=cur&&cur.t==="ex"&&cur.ei===ei,was=S.wp?S.wp.si:null;
+  if(here&&S.wp.si!=null){if(S.wp.si>si)S.wp.si--;S.wp.si=Math.min(S.wp.si,e.sets.length-1)}buzz(20);render();
+  toast(`Set ${si+1} removed`,{undo:()=>{const d=S.draftWorkout;if(!d||d!==dw)return;e.sets.splice(si,0,gone);if(here&&S.wp)S.wp.si=was;render()}})};
 function renderAfterTap(){clearTimeout(renderAfterTap.t);if(Date.now()-_ptrAt<800)renderAfterTap.t=setTimeout(render,350);else render()}
 document.addEventListener("change",e=>{const t=e.target,ds=t.dataset;
   if(ds.act==="tcProg"){S.tcProg=t.value?{id:t.value,week:1}:null;render();return}
