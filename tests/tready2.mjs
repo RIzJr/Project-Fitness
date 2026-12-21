@@ -7,10 +7,10 @@ if(await p.locator('[data-act=gateLocal]').count())await p.click('[data-act=gate
 if(await p.locator('[data-act=obSkip]').count()){await p.locator('[data-act=ob][data-k=name]').fill('Riz');await p.click('[data-act=obSkip]')}
 // assign Riz programme starting today so there's a planned session
 await p.click('[data-tab=train]');await p.click('[data-act=progOpenTrain]');await p.click('[data-act=libAdd][data-k=strength-size-10k]');await p.waitForTimeout(150);
-await p.click('[data-act=assignNew]');await p.selectOption('[data-act=asF][data-k=clientUid]','me');await p.fill('[data-act=asF][data-k=start]','2026-10-26');await p.dispatchEvent('[data-act=asF][data-k=start]','change');
+await p.click('[data-act=assignNew]');await p.selectOption('[data-act=asF][data-k=clientUid]','me');await p.fill('[data-act=asF][data-k=start]',(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()/* this week's Monday */);await p.dispatchEvent('[data-act=asF][data-k=start]','change');
 const sel=p.locator('[data-act=asDay], select[data-act=asF][data-k^=day]');
 await p.click('[data-act=assignGo]');await p.waitForTimeout(300);
-const hasToday=await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('hpc-docs:'))return Object.values(JSON.parse(localStorage.getItem(k))).filter(d=>d.type==='mplan'&&d.date==='2026-10-30').map(d=>d.name)});console.log('planned today:',hasToday);
+const hasToday=await p.evaluate(()=>{const n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');for(const k of Object.keys(localStorage))if(k.startsWith('hpc-docs:'))return Object.values(JSON.parse(localStorage.getItem(k))).filter(d=>d.type==='mplan'&&d.date===t).map(d=>d.name)});console.log('planned today:',hasToday);
 await p.reload();await p.waitForTimeout(3500);
 console.log('popup shown:',await p.locator('.sheet.rdpop').count());await p.locator('.sheet.rdpop').screenshot({path:'tests/shots/rdpop.png'});
 await p.fill('#rd_sleepH','4.5');for(const [k,n] of [['sleepQ',1],['energy',1],['soreness',5],['stress',5],['mood',2]])await p.click(`.sheet.rdpop [data-act=rdS][data-k=${k}][data-n="${n}"]`);
