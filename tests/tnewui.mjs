@@ -5,7 +5,7 @@ const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.go
 if(await p.locator('[data-act=gateLocal]').count())await p.click('[data-act=gateLocal]');
 if(await p.locator('[data-act=obSkip]').count()){await p.locator('[data-act=ob][data-k=name]').fill('Riz Mangilit');await p.click('[data-act=obSkip]')}
 await p.click('[data-tab=train]');await p.click('[data-act=progOpenTrain]');await p.click('[data-act=libAdd][data-k=strength-size-10k]');await p.waitForTimeout(150);
-await p.click('[data-act=assignNew]');await p.selectOption('[data-act=asF][data-k=clientUid]','me');await p.fill('[data-act=asF][data-k=start]','2026-10-26');await p.dispatchEvent('[data-act=asF][data-k=start]','change');await p.click('[data-act=assignGo]');await p.waitForTimeout(300);
+await p.click('[data-act=assignNew]');await p.selectOption('[data-act=asF][data-k=clientUid]','me');await p.fill('[data-act=asF][data-k=start]',(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()/* this week's Monday */);await p.dispatchEvent('[data-act=asF][data-k=start]','change');await p.click('[data-act=assignGo]');await p.waitForTimeout(300);
 await p.click('[data-tab=today]');await p.waitForTimeout(200);
 console.log('header:',(await p.locator('.hero').innerText()).replace(/\n/g,' | '));
 console.log('panel:',(await p.locator('.today-panel').innerText()).replace(/\n/g,' | '));

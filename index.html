@@ -1247,7 +1247,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-16-3";
+const APP_VERSION="2026-12-21-1";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -3757,7 +3757,7 @@ function trainPanel(id,c){const first=esc(firstName(c.name));
       <div class="row" style="flex-wrap:nowrap;gap:6px"><select data-act="tcProg" aria-label="Programme" style="flex:1;min-width:0"><option value="">Choose a programme</option>${progs.map(x=>`<option value="${x.id}" ${TP&&TP.id===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
       ${TPd?`<select data-act="tcWeek" aria-label="Week" style="width:96px">${[...Array(TPd.weeks)].map((_,i)=>`<option value="${i+1}" ${TP.week===i+1?"selected":""}>Week ${i+1}</option>`).join("")}</select>`:""}</div>
       ${TPd?`<div class="chips">${TPd.days.map((d,di)=>`<button class="qchip" data-act="tcGo" data-id="${id}" data-k="prog" data-v="${TPd.id}" data-w="${TP.week}" data-d="${di}">${PLAY} ${esc(d.name||"Day "+(di+1))}</button>`).join("")}</div>`:""}</div>`:""}
-    <div class="stack" style="gap:8px;padding-top:8px;border-top:1px solid var(--line)"><span class="label">Or start blank</span><div class="chips">${KINDS.map(([k,l])=>`<button class="qchip" data-act="tcGo" data-id="${id}" data-k="blank" data-v="${k}">+ ${l}</button>`).join("")}</div></div></section>`}
+    <div class="stack" style="gap:8px;padding-top:8px;border-top:1px solid var(--line)"><span class="label">${planRows.length||nextProg||last||progs.length?"Or start blank":"Start a session"}</span><div class="chips">${KINDS.map(([k,l])=>`<button class="qchip" data-act="tcGo" data-id="${id}" data-k="blank" data-v="${k}">+ ${l}</button>`).join("")}</div></div></section>`}
 function startClientSession(cid,b){const c=S.docs[cid];if(!c||!b)return;const kind=b.kind||"gym",cp=L=>(L||[]).map(x=>({name:x.name,detail:x.detail||"",done:false}));
   S.draftWorkout={type:"workout",date:todayKey(),name:b.name||"",kind,forClient:{id:cid,uid:c.clientUid||"",name:c.name||"Client"},planPid:b.planPid||"",progId:b.progId||"",progWeek:b.progWeek||null,progDay:b.progDay??null,
     warmup:b.warmup&&b.warmup.length?cp(b.warmup):presetList(WARM_PRESET,kind),cooldown:b.cooldown&&b.cooldown.length?cp(b.cooldown):presetList(COOL_PRESET,kind),exercises:[]};
@@ -3834,7 +3834,7 @@ function renderOnboard(){const O=S.onboard,d=O.d,N=6;
   if(O.step===0)body=`${PF_LOCKUP()}<h1>Welcome</h1><p class="sub" style="font-size:15px">Let's set up Project Fitness. It takes about a minute, and you can change everything later in Settings.</p>
     <label class="field"><span class="label">What should we call you?</span><input id="ob_name" data-act="ob" data-k="name" value="${esc(d.name)}" placeholder="Your first name" autocomplete="given-name"></label>${nav("Let's go")}`;
   if(O.step===1)body=`<h1>Your goal</h1>${pick("goal",[["lose","Lose fat","Lean out steadily"],["gain","Build muscle","Add size and strength"],["maintain","Maintain","Stay where you are, feel better"],["perform","Performance","Train for a sport or event"]])}
-    <div class="label" style="margin-top:8px">How active are you?</div>${pick("activity",ACT.map(([v,l])=>{const [a,b]=l.split(": ");return [v,a,b||""]}))}${nav()}`;
+    <div class="label" style="margin-top:8px">How active are you?</div>${pick("activity",ACT.map(([v,l])=>{const [a,b]=l.split(": ");return [v,a,b?b[0].toUpperCase()+b.slice(1):""]}))}${nav()}`;
   if(O.step===2)body=`<h1>About you</h1><p class="sub" style="font-size:14px">Used to work out your calories and macros. You can change these any time in Settings.</p>
     <div class="grid2"><label class="field"><span class="label">Date of birth</span><input id="ob_dob" type="date" data-act="ob" data-k="dob" value="${esc(d.dob)}"></label>
     <label class="field"><span class="label">Sex</span><select id="ob_sex" data-act="ob" data-k="sex"><option value="">Choose</option><option value="m" ${d.sex==="m"?"selected":""}>Male</option><option value="f" ${d.sex==="f"?"selected":""}>Female</option></select></label>
@@ -4292,7 +4292,7 @@ function setCloud(){const coach=!!(S.docs.profile&&S.docs.profile.coach);if(coac
 /* ---------- settings ---------- */
 const SET_PAGES=[["profile","Profile & account","Name, contact details, body stats and goal"],["cloud","Cloud account","Back up online, sync phones, share with a coach"],["users","Users","Add friends or clients, each with their own data"],["targets","Targets & habits","Calories, macros and daily habits"],["reminders","Reminders","Food, morning check-in, coach's session, workout left running"],["rest","Rest timer","Rest length, sound, vibration and notifications"],["watch","Connect your watch","Apple Watch, Garmin, WHOOP, Oura, Fitbit, Polar: step by step"],["health","Apple Health","Save workouts and weigh-ins, read steps, sleep, heart rate"],["pulse","Pulse","Your AI motivator: chats, what it remembers, privacy"],["look","Appearance","App colour, quote backdrop, light or dark"],["data","Data & backup","Save a backup or move data to a new phone"],["about","About","How your data is stored"]];
 const GOALS={lose:"Lose fat",maintain:"Maintain",gain:"Build muscle",perform:"Performance"};
-const ACT=[["1.2","Mostly sitting, little exercise"],["1.375","Light: 1–3 sessions a week"],["1.55","Moderate: 3–5 sessions a week"],["1.725","Very active: 6–7 sessions or a physical job"]];
+const ACT=[["1.2","Not very active: mostly sitting, little exercise"],["1.375","Light: 1–3 sessions a week"],["1.55","Moderate: 3–5 sessions a week"],["1.725","Very active: 6–7 sessions or a physical job"]];
 const initials=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase()||"?";
 const latestWeight=()=>{if(S.example)return null;const b=ofType("body").find(x=>x.weight);return b?+b.weight:null};
 function ageFrom(dob){if(!dob)return null;const d=new Date(dob),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a>0&&a<110?a:null}

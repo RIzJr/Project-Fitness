@@ -20,7 +20,7 @@ await B.reload();await B.waitForTimeout(3500);await sync(B,A);await A.click('[da
 await A.click('[data-act=progOpen]');await A.waitForTimeout(100);
 const [fc]=await Promise.all([A.waitForEvent('filechooser'),A.click('[data-act=progImport]')]);await fc.setFiles('tests/fixtures/siham-upper-lower-programme.json');await A.waitForTimeout(400);
 await A.click('[data-act=pgSave]');await A.waitForTimeout(200);
-await A.click('[data-act=assignNew]');await A.selectOption('[data-act=asF][data-k=clientUid]',{label:'Siham'});await A.fill('[data-act=asF][data-k=start]','2026-10-19');await A.dispatchEvent('[data-act=asF][data-k=start]','change');await A.click('[data-act=assignGo]');await A.waitForTimeout(1200);
+await A.click('[data-act=assignNew]');await A.selectOption('[data-act=asF][data-k=clientUid]',{label:'Siham'});await A.fill('[data-act=asF][data-k=start]',(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()/* this week's Monday */);await A.dispatchEvent('[data-act=asF][data-k=start]','change');await A.click('[data-act=assignGo]');await A.waitForTimeout(1200);
 const panel=async p=>(await p.locator('section.panel:has(h2:text("Planned for you"))').innerText().catch(()=>'-')).replace(/\n/g,' | ');
 await A.click('[data-act=progClose]').catch(()=>{});await A.waitForTimeout(200);
 await A.click('.clientrow');await A.waitForTimeout(300);
