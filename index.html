@@ -12,21 +12,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-/* Bold & Athletic: Archivo throughout, dark by default, one bright accent */
+/* Summit palette (Dec 2026): night background, mountain greys, chalk text; lime = the boulder (today, the current set, main buttons), sunrise orange = runs and cardio. Archivo throughout */
 :root{
   --bg:#F3F4F5; --surface:#FFFFFF; --sunk:#EBEDEF; --fg:#0D0E10; --muted:#5A6169; --line:#E0E3E6;
-  --accent:#3F6212; --accent-ink:#FFFFFF;
+  --accent:#3F6212; --accent-ink:#FFFFFF; --run:#C2410C; --run-ink:#FFFFFF;
   --protein:#C2410C; --veg:#2F7A2B; --carb:#8A5A12; --fat:#6D28D9;
   --display:"Archivo","Arial",system-ui,sans-serif;
   --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0D0E10; --surface:#17191C; --sunk:#202328; --fg:#F4F5F6; --muted:#9AA1A9; --line:#2B2F35;
-  --accent:#D4FF3A; --accent-ink:#0D0E10;
+  --bg:#0D0E10; --surface:#1A1C21; --sunk:#26292F; --fg:#F4F4EF; --muted:#A3A7AE; --line:#2B2F35;
+  --accent:#D4FF3A; --accent-ink:#0D0E10; --run:#FF7A3D; --run-ink:#0D0E10;
   --protein:#FF7A45; --veg:#7CC476; --carb:#FFC53D; --fat:#A78BFA; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0D0E10; --surface:#17191C; --sunk:#202328; --fg:#F4F5F6; --muted:#9AA1A9; --line:#2B2F35;
-  --accent:#D4FF3A; --accent-ink:#0D0E10;
+  --bg:#0D0E10; --surface:#1A1C21; --sunk:#26292F; --fg:#F4F4EF; --muted:#A3A7AE; --line:#2B2F35;
+  --accent:#D4FF3A; --accent-ink:#0D0E10; --run:#FF7A3D; --run-ink:#0D0E10;
   --protein:#FF7A45; --veg:#7CC476; --carb:#FFC53D; --fat:#A78BFA; color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
@@ -458,6 +458,7 @@ details summary{cursor:pointer;color:var(--muted)}
 .hbb{font-size:12px;padding:4px 9px;border-radius:99px;border:1px dashed var(--line);color:var(--muted)}.hbb.on{border:1px solid var(--accent);color:var(--fg);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .cfocus .cfbody{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 6px 12px;-webkit-overflow-scrolling:touch}
+.cfocus,.runzone{--accent:var(--run);--accent-ink:var(--run-ink)}
 .cftime{font-family:var(--display);font-size:76px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cfocus.paused .cftime{opacity:.55}
 .cfocus .prog{width:86%;max-width:380px;height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.cfocus .prog i{display:block;height:100%;background:var(--accent)}
@@ -527,8 +528,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
 /* ---------- Bold editorial look ---------- */
 :root{--display:"Anton",Impact,"Arial Narrow",sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--bg:#FFFFFF;--surface:#F3F3F1;--sunk:#E8E8E5;--line:#E2E2DE;--fg:#0A0A0A;--muted:#5C5C5C}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000000;--surface:#121214;--sunk:#1D1E21;--line:#2A2A2C;--fg:#FFFFFF;--muted:#9C9C9C}}
-:root[data-theme="dark"]{--bg:#000000;--surface:#121214;--sunk:#1D1E21;--line:#2A2A2C;--fg:#FFFFFF;--muted:#9C9C9C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D0E10;--surface:#1A1C21;--sunk:#26292F;--line:#2B2F35;--fg:#F4F4EF;--muted:#A3A7AE}}
+:root[data-theme="dark"]{--bg:#0D0E10;--surface:#1A1C21;--sunk:#26292F;--line:#2B2F35;--fg:#F4F4EF;--muted:#A3A7AE}
 html{font-synthesis:none}
 h1{font-size:46px;line-height:.92;text-transform:uppercase;letter-spacing:.005em;font-weight:400}
 h2{font-size:21px;line-height:1.05;text-transform:uppercase;letter-spacing:.02em;font-weight:400}
@@ -540,7 +541,11 @@ section.panel{border-radius:22px}
 .wp-ex,.nu-name,.wp-nx,.streak-n,.bignum{font-weight:400;text-transform:uppercase}
 .today-top h1{font-size:30px}
 /* Today hero */
-.hero{position:relative;margin:0 0 14px;padding:16px;border-radius:26px;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;color:#fff;background:radial-gradient(120% 90% at 70% 15%,#3a3a3a 0%,#151515 55%,#000 100%);background-size:cover;background-position:center}
+.hero{position:relative;margin:0 0 14px;padding:16px;border-radius:26px;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;color:#fff;background:radial-gradient(60% 45% at 88% 6%,rgba(212,255,58,.13) 0%,rgba(212,255,58,0) 70%),linear-gradient(180deg,#1B1E24 0%,#0D0E10 100%);background-size:cover;background-position:center}
+.wkmtn{display:block;width:calc(100% + 32px);margin:-4px -16px -6px;height:auto}
+.wkmtn text{font-family:var(--body);font-size:10px;fill:rgba(255,255,255,.62)}.wkmtn text.on{fill:#fff;font-weight:800}
+.wp-hill{display:flex;align-items:flex-end;gap:10px;margin:2px 0 -4px}.wp-hill svg{flex:1;min-width:0;height:auto;display:block}
+.wp-hill .moved{flex:none;text-align:right;line-height:1.1}.wp-hill .moved b{font-family:var(--display);font-size:22px;display:block}.wp-hill .moved span{font-size:11px;color:var(--muted)}
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hero-top .dt{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
 .hero-top .dt button{width:30px;height:30px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:15px;padding:0}
@@ -1258,7 +1263,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-22-1";
+const APP_VERSION="2026-12-22-2";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -1903,10 +1908,37 @@ function heroInfo(){const t=todayKey(),dw=S.draftWorkout,done=ofType("workout").
   const nx=ups.find(p=>p.date>t);if(nx)return {k:"Next: "+planDayLabel(nx.date)+" · "+short(nx.name),h:"Rest day.",act:nx.flex?`<button class="startpill" data-act="planStart" data-id="${nx.id}">${PLAY} Do ${esc(short(nx.name))} today</button>`:`<button class="startpill" data-tab="train">Train anyway</button>`};
   if(tp)return {k:"Next up",h:tp.name,act:`<button class="startpill" data-act="tplStart" data-id="${tp.id}">${PLAY} Start workout</button>`};
   return {k:"Today",h:"Time to train.",act:`<button class="startpill" data-tab="train">${PLAY} Pick a session</button>`}}
+/* Summit (Dec 2026): the week is a mountain. Days climb the ridge Monday to Sunday; done lifts are lime, done runs orange,
+   planned days are rings, and today carries the boulder (a lime plate). Sunday sits at the summit. */
+const isRunLike=x=>x&&(x.type==="cardio"||x.kind==="cardio"||/\b(run|jog|walk|bike|cycle|ride|row(ing)?|swim|cardio|interval|5k|10k|parkrun)\b/i.test(String(x.name||"")+" "+String(x.activity||"")));
+function plateSvg(cx,cy,r,face,line){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${face}"/><circle cx="${cx}" cy="${cy}" r="${(r*.76).toFixed(1)}" fill="none" stroke="${line}" stroke-width="${Math.max(1.2,r*.08).toFixed(1)}"/><circle cx="${cx}" cy="${cy}" r="${(r*.26).toFixed(1)}" fill="${line}"/>`}
+function weekDays(){const ws=weekStart(),t=todayKey(),P=myPlans().filter(p=>!p.flex);
+  return [...Array(7)].map((_,i)=>{const d=addDays(ws,i),ses=sessionsOn(d),lift=ses.some(x=>!isRunLike(x)),run=ses.some(isRunLike),pl=P.filter(p=>p.date===d);
+    return {d,i,isT:d===t,past:d<t,done:lift&&run?"both":lift?"lift":run?"run":"",plan:pl.length?(pl.some(p=>!isRunLike(p))?"lift":"run"):""}})}
+function weekMountain(){const D=weekDays(),L="var(--hero-acc,#D4FF3A)",R="#FF7A3D",W="rgba(255,255,255,";
+  const pt=i=>[18+i*48,84-i*11],ti=D.findIndex(x=>x.isT),n=D.filter(x=>x.done).length;
+  const ridge="M0 100 "+D.map((_,i)=>"L"+pt(i).join(" ")).join(" ")+" L324 8 L340 20 L340 100 Z";
+  const trail=ti>0?`<path d="M${pt(0).join(" ")} ${D.slice(1,ti+1).map((_,i)=>"L"+pt(i+1).join(" ")).join(" ")}" fill="none" stroke="${L}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>`:"";
+  const marks=D.map(x=>{const [cx,cy]=pt(x.i);let m="";
+    if(x.isT)m=plateSvg(cx,cy-13,11.5,L,"#0D0E10");
+    else if(x.done==="both")m=`<circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${R}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="${L}"/>`;
+    else if(x.done)m=`<circle cx="${cx}" cy="${cy}" r="5" fill="${x.done==="run"?R:L}"/>`;
+    else if(x.plan&&!x.past)m=`<circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="${x.plan==="run"?R:W+".6)"}" stroke-width="1.8"/>`;
+    else m=`<circle cx="${cx}" cy="${cy}" r="2.4" fill="${W}.35)"/>`;
+    return m+`<text x="${cx}" y="${cy+17}" text-anchor="middle"${x.isT?' class="on"':""}>${"MTWTFSS"[x.i]}</text>`}).join("");
+  return `<svg class="wkmtn" viewBox="0 0 340 104" role="img" aria-label="This week as a mountain: ${n} day${n===1?"":"s"} trained so far${ti>=0?", today is "+["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][ti]:""}">
+    <path d="${ridge}" fill="${W}.07)"/><path d="M324 8 L340 20 L340 100 L296 100 Z" fill="rgba(0,0,0,.28)"/>${trail}${marks}</svg>`}
+/* the sets of the current exercise climb a small ridge; the boulder sits on the set you're on. Right: kg moved on this lift */
+function setsHill(ex,si,mode){const n=ex.sets.length;if(!n)return"";const W=300,H=46,x=i=>n<2?W/2:14+i*(W-40)/(n-1),y=i=>H-10-(n<2?14:i*(H-26)/(n-1));
+  const ridge=`M0 ${H} `+ex.sets.map((_,i)=>`L${x(i).toFixed(1)} ${y(i).toFixed(1)}`).join(" ")+` L${W} ${(y(n-1)-6).toFixed(1)} L${W} ${H} Z`;
+  const marks=ex.sets.map((s,i)=>i===si?plateSvg(x(i).toFixed(1),(y(i)-9).toFixed(1),8,"var(--accent)","var(--accent-ink)"):s.done?`<circle cx="${x(i).toFixed(1)}" cy="${y(i).toFixed(1)}" r="4.5" fill="var(--accent)"/>`:`<circle cx="${x(i).toFixed(1)}" cy="${y(i).toFixed(1)}" r="4" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`).join("");
+  const kg=mode==="time"?0:ex.sets.filter(s=>s.done).reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
+  return `<div class="wp-hill"><svg viewBox="0 0 ${W} ${H+2}" role="img" aria-label="Set ${si>=0?si+1:n} of ${n}">${`<path d="${ridge}" fill="var(--sunk)"/>`}${marks}</svg>${kg?`<span class="moved"><b>${Math.round(kg).toLocaleString("en-GB")} kg</b><span>moved on this lift</span></span>`:""}</div>`}
 function todayHero(rsc){const I=heroInfo(),n=QUOTES.length,qi=(((dayIndex()+(S.quoteShift||0))%n)+n)%n,first=String((S.docs.profile&&S.docs.profile.name)||activeProf().name||"").trim().split(/\s+/)[0],st=planStreak().n;
   return `<section class="hero${LOOK.photo?" photo":""}"><div class="hero-top"><span class="dt"><button data-act="prevDay" aria-label="Previous day">‹</button>${fmtDay(S.day)}${st?" · 🔥 "+st:""}</span>
       <span class="hbtns"><button class="iconbtn" data-act="themeToggle" aria-label="Switch to ${curTheme()==="dark"?"light":"dark"} mode">${curTheme()==="dark"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>${rsc!=null?`<button class="rd" data-tab="recover" aria-label="Readiness ${rsc}, open Recover"><b>${rsc}</b>ready</button>`:`<button class="rd" data-act="rdPopOpen">Check in</button>`}</span></div>
     <div><div class="hero-k">${esc((first?first+" · ":"")+I.k)}</div><h1 class="hero-h${String(I.h).length>16?" long":""}">${esc(I.h)}</h1></div>
+    ${LOOK.photo?"":weekMountain()}
     <p class="hero-q"><span>“${esc(QUOTES[qi][0])}” <span style="opacity:.75">${esc(QUOTES[qi][1])}</span></span><button data-act="nextQuote" aria-label="Show another quote">↻</button></p></section>`}
 function coachNote(cp){const f=unreadFeedback()||coachMsgs("feedback").sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0],fresh=f&&String(f.at||"")>=addDays(todayKey(),-7);
   const txt=cp&&!cp.own&&cp.note&&cp.note.length<160?cp.note:fresh?(f.text||f.focus):"";if(!txt)return"";const by=(cp&&!cp.own&&cp.note?cp.coachName:f&&f.by)||"your coach";
@@ -2206,6 +2238,7 @@ function workoutPlayer(){const dw=S.draftWorkout,steps=wpSteps(dw);if(!S.wp)S.wp
       ?`<section class="exdemo"><div class="demo-wrap">${demoSVG(ex.name,150)}</div><div class="exdemo-txt"><span class="label">Works</span><b>${esc(demoMuscles(ex.name))}</b><span class="small muted">${esc(demoTip(ex.name))}</span>
         <span class="row" style="gap:10px"><a class="vidlink" href="${videoLink(ex.name)}" target="_blank" rel="noopener">▶ Video</a><button class="btn ghost" data-act="demoToggle" data-v="${esc(ex.name)}">Hide</button></span></div></section>`
       :`<button class="howto" data-act="demoToggle" data-v="${esc(ex.name)}">${demoSVG(ex.name,40,1)}<span>How to do it · <b>${esc(demoMuscles(ex.name))}</b></span></button>`})():ex.name&&S.wpRename!==cur.ei?`<a class="howto" href="${videoLink(ex.name)}" target="_blank" rel="noopener"><span class="howto-play" aria-hidden="true">▶</span><span>How to do it · <b>watch a video</b></span></a>`:""}
+    ${setsHill(ex,si,mode)}
     <div class="wp-sets">${ex.sets.map((x,i)=>`<button class="wp-chip sw-row${x.done?" done":""}${i===si?" cur":""}" data-act="wpSet" data-i="${i}" data-ei="${cur.ei}" data-si="${i}">${x.done?fmtSet(x):"Set "+(i+1)}</button>`).join("")}<button class="wp-chip add" data-act="wpAddSet" aria-label="Add a set">+</button></div>
     ${st?`<div class="wp-pair">
       <div class="wp-cell"><label class="label" for="wpKg">${bw?"Added kg":"kg"}</label><input id="wpKg" class="wp-num" type="number" inputmode="decimal" step="any" min="0" data-act="wpType" data-f="kg" value="${fmtN(+st.kg||0)}" aria-label="${bw?"Added kg":"Weight in kg"}"><div class="wp-adj"><button data-act="wpAdj" data-f="kg" data-d="-${kgStep}" aria-label="${fmtN(kgStep)} kg less">−${fmtN(kgStep)}</button><button data-act="wpAdj" data-f="kg" data-d="${kgStep}" aria-label="${fmtN(kgStep)} kg more">+${fmtN(kgStep)}</button></div></div>
@@ -2376,7 +2409,7 @@ const actMins=c=>(+c.mins||0)*((+c.rpe||5)>=7?2:1);
 function paceTxt(c){if(!(+c.km>0)||!(+c.mins>0)||!["Run","Walk"].includes(c.activity))return"";const p=c.mins/c.km,m=Math.floor(p),sec=Math.round((p-m)*60);return `${m}:${String(sec===60?0:sec).padStart(2,"0")}/km`}
 function renderCardio(){const all=ofType("cardio"),ws=weekStart(),wk=all.filter(c=>c.date>=ws),am=wk.reduce((a,c)=>a+actMins(c),0),mins=wk.reduce((a,c)=>a+(+c.mins||0),0),km=wk.reduce((a,c)=>a+(+c.km||0),0);
   const d=S.cDraft||(S.cDraft={activity:"Run",date:todayKey(),mins:"",km:"",hr:"",rpe:5,notes:""});
-  return `<div class="stack"><section class="panel"><div class="spread"><h2>This week</h2><span class="label">since ${fmtDay(ws).replace(/^\w+,? /,"")}</span></div>
+  return `<div class="stack runzone"><section class="panel"><div class="spread"><h2>This week</h2><span class="label">since ${fmtDay(ws).replace(/^\w+,? /,"")}</span></div>
     <div class="spread"><div><div class="count" style="text-align:left">${am}<small> / 150</small></div><div class="small muted">activity minutes (vigorous count double)</div></div><div class="small" style="text-align:right">${wk.length} session${wk.length===1?"":"s"}<br>${mins} min${km?` · ${fmtN(r1(km))} km`:""}</div></div>
     <div class="bar" style="--c:var(--veg)"><i style="width:${Math.min(100,am/150*100)}%"></i></div>
     <span class="small muted">The UK guideline is 150 minutes of moderate activity (or 75 vigorous) a week. Moderate: you can talk but not sing. Vigorous: only a few words at a time.</span></section>
