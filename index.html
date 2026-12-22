@@ -1258,7 +1258,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-21-5";
+const APP_VERSION="2026-12-22-1";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -3470,18 +3470,101 @@ function progFromCSV(txt,fname){const rows=parseCSV(txt.replace(/^﻿/,""));if(r
     if(!d){const k=g(ci.kind).toLowerCase();d={name:dn,kind:KINDS.some(([kk])=>kk===k)?k:"gym",exercises:[]};days.push(d)}
     d.exercises.push({name,rx:{sets:g(ci.sets)||"3",reps:g(ci.reps)||"10",kg:g(ci.kg).replace(/kg/i,""),rir:g(ci.rir),inc:g(ci.inc)||"2.5",secs:g(ci.secs),tempo:g(ci.tempo),rest:g(ci.rest).replace(/[^0-9]/g,"")},note:g(ci.note),why:g(ci.why)})});
   if(!days.length)throw new Error("no rows");
-  const mode=(meta.progression||"").toLowerCase();
-  return {name:meta.programme||meta.program||meta.name||String(fname||"Imported programme").replace(/\.[a-z]+$/i,"").replace(/[-_]+/g," "),weeks:Math.max(1,Math.min(16,+meta.weeks||6)),prog:/weight|load/.test(mode)?"load":/none/.test(mode)?"none":"double",deload:!/^(no|false|0)$/i.test(meta.deload||"yes"),note:meta.notes||meta.note||"",days}}
+  return {name:meta.programme||meta.program||meta.name||String(fname||"Imported programme").replace(/\.[a-z]+$/i,"").replace(/[-_]+/g," "),weeks:Math.max(1,Math.min(16,+meta.weeks||6)),prog:progModeOf(meta.progression),deload:!/^(no|false|0)$/i.test(meta.deload||"yes"),rirRamp:/^(yes|true|1|on)$/i.test(meta.effortramp||meta.ramp||""),why:meta.why||meta.rationale||"",note:meta.notes||meta.note||"",days}}
+// "Reps then weight" is double progression even though it mentions weight; only "add weight"/"load" means weekly weight jumps
+function progModeOf(t){t=String(t||"").toLowerCase().trim();if(!t)return "double";if(/^no\b|none|no progression|same/.test(t))return "none";if(/reps|double/.test(t))return "double";if(/weight|load|weekly/.test(t))return "load";return "double"}
+/* plain-text programmes: one exercise per line, so a programme can be pasted from Notes, a message or Claude.
+   Programme: name / Weeks: 6 / Progression: reps then weight / Deload: yes / Effort ramp: yes / Note: … / Why: …
+   ## Day name            (or "Day 1", "Workout A:"; optional "Style: functional" line under it)
+   Hip thrust machine | 4 x 8-12 | 40 kg | RIR 2 | tempo 2-0-1-2 | rest 120 | +5 kg | cue: … | why: …
+   Pipes are optional: "Leg press 3x10-12 @ 60kg RIR 2 rest 90" works too. Timed: "Plank 3 x 30 s", "Incline walk 10 min". */
+const PROG_META_KEYS={programme:"name",program:"name",name:"name",title:"name",weeks:"weeks",rounds:"weeks",length:"weeks",progression:"prog",deload:"deload",effortramp:"ramp",ramp:"ramp",note:"note",notes:"note",why:"why",rationale:"why"};
+const PT_UNIT="(s|secs?|seconds?|mins?|minutes?)";
+const ptSecs=(n,u)=>Math.round(+n*(/^m/i.test(u||"")?60:1));
+function progExFromLine(line){let s=" "+line+" ";const rx={sets:"3",reps:"10",kg:"",rir:"",inc:"2.5",secs:"",tempo:"",rest:""};let note="",why="";
+  // cue / why run to the next marker or the end of the line
+  const marks=[...s.matchAll(/(?:^|\s|\|)(why|cues?|notes?)\s*:/gi)];if(marks.length){const seg=(i)=>s.slice(marks[i].index+marks[i][0].length,i+1<marks.length?marks[i+1].index:s.length).replace(/^[\s|]+|[\s|]+$/g,"");
+    marks.forEach((m,i)=>{const v=seg(i);if(/^why/i.test(m[1]))why=v;else note=note?note+". "+v:v});s=s.slice(0,marks[0].index)}
+  const take=(re,f)=>{const m=s.match(re);if(m){f(m);s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length)}return !!m};
+  take(/\+\s*(\d+)\s*sets?\s*every\s*(\d+)\s*(?:wks?|weeks?|rounds?)?(?:\s*(?:up\s*)?to\s*(\d+))?/i,m=>{rx.addEvery=m[2];if(m[3])rx.maxSets=m[3]});
+  take(new RegExp("\\+\\s*(\\d+(?:\\.\\d+)?)\\s*"+PT_UNIT+"(?:\\s*(?:a|per|each)\\s*(?:wk|week|round))?(?:\\s*(?:up\\s*)?to\\s*(\\d+(?:\\.\\d+)?)\\s*"+PT_UNIT+"?)?","i"),m=>{rx.secsInc=String(ptSecs(m[1],m[2]));if(m[3])rx.secsMax=String(ptSecs(m[3],m[4]||m[2]))});
+  take(/\+\s*(\d+(?:\.\d+)?)\s*kg\b(?:\s*(?:a|per|each)\s*(?:wk|week|round|step))?/i,m=>{rx.inc=m[1]});
+  take(/\brest\s*:?\s*(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|mins?|minutes?|m)?(?![\w])/i,m=>{rx.rest=String(m[2]?ptSecs(m[1],m[2]):+m[1]<=5?ptSecs(m[1],"min"):Math.round(+m[1]))});
+  const sx=take(new RegExp("(\\d+)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?(?:\\s*(?:-|–|to)\\s*\\d+)?)\\s*"+PT_UNIT+"?(?![\\w])","i"),m=>{rx.sets=m[1];if(m[3]){rx.secs=String(ptSecs(parseFloat(m[2]),m[3]));rx.reps=""}else rx.reps=m[2].replace(/\s*(?:–|to)\s*/,"-").replace(/\s+/g,"")});
+  if(!sx)take(new RegExp("(?:^|\\s)(\\d+(?:\\.\\d+)?)\\s*"+PT_UNIT+"(?![\\w])","i"),m=>{rx.sets="1";rx.secs=String(ptSecs(m[1],m[2]));rx.reps=""});
+  take(/@?\s*(\d+(?:\.\d+)?)\s*kg\b/i,m=>{rx.kg=m[1]});
+  take(/\brir\s*:?\s*(\d)/i,m=>{rx.rir=m[1]})||take(/\brpe\s*:?\s*(\d+(?:\.\d)?)/i,m=>{rx.rir=String(Math.max(0,Math.min(5,Math.round(10-+m[1]))))});
+  take(/\btempo\s*:?\s*(\d)\s*-?\s*(\d)\s*-?\s*(\d)\s*-?\s*(\d)/i,m=>{rx.tempo=`${m[1]}-${m[2]}-${m[3]}-${m[4]}`})||take(/(?:^|\s)(\d-\d-\d-\d)(?![\w-])/,m=>{rx.tempo=m[1]});
+  const name=s.replace(/[|,;@]+/g," ").replace(/\s[-–—:]+(?=\s)/g," ").replace(/\s+/g," ").trim().replace(/^[-–—:]+|[-–—:]+$/g,"").trim();
+  return {name,rx,note,why}}
+function progFromPlain(txt,fname){const meta={},days=[];let d=null,found=0;
+  const setsRe=/\d+\s*[x×]\s*\d|\d+\s*(?:s|secs?|seconds?|mins?|minutes?)\b/i;
+  for(const raw of txt.replace(/\r/g,"").split("\n")){let l=raw.trim();if(!l||/^(---+|```\w*)$/.test(l))continue;
+    const h=l.match(/^#{1,6}\s*(.+?)\s*#*$/);
+    if(h){d={name:h[1].replace(/\*\*/g,"").trim(),kind:"gym",exercises:[]};days.push(d);continue}
+    l=l.replace(/^(?:[-*•·]|\d+[.)])\s+/,"").replace(/\*\*/g,"");
+    const kv=l.match(/^([A-Za-z][A-Za-z ]{1,24}?)\s*:\s*(.*)$/),key=kv&&kv[1].toLowerCase().replace(/[^a-z]/g,"");
+    if(kv&&!d&&PROG_META_KEYS[key]&&!(key==="name"&&setsRe.test(kv[2]))){meta[PROG_META_KEYS[key]]=kv[2].trim();continue}
+    if(kv&&d&&/^(style|type|kind)$/.test(key)){const k=kv[2].trim().toLowerCase(),hit=KINDS.find(([kk,lab])=>kk===k||String(lab).toLowerCase()===k);if(hit)d.kind=hit[0];continue}
+    if(!setsRe.test(l)&&(/:$/.test(l)||/^(day|workout|session|week)\b/i.test(l))&&l.length<60){d={name:l.replace(/:$/,"").trim(),kind:"gym",exercises:[]};days.push(d);continue}
+    const e=progExFromLine(l);if(!e.name)continue;
+    if(!d){d={name:"Day 1",kind:"gym",exercises:[]};days.push(d)}d.exercises.push(e);if(setsRe.test(l))found++}
+  // at least one line has to look like an exercise (sets × reps or a time); plain sentences aren't a programme
+  const used=days.filter(x=>x.exercises.length);if(!found||!used.length)throw new Error("no exercises");
+  return {name:meta.name||String(fname||"Pasted programme").replace(/\.[a-z]+$/i,"").replace(/[-_]+/g," "),weeks:Math.max(1,Math.min(16,parseInt(meta.weeks)||6)),prog:progModeOf(meta.prog),deload:!/^(no|false|0|off)$/i.test(meta.deload||"yes"),rirRamp:/^(yes|true|1|on)$/i.test(meta.ramp||""),why:meta.why||"",note:meta.note||"",days:used}}
+function progToText(P){const clean=v=>String(v??"").replace(/\s*\|\s*/g," / ").replace(/\s*\n\s*/g," ").trim();
+  const head=[`Programme: ${clean(P.name)}`,`Weeks: ${P.weeks}`,`Progression: ${(PROG_MODES.find(m=>m[0]===P.prog)||PROG_MODES[0])[1]}`,`Deload: ${P.deload?"yes":"no"}`,`Effort ramp: ${P.rirRamp?"yes":"no"}`];
+  if(P.note)head.push(`Note: ${clean(P.note)}`);if(P.why)head.push(`Why: ${clean(P.why)}`);
+  const body=P.days.map(d=>{const ex=d.exercises.filter(e=>String(e.name||"").trim()).map(e=>{const r=e.rx||{},bits=[clean(e.name)];
+      const timed=!!r.secs&&!String(r.reps||"").trim();bits.push(timed?`${r.sets||1} x ${r.secs} s`:`${r.sets||3} x ${r.reps||10}`);
+      if(r.kg!==""&&r.kg!=null)bits.push(`${r.kg} kg`);if(r.rir!==""&&r.rir!=null)bits.push(`RIR ${r.rir}`);if(r.tempo)bits.push(`tempo ${r.tempo}`);if(r.rest)bits.push(`rest ${r.rest}`);
+      if(!timed&&r.inc!==""&&r.inc!=null&&+r.inc!==2.5)bits.push(`+${r.inc} kg`);if(+r.addEvery>0)bits.push(`+1 set every ${r.addEvery} weeks${r.maxSets?" to "+r.maxSets:""}`);if(+r.secsInc>0)bits.push(`+${r.secsInc} s a week${r.secsMax?" to "+r.secsMax+" s":""}`);
+      if(e.note)bits.push(`cue: ${clean(e.note)}`);if(e.why)bits.push(`why: ${clean(e.why)}`);return bits.join(" | ")});
+    return [`## ${clean(d.name)}`,...(d.kind&&d.kind!=="gym"?[`Style: ${d.kind}`]:[]),...ex].join("\n")});
+  return head.join("\n")+"\n\n"+body.join("\n\n")+"\n"}
+// one entry point for pasted text and files: JSON, spreadsheet rows (CSV or tab-separated, e.g. copied from Excel/Sheets) or plain text
+function progFromText(t,fname){t=String(t||"").replace(/^﻿/,"").trim();if(!t)throw new Error("empty");
+  if(/^\{/.test(t)){const j=JSON.parse(t);if(!Array.isArray(j.days))throw new Error("not programme");
+    return {name:j.name||"Imported programme",weeks:Math.max(1,Math.min(16,+j.weeks||6)),prog:j.prog||progModeOf(j.progression),deload:j.deload!==false,rirRamp:!!j.rirRamp,why:j.why||"",note:j.note||"",days:j.days.map(d=>({name:d.name||"Day",kind:d.kind||"gym",exercises:(d.exercises||[]).map(e=>{const r=e.rx||e;return {name:e.name,rx:{sets:String(r.sets??3),reps:String(r.reps??"10"),kg:r.kg??"",rir:r.rir??"",inc:String(r.inc??"2.5"),secs:r.secs??"",tempo:r.tempo||"",rest:r.rest||"",addEvery:r.addEvery||"",maxSets:r.maxSets||"",secsInc:r.secsInc||"",secsMax:r.secsMax||""},note:e.note||"",why:e.why||""}})}))}}
+  if(/(^|[,;\t])\s*"?exercise"?\s*([,;\t]|$)/im.test(t))return progFromCSV(t,fname);
+  return progFromPlain(t,fname)}
+function progOpenDraft(P,how){S.progDraft={...P,id:null};S.progDay=0;S.progView="edit";S.progPasteTxt="";render();window.scrollTo(0,0);
+  toast(`${how} ${P.days.length} day${P.days.length===1?"":"s"}, ${P.days.reduce((a,d)=>a+d.exercises.length,0)} exercises. Check it, then save`)}
+const PROG_TEXT_EXAMPLE=`Programme: Glute focus
+Weeks: 6
+Progression: reps then weight
+Deload: yes
+Effort ramp: yes
+Note: Lower slowly. Go up one pin when every set hits the top of the range.
+
+## A · Glutes and back
+Hip thrust machine | 4 x 8-12 | RIR 2 | tempo 2-0-1-2 | rest 120 | +5 kg | cue: 2 s squeeze at the top
+Lat pulldown | 3 x 10-12 | RIR 2 | rest 90
+Treadmill incline walk | 10 min | +60 s a week to 15 min
+
+## B · Upper body
+Machine chest press 3x8-12 @ 20kg RIR 2 rest 90
+Cable kickback 3x12-15 RIR 1 rest 45 cue: each leg
+Plank 3 x 30 s rest 45
+`;
+function progPasteView(){return `<div class="stack"><section class="panel"><div class="spread"><button class="btn ghost" style="padding:4px 0" data-act="progBack">‹ Programmes</button><button class="btn ghost" data-act="pgPasteEx">Show an example</button></div>
+    <h2>Paste a programme</h2><p class="small" style="margin:0">Paste a programme written as text (from Notes, a message or Claude) or rows copied from a spreadsheet. You check it before it's saved.</p>
+    <textarea id="pgPasteTxt" rows="14" spellcheck="false" autocapitalize="off" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45" placeholder="## A · Glutes&#10;Hip thrust machine | 4 x 8-12 | RIR 2 | rest 120&#10;Leg press 3x10-12 rest 90">${esc(S.progPasteTxt||"")}</textarea>
+    <div class="row"><button class="btn primary" data-act="pgPasteGo">Read programme</button>${navigator.clipboard&&navigator.clipboard.readText?`<button class="btn" data-act="pgPasteClip">Paste from clipboard</button>`:""}</div>
+    <details class="small"><summary>How to write one</summary><ul style="margin:6px 0 0;padding-left:18px;line-height:1.5">
+      <li>Optional first lines: <b>Programme:</b> name, <b>Weeks:</b> 6, <b>Progression:</b> reps then weight / add weight weekly / none, <b>Deload:</b> yes, <b>Effort ramp:</b> yes, <b>Note:</b>, <b>Why:</b></li>
+      <li>Start each workout with <b>## Name</b> (or a line like "Day 1" or "Workout A:")</li>
+      <li>One exercise per line: name, then <b>4 x 8-12</b> (or <b>3 x 30 s</b>, <b>10 min</b>), and any of <b>40 kg</b>, <b>RIR 2</b>, <b>tempo 3-0-1-0</b>, <b>rest 90</b>, <b>+5 kg</b> (step when it progresses), <b>cue:</b> …, <b>why:</b> …</li>
+      <li>Separate parts with | if you like. Exercise names that match the library get their animation.</li></ul></details></section></div>`}
+async function copyText(text,fname){try{await navigator.clipboard.writeText(text);toast("Copied. Paste it into Notes, a message or another coach's app");return}catch(e){}
+  downloadText(fname,text,"text/plain");toast("Saved as a text file")}
 function progToCSV(P){const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   return [["Programme",P.name],["Weeks",P.weeks],["Progression",(PROG_MODES.find(m=>m[0]===P.prog)||PROG_MODES[0])[1]],["Deload",P.deload?"yes":"no"],["Notes",P.note||""],[],["Day","Style","Exercise","Sets","Reps","Kg","RIR","Tempo","Rest","Increment","Secs","Notes","Why"],
     ...P.days.flatMap(d=>d.exercises.filter(e=>e.name).map(e=>[d.name,d.kind,e.name,e.rx.sets,e.rx.reps,e.rx.kg,e.rx.rir,e.rx.tempo||"",e.rx.rest||"",e.rx.inc,e.rx.secs,e.note,e.why||""]))].map(r=>r.map(q).join(",")).join("\n")}
 const PROG_TEMPLATE='Programme,My programme\nWeeks,6\nProgression,Reps then weight\nDeload,yes\nNotes,\n\nDay,Style,Exercise,Sets,Reps,Kg,RIR,Increment,Secs,Notes\nUpper A,gym,Barbell bench press,3,6-10,40,2,2.5,,\nUpper A,gym,Lat pulldown,3,8-12,35,2,2.5,,\nLower A,gym,Back squat,3,6-10,50,2,5,,\nLower A,gym,Plank,3,,,,,30,Squeeze glutes\n';
 function downloadText(name,text,type){const f=new File([text],name,{type:type||"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-function importProgFile(file){const r=new FileReader();r.onload=()=>{try{let P;const t=String(r.result);
-    if(/^\s*\{/.test(t)){const j=JSON.parse(t);if(j.kind!=="programme"||!Array.isArray(j.days))throw new Error("not programme");P={name:j.name,weeks:j.weeks||6,prog:j.prog||"double",deload:j.deload!==false,rirRamp:!!j.rirRamp,why:j.why||"",note:j.note||"",days:j.days.map(d=>({name:d.name,kind:d.kind||"gym",exercises:(d.exercises||[]).map(e=>({name:e.name,rx:{sets:String(e.sets??3),reps:String(e.reps??"10"),kg:e.kg??"",rir:e.rir??"",inc:String(e.inc??"2.5"),secs:e.secs??"",tempo:e.tempo||"",rest:e.rest||"",addEvery:e.addEvery||"",maxSets:e.maxSets||"",secsInc:e.secsInc||"",secsMax:e.secsMax||""},note:e.note||"",why:e.why||""}))}))}}
-    else P=progFromCSV(t,file.name);
-    S.progDraft={...P,id:null};S.progDay=0;S.progView="edit";render();window.scrollTo(0,0);toast(`Imported ${P.days.length} day${P.days.length===1?"":"s"}, ${P.days.reduce((a,d)=>a+d.exercises.length,0)} exercises. Check it, then save`)}
-  catch(e){toast("Couldn't read that file. Use the spreadsheet template (Download template)")}};r.readAsText(file)}
+function importProgFile(file){const r=new FileReader();r.onload=()=>{let P;try{P=progFromText(String(r.result),file.name)}
+  catch(e){toast("Couldn't read that file. Use the spreadsheet template, or Paste programme");return}progOpenDraft(P,"Imported")};r.readAsText(file)}
 function saveProgDraft(){const D=S.progDraft;if(!String(D.name||"").trim()){toast("Give the programme a name");document.getElementById("pg_name")?.focus();return}
   if(!D.days.some(d=>d.exercises.some(e=>String(e.name||"").trim()))){toast("Add at least one exercise");return}
   const id=D.id||"cprog_"+Date.now().toString(36),old=S.docs[id]||{};save(id,{type:"cprog",libV:old.libV,rev:(old.rev||0)+(D.id?1:0),name:D.name.trim(),weeks:+D.weeks||6,prog:D.prog,deload:!!D.deload,rirRamp:!!D.rirRamp,why:D.why||"",note:D.note||"",libKey:D.libKey,days:D.days.map(d=>({name:d.name||"Day",kind:d.kind||"gym",exercises:d.exercises.filter(e=>String(e.name||"").trim())}))});
@@ -3490,7 +3573,7 @@ function progPreview(P){const w1=progSessions(P,{start:todayKey(),days:P.days.ma
   if(!first)return"";const lines=[1,2,3,P.weeks].filter((w,i,a)=>w<=P.weeks&&a.indexOf(w)===i).map(w=>{const del=P.deload&&P.weeks>2&&w===P.weeks,rx=progRx(P,first.rx,w,del);return `Wk ${w}: ${rx.sets} × ${rx.secs?rx.secs+"s":rx.reps}${rx.kg!==""?" @ "+fmtN(rx.kg)+" kg":""}${del?" (deload)":""}`});
   return `<span class="small muted">How ${esc(first.name)} progresses: ${lines.join(" · ")}</span>`}
 function progEditor(){const D=S.progDraft,di=Math.min(S.progDay||0,D.days.length-1),d=D.days[di];
-  return `<section class="panel"><div class="spread"><button class="btn ghost" style="padding:4px 0" data-act="progBack">‹ Programmes</button>${D.id?`<button class="btn ghost" data-act="progCsv" data-id="${D.id}">Download as spreadsheet</button>`:""}</div>
+  return `<section class="panel"><div class="spread"><button class="btn ghost" style="padding:4px 0" data-act="progBack">‹ Programmes</button><span class="row" style="gap:2px"><button class="btn ghost" data-act="progCopyText">Copy as text</button>${D.id?`<button class="btn ghost" data-act="progCsv" data-id="${D.id}">Spreadsheet</button>`:""}</span></div>
     <label class="field"><span class="label">Programme name</span><input id="pg_name" data-act="pgF" data-k="name" value="${esc(D.name)}" placeholder="e.g. Upper/Lower hypertrophy"></label>
     <div class="grid2"><label class="field"><span class="label">Length</span><select data-act="pgF" data-k="weeks">${[2,3,4,5,6,8,10,12].map(n=>`<option value="${n}" ${+D.weeks===n?"selected":""}>${n} weeks</option>`).join("")}</select></label>
       <label class="habit" style="align-self:end"><input type="checkbox" data-act="pgDeload" ${D.deload?"checked":""}><span class="small">Last week is a deload</span></label></div>
@@ -3528,20 +3611,20 @@ function progAssignPanel(){const A=S.assign,P=S.docs[A.progId],clients=[{clientU
       <span class="small muted">${A.flex?`Good for beginners and busy weeks. Sessions stay in order (${P.days.slice(0,3).map(d=>esc(d.name)).join(", ")}${P.days.length>3?"…":""}) and ${A.clientUid==="me"?"you pick":"they pick"} the days. No missed days, just a weekly target.`:"Each session is set on a weekday. Missed ones show as missed."}</span></div>
     <label class="field"><span class="label">Start date (week 1)</span><input type="date" data-act="asF" data-k="start" value="${esc(A.start)}"></label>
     ${A.flex?`<div class="field"><span class="label">Target sessions a week</span><div class="seg" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(k=>`<button data-act="asPW" data-v="${k}" aria-pressed="${(+A.perWeek||3)===k}">${k}</button>`).join("")}</div></div>`:`<div class="field"><span class="label">Which day each session falls on</span>${P.days.map((d,i)=>`<div class="spread" style="padding:4px 0"><span class="small"><b>${esc(d.name)}</b></span><div class="seg" style="grid-template-columns:repeat(8,1fr);flex:1;max-width:330px;margin-left:10px">${WEEKDAYS.map((w,k)=>`<button data-act="asDay" data-i="${i}" data-v="${k}" aria-pressed="${String(A.days[i])===String(k)}" style="font-size:11.5px;padding:7px 0">${w}</button>`).join("")}<button data-act="asDay" data-i="${i}" data-v="" aria-pressed="${A.days[i]===""}" style="font-size:11.5px;padding:7px 0" aria-label="Skip">–</button></div></div>`).join("")}</div>`}
-    <span class="small muted">Creates ${n} sessions${A.flex?` in order, about ${P.weeks} weeks at ${+A.perWeek||3} a week`:` over ${P.weeks} weeks`}, each with the right sets, reps and weights for that week. You can still edit any single session afterwards.</span>
+    <span class="small muted">Creates ${n} sessions${A.flex?` in order, about ${Math.ceil(n/(+A.perWeek||3))} weeks at ${+A.perWeek||3} a week${P.days.length!==(+A.perWeek||3)?` (each programme week is one round of all ${P.days.length} workouts)`:""}`:` over ${P.weeks} weeks`}, each with the right sets, reps and weights for that week. You can still edit any single session afterwards.</span>
     <div class="row"><button class="btn primary" data-act="assignGo" ${clients.length?"":"disabled"}>Send ${n} sessions</button></div></section>`}
-function renderProgrammes(){if(S.progView==="edit"&&S.progDraft)return progEditor();if(S.planView)return planViewer();
+function renderProgrammes(){if(S.progView==="edit"&&S.progDraft)return progEditor();if(S.progView==="paste")return progPasteView();if(S.planView)return planViewer();
   const L=ofType("cprog").sort((a,b)=>a.name.localeCompare(b.name));
   return `<div class="stack"><section class="panel"><div class="spread"><button class="btn ghost" style="padding:4px 0" data-act="progClose">‹ ${S.tab==="train"?"Train":"Clients"}</button><button class="btn primary" data-act="progNew">+ New programme</button></div>
     <h2>Programmes</h2><p class="small" style="margin:0">Build a block once, then assign it to any client. Every session is created with the right weights for each week.</p>
-    <div class="row"><button class="btn" data-act="progImport">Import spreadsheet</button><button class="btn ghost" data-act="progTpl">Download template</button></div></section>
+    <div class="row"><button class="btn" data-act="progPaste">Paste programme</button><button class="btn" data-act="progImport">Import file</button><button class="btn ghost" data-act="progTpl">Download template</button></div></section>
     ${S.assign?progAssignPanel():""}
     ${PROG_LIBRARY.filter(x=>L.some(p=>libMatch(p,x)&&(p.libV||1)<(x.v||1))).map(x=>`<section class="panel"><span class="label">Update available</span><b>${esc(x.name)}</b><span class="small muted">A newer version of this ready-made programme is available.</span><div class="row"><button class="btn" data-act="libAdd" data-k="${x.key}">Update</button></div></section>`).join("")}
     ${PROG_LIBRARY.filter(x=>!L.some(p=>libMatch(p,x))).map(x=>`<section class="panel"><span class="label">Ready-made</span><b>${esc(x.name)}</b><span class="small muted">${esc(x.blurb)}</span><div class="row"><button class="btn" data-act="libAdd" data-k="${x.key}">Add to my programmes</button></div></section>`).join("")}
-    ${L.length?`<section class="panel" style="padding:4px 16px">${L.map(P=>`<div class="item" style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="spread"><span><b>${esc(P.name)}</b><span class="small muted" style="display:block">${P.weeks} weeks · ${P.days.length} days a week (${P.days.map(d=>esc(d.name)).join(", ")}) · ${(PROG_MODES.find(m=>m[0]===P.prog)||PROG_MODES[0])[1].toLowerCase()}</span></span></div>
+    ${L.length?`<section class="panel" style="padding:4px 16px">${L.map(P=>`<div class="item" style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="spread"><span><b>${esc(P.name)}</b><span class="small muted" style="display:block">${P.weeks} weeks · ${P.days.length} workout${P.days.length===1?"":"s"} (${P.days.map(d=>esc(d.name)).join(", ")}) · ${(PROG_MODES.find(m=>m[0]===P.prog)||PROG_MODES[0])[1].toLowerCase()}</span></span></div>
       <div class="row" style="gap:4px"><button class="btn primary" data-act="assignNew" data-id="${P.id}">Assign</button><button class="btn ghost" data-act="progEdit" data-id="${P.id}">Edit</button><button class="btn ghost" data-act="progDup" data-id="${P.id}">Duplicate</button><button class="btn ghost" style="color:var(--protein)" data-act="progDel" data-id="${P.id}">${S.confirmProgDel===P.id?(()=>{const n=progAssignees(P.id).reduce((a,x)=>a+x.left,0);return n?`Tap to delete it and ${n} upcoming sessions`:"Tap to delete"})():"Delete"}</button></div>
       ${(()=>{const A=progAssignees(P.id).filter(a=>a.docs.length);return A.length?`<div class="assignees">${A.map(a=>`<div class="spread small" style="gap:6px;padding:4px 0"><span>👤 <b>${esc(a.name)}</b> <span class="muted">${a.left} to do${a.done?" · "+a.done+" done":""}</span>${progStale(P,a)?` <span class="small" style="color:var(--protein)">old version</span>`:""}</span><span class="row" style="gap:2px">${progStale(P,a)?`<button class="btn" style="padding:4px 8px" data-act="progSwap" data-id="${P.id}" data-c="${a.uid}">Swap to new version</button>`:""}<button class="btn ghost" style="padding:4px 8px" data-act="planView" data-c="${a.uid}" data-id="${P.id}">View</button>${a.left?`<button class="btn ghost" style="padding:4px 8px;color:var(--protein)" data-act="progUnassign" data-id="${P.id}" data-c="${a.uid}">${S.confirmUnassign===P.id+"|"+a.uid?"Tap to remove":"Remove"}</button>`:""}</span></div>`).join("")}</div>`:""})()}</div>`).join("")}</section>`
-      :`<section class="panel"><p class="small muted" style="margin:0">No programmes yet. Build one, or fill in the spreadsheet template and import it.</p></section>`}</div>`}
+      :`<section class="panel"><p class="small muted" style="margin:0">No programmes yet. Build one, paste one in as text, or fill in the spreadsheet template and import it.</p></section>`}</div>`}
 // see a person's programmed sessions exactly as they appear in their app, and check the cloud copy matches
 function planViewer(){const V=S.planView,me=V.uid==="me",c=me?null:ofType("client").find(x=>x.clientUid===V.uid),who=me?"Your plan":(c?c.name:"Client");
   const all=(me?ofType("mplan"):ofType("cplan").filter(d=>d.clientUid===V.uid)).filter(d=>!V.progId||planProg(d)===V.progId).sort((a,b)=>a.flex&&b.flex?(a.seq??0)-(b.seq??0):a.date<b.date?-1:a.date>b.date?1:0);
@@ -4897,6 +4980,13 @@ document.addEventListener("click",e=>{
     case "progDel":{if(S.confirmProgDel!==ds.id){S.confirmProgDel=ds.id;render();break}S.confirmProgDel=null;const id=ds.id,hadAny=progAssignees(id).some(a=>a.left);dropProg(id).then(r=>{remove(id);render();toast(r.n?`Programme deleted, plus ${r.n} upcoming sessions${r.ok?" (removed from clients' apps too)":". Clients' copies go when you're back online"}`:"Programme deleted")});if(!hadAny){}break}
     case "progBack":S.progDraft=null;S.progView="list";render();break;
     case "progImport":document.getElementById("progIn").click();break;
+    case "progPaste":S.progView="paste";render();window.scrollTo(0,0);setTimeout(()=>document.getElementById("pgPasteTxt")?.focus(),50);break;
+    case "pgPasteEx":S.progPasteTxt=PROG_TEXT_EXAMPLE;render();break;
+    case "pgPasteClip":navigator.clipboard.readText().then(t=>{if(!t){toast("Nothing copied yet");return}S.progPasteTxt=t;render()}).catch(()=>toast("Tap and hold in the box, then Paste"));break;
+    case "pgPasteGo":{const t=document.getElementById("pgPasteTxt")?.value||"";S.progPasteTxt=t;if(!t.trim()){toast("Paste a programme into the box first");break}
+      let P;try{P=progFromText(t,"Pasted programme")}catch(e){toast(e instanceof SyntaxError?"That looks like JSON but it's incomplete. Copy all of it":"Couldn't find any exercises. Put each on its own line, e.g. Leg press | 3 x 10-12");break}
+      progOpenDraft(P,"Read");break}
+    case "progCopyText":{const D=S.progDraft;if(D)copyText(progToText(D),(D.name||"programme").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".txt");break}
     case "progTpl":downloadText("programme-template.csv",PROG_TEMPLATE);toast("Template downloaded. Fill it in, then Import");break;
     case "progCsv":{const P=S.docs[ds.id];if(P)downloadText(P.name.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".csv",progToCSV(P));break}
     case "pgRamp":break;
