@@ -28,12 +28,17 @@ async function open(when,deload=true){
   check(cl.r===500&&cl.c===350&&cl.o===200,'cardio metres: run 100/km, ride 35/km, other 10/min ('+cl.r+', '+cl.c+', '+cl.o+')');
   const panel=p.locator('.panel.climb');check(await panel.count()===1,'Climbed this week panel on Today');
   const pt=await panel.innerText();check(/\d+ m/.test(pt)&&/to go to|Higher than/.test(pt),'shows metres and the next peak');
-  check(await panel.locator('svg path').count()>0,'ridge chart has peaks');
+  check(await panel.locator('svg.ridge .rd-rock').count()===1,'Climbed panel draws the ridge');
+  check(await panel.locator('svg.ridge .rd-boulder').count()===1,'boulder on the ridge');
+  const rinfo=await p.evaluate(()=>{const R=PFSIS.ridge();return {a:R.actual,svg:R.svg}});
+  check(rinfo.a>=575?/Acrocorinth/.test(rinfo.svg)&&/V[\d.]+" stroke="var\(--fg\)"/.test(rinfo.svg):true,'a flag where the trail passes Acrocorinth ('+Math.round(rinfo.a)+' m)');
+  check(JSON.stringify(await p.evaluate(()=>PFSIS.peaks().map(x=>x[0]))).includes('Mount Olympus'),'landmarks include Acrocorinth to Everest via Olympus');
   await p.click('[data-act=climbHow]');await p.waitForTimeout(200);check(/hill-walkers/.test(await panel.innerText()),'How it works explains the maths');
   const mc=await p.locator('.panel.missed').innerText().catch(()=>'');check(/rolled back a little, not to the bottom/.test(mc)&&mc.includes('Momentum '+mv+'%'),'missed card: forgiving boulder line');
   const sc=p.locator('.panel.summit');check(await sc.count()===1,'Sunday: summit card shows');
   const st=await sc.innerText();check(/Summit\./i.test(st)&&/Sisyphus happy/.test(st)&&/Camus/.test(st),'summit card has the Camus line');
   check(await sc.locator('[data-act=cardShare]').count()===1,'Share my week button');
+  check(await sc.locator('svg.skyline').count()===1&&/You ·/.test(await sc.locator('svg.skyline').textContent()),'summit card shows the skyline with You');
   check(/2\s*cardio/i.test(st),'a run plus a ride is labelled Cardio, not Runs');
   await sc.scrollIntoViewIfNeeded();await p.screenshot({path:'tests/shots/sisyphus-summit.png'});
   await p.click('.panel.summit [data-act=summitDone]');await p.waitForTimeout(300);check(await p.locator('.panel.summit').count()===0,'closing it hides it for that week');
@@ -48,6 +53,8 @@ async function open(when,deload=true){
 {const {p,ctx}=await open('2026-12-28T09:00:00',false);const sc=p.locator('.panel.summit');check(await sc.count()===1,'Monday: last week summit card');
   check(/Start this week's climb/.test(await sc.innerText()),'Monday button: Start this week\'s climb');
   check(/ascent 1/i.test(await p.locator('.hero-k').first().innerText().catch(()=>'')),'normal week reads Ascent 1');await ctx.close()}
-{const {p,ctx}=await open('2026-12-30T09:00:00');check(await p.locator('.panel.summit').count()===0,'midweek: no summit card');await ctx.close()}
+{const {p,ctx}=await open('2026-12-30T09:00:00');check(await p.locator('.panel.summit').count()===0,'midweek: no summit card');
+  const sv=await p.locator('.panel.climb svg.ridge').innerHTML().catch(()=>'');check(/stroke-dasharray="3 4"/.test(sv),'midweek: the rest of the plan is a dotted line');
+  await p.locator('.panel.climb').scrollIntoViewIfNeeded();await p.screenshot({path:'tests/shots/sisyphus-ridge.png'});await ctx.close()}
 console.log('errors',errs);if(errs.length)fails.push('page errors');
 await b.close();if(fails.length){console.log('FAILED: '+fails.length);process.exit(1)}

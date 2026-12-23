@@ -556,10 +556,10 @@ section.panel{border-radius:22px}
 .wp-hill{display:flex;align-items:flex-end;gap:10px;margin:2px 0 -4px}.wp-hill svg{flex:1;min-width:0;height:auto;display:block}
 .wp-hill .moved{flex:none;text-align:right;line-height:1.1}.wp-hill .moved b{font-family:var(--display);font-size:22px;display:block}.wp-hill .moved span{font-size:11px;color:var(--muted)}
 .wkstats .mom .bar{display:block;height:5px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.wkstats .mom .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
-.climb{gap:6px}.climb-n{font-family:var(--display);font-size:44px;line-height:1}.climbchart{display:block;width:100%;height:auto}.climbchart text{font-size:10px;fill:var(--muted);font-family:var(--body)}.climbchart text.on{fill:var(--fg);font-weight:800}
+.climb{gap:6px}.ridge .rd-rock{fill:var(--sunk)}.ridge .rd-lm{stroke:var(--muted);stroke-opacity:.35;stroke-dasharray:2 4}.ridge .rd-lt{font-size:10px;fill:var(--muted);font-family:var(--body)}.skyline{display:block;width:100%;height:auto}.skyline text{font-family:var(--body)}.skyline .sk-you{font-size:11px;font-weight:800;fill:var(--accent)}.skyline .sk-h{font-size:10.5px;font-weight:700;fill:var(--fg)}.skyline .sk-h.done{fill:var(--muted)}.skyline .sk-n{font-size:9.5px;fill:var(--muted)}.skyline .sk-n.you{fill:var(--accent);font-weight:800}.climb-n{font-family:var(--display);font-size:44px;line-height:1}.climbchart{display:block;width:100%;height:auto}.climbchart text{font-size:10px;fill:var(--muted);font-family:var(--body)}.climbchart text.on{fill:var(--fg);font-weight:800}
 .climbkey{display:flex;gap:14px}.climbkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--accent);font-weight:700;cursor:pointer}
-.summit{position:relative;overflow:hidden;gap:8px}.summitart{display:block;width:100%;height:auto;margin:-6px 0 -10px}.summit-h{font-family:var(--display);font-size:46px;line-height:.9;text-transform:uppercase;margin:0;color:var(--accent)}
+.summit{position:relative;overflow:hidden;gap:8px}.summit-h{font-family:var(--display);font-size:46px;line-height:.9;text-transform:uppercase;margin:0;color:var(--accent)}
 .summitstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}.summitstats div{display:flex;flex-direction:column}.summitstats b{font-family:var(--display);font-size:26px;line-height:1}.summitstats span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .summitq{margin:2px 0 0;font-style:italic}
 .summitbar{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:12px 18px;font-weight:600;text-align:center}.summitbar b{font-family:var(--display);font-size:20px;text-transform:uppercase;margin-right:4px}
@@ -1281,7 +1281,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-23-3";
+const APP_VERSION="2026-12-23-4";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -1964,7 +1964,7 @@ function setsHill(ex,si,mode){const n=ex.sets.length;if(!n)return"";const W=300,
    3. Sunday summit: a recap card on Sunday (and Monday for last week) with the week's stats and Camus.
    4. Ascents: programme blocks are ascents, a deload week is the descent; Today's hero says "Ascent N", You › Progress lists them. */
 const CLIMB_METMIN=1.77,CLIMB_MIN=10,CLIMB_KM={Run:100,Walk:100,"Incline walk":160,Cycle:35,Row:60,Swim:150,"Cross-trainer":70,Stairs:220};
-const PEAKS=[["Scafell Pike",978],["Yr Wyddfa (Snowdon)",1085],["Ben Nevis",1345],["Mont Blanc",4806],["Kilimanjaro",5895],["Everest",8849]];
+const PEAKS=[["Acrocorinth",575],["Scafell Pike",978],["Yr Wyddfa",1085],["Ben Nevis",1345],["Mount Olympus",2918],["Mont Blanc",4806],["Kilimanjaro",5895],["Everest",8849]];
 function woClimb(w){const done=(w.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done!==false));if(!done)return 0;return Math.round(((MET[w.kind]||5)-1)*woMins(w)*CLIMB_METMIN)}
 function cardioClimb(c){const k=+c.km||0,per=CLIMB_KM[c.activity];return Math.round(k>0&&per?k*per:(+c.mins||0)*CLIMB_MIN)}
 function dayClimb(d){let lift=0,run=0;ofType("workout").filter(w=>w.date===d).forEach(w=>lift+=woClimb(w));ofType("cardio").filter(c=>c.date===d).forEach(c=>run+=cardioClimb(c));return {lift,run}}
@@ -1972,20 +1972,74 @@ function climbRange(a,b){let lift=0,run=0;ofType("workout").filter(w=>w.date>=a&
 const fmtClimb=m=>Math.round(m).toLocaleString("en-GB")+" m";
 function peakLine(m){const nx=PEAKS.find(([,h])=>h>m),past=[...PEAKS].reverse().find(([,h])=>h<=m);
   return past&&!nx?`Higher than ${past[0]} (${fmtClimb(past[1])})`:nx?`${fmtClimb(nx[1]-m)} to go to ${nx[0]} (${fmtClimb(nx[1])})${past?` · past ${past[0]}`:""}`:""}
+// Ridge (Dec 2026): the week as one climb. Actual climb as a trail (lime lifts, orange cardio, flat camp days), boulder where you are,
+// the rest of this week's plan as a dotted line with rings, landmark lines with a flag where the trail passes one.
+function weekClimbPlan(ws){const t=todayKey(),done=planDoneIds(),bw=null;
+  return [...Array(7)].map((_,i)=>{const d=addDays(ws,i),segs=[];
+    if(d<=t){ofType("workout").filter(w=>w.date===d).forEach(w=>{const m=woClimb(w);if(m)segs.push(["L",m])});ofType("cardio").filter(c=>c.date===d).forEach(c=>{const m=cardioClimb(c);if(m)segs.push(["C",m])})}
+    const P=myPlans().filter(p=>p.date===d&&!done.has(p.id)),plan=d>=t?P.map(p=>[isRunLike(p)?"C":"L",Math.max(60,Math.round(((MET[p.kind]||5)-1)*woMins(p)*CLIMB_METMIN))]):[];
+    return {d,segs,plan,missed:d<t&&!segs.length&&P.length>0,planned:P.length>0}})}
+function ridgeSvg(ws){const t=todayKey(),D=weekClimbPlan(ws),W=320,H=190,base=H-24,top=14,x0=6,dw=(W-12)/7;
+  const actual=D.reduce((a,x)=>a+x.segs.reduce((b,s)=>b+s[1],0),0),planTot=actual+D.reduce((a,x)=>a+(x.d>t||!x.segs.length?x.plan.reduce((b,s)=>b+s[1],0):0),0),
+    hasPlan=planTot>actual,nx=PEAKS.find(([,h])=>h>actual),ymax=Math.max(400,planTot,nx?nx[1]:actual)*1.3,y=m=>base-m/ymax*(base-top),r=v=>v.toFixed(1);
+  const ti=D.findIndex(x=>x.d===t),todayDone=ti>=0&&D[ti].segs.length>0;
+  // actual trail
+  let cum=0;const pts=[[x0,0]],segs=[],camps=[],rings=[];
+  D.forEach((x,i)=>{const xs=x0+i*dw,xe=xs+dw;if(x.d>t||(x.d===t&&!todayDone))return;
+    if(x.segs.length){let a=xs;const tot=x.segs.reduce((b,s)=>b+s[1],0);x.segs.forEach(([k,m])=>{const e=a+dw*m/tot,c0=cum,p=[[a+(e-a)*.5,c0+m*.72],[a+(e-a)*.66,c0+m*.62],[e-2,c0+m]];segs.push([k,[[a,c0],...p]]);pts.push(...p);cum+=m;a=e});pts.push([xe,cum])}
+    else{segs.push(["R",[[xs,cum],[xe,cum]]]);pts.push([xe,cum]);if(x.missed)rings.push([xs+dw/2,cum,"M"]);else camps.push([xs+dw/2,cum])}});
+  const endX=pts[pts.length-1][0],bx=ti>=0&&!todayDone?x0+ti*dw:endX;
+  // plan
+  let pp="",c2=cum;if(hasPlan&&ti>=0){const L=[[bx,cum]];D.forEach((x,i)=>{if(i<ti||(i===ti&&todayDone))return;const xs=x0+i*dw,xe=xs+dw,m=x.plan.reduce((b,s)=>b+s[1],0);
+      if(m){c2+=m;L.push([xe-4,c2],[xe,c2]);rings.push([xe-4,c2,x.plan[0][0]])}else{L.push([xe,c2]);if(!x.planned)camps.push([xs+dw/2,c2,1])}});
+    pp=`<polyline points="${L.map(([a,m])=>r(a)+","+r(y(m))).join(" ")}" fill="none" stroke="var(--muted)" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 4" stroke-linejoin="round"/>`}
+  // landmarks: keep lines at least 13 px apart, preferring the higher one
+  const LMs=[];[...PEAKS].reverse().filter(([,h])=>h<=ymax).forEach(L=>{if(!LMs.length||y(L[1])-y(LMs[LMs.length-1][1])>=13)LMs.push(L)});
+  const lm=LMs.map(([n,h])=>`<line x1="0" y1="${r(y(h))}" x2="${W}" y2="${r(y(h))}" class="rd-lm"/>`).join("");
+  const byy=y(cum)-8,lmT=LMs.map(([n,h])=>`<text x="4" y="${r(bx<140&&Math.abs(byy-y(h))<16?y(h)+12:y(h)-5)}" class="rd-lt">${esc(n)} · ${h.toLocaleString("en-GB")} m</text>`).join("");
+  const flags=LMs.filter(([,h])=>actual>=h).map(([,h])=>{for(let i=1;i<pts.length;i++){const[a1,m1]=pts[i-1],[a2,m2]=pts[i];if(m1<h&&h<=m2){const xx=a1+(a2-a1)*(h-m1)/(m2-m1),yy=y(h);return `<path d="M${r(xx)} ${r(yy)} V${r(yy-12)}" stroke="var(--fg)" stroke-width="1.4"/><path d="M${r(xx)} ${r(yy-12)} L${r(xx+8)} ${r(yy-9.5)} L${r(xx)} ${r(yy-7)} Z" fill="var(--fg)"/>`}}return""}).join("");
+  const tent=(cx,m,dim)=>{const yy=y(m)-3;return `<path d="M${r(cx-6.5)} ${r(yy)} L${r(cx)} ${r(yy-9)} L${r(cx+6.5)} ${r(yy)} Z M${r(cx-2)} ${r(yy)} L${r(cx)} ${r(yy-3.6)} L${r(cx+2)} ${r(yy)}" fill="none" stroke="var(--muted)" stroke-opacity="${dim?.6:1}" stroke-width="1.4" stroke-linejoin="round"/>`};
+  const poly=pts.map(([a,m])=>r(a)+","+r(y(m))).join(" ");
+  const trail=segs.map(([k,p])=>`<polyline points="${p.map(([a,m])=>r(a)+","+r(y(m))).join(" ")}" fill="none" stroke="${k==="L"?"var(--accent)":k==="C"?"var(--run)":"var(--muted)"}" stroke-opacity="${k==="R"?.6:1}" stroke-width="${k==="R"?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+  const rg=rings.map(([a,m,k])=>k==="M"?`<circle cx="${r(a)}" cy="${r(y(m)-5)}" r="4.5" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>`:`<circle cx="${r(a)}" cy="${r(y(m))}" r="4.5" fill="var(--surface)" stroke="${k==="L"?"var(--accent)":"var(--run)"}" stroke-width="1.8"/>`).join("");
+  const labels=D.map((x,i)=>`<text x="${r(x0+(i+.5)*dw)}" y="${H-5}" text-anchor="middle"${x.d===t?' class="on"':""}>${"MTWTFSS"[i]}</text>`).join("");
+  const by=y(cum)-8,boulder=`<g class="rd-boulder"><circle cx="${r(bx)}" cy="${r(by)}" r="7.5" fill="var(--accent)"/><circle cx="${r(bx)}" cy="${r(by)}" r="4.6" fill="none" stroke="#0D0E10" stroke-width="1.4"/><circle cx="${r(bx)}" cy="${r(by)}" r="1.7" fill="#0D0E10"/></g>`;
+  // what the plan gets you
+  let planLine="";if(hasPlan&&ti>=0){let c3=cum;const passed=[];D.forEach((x,i)=>{if(i<ti||(i===ti&&todayDone))return;const m=x.plan.reduce((b,s)=>b+s[1],0);if(!m)return;PEAKS.forEach(([n,h])=>{if(c3<h&&c3+m>=h&&h>actual)passed.push([n,x.d])});c3+=m});
+    if(passed.length){const[n,d]=passed[passed.length-1];planLine=`Stick to the plan and you pass ${n} ${d===t?"today":d===addDays(t,1)?"tomorrow":"on "+fmtDay(d).split(/[ ,]/)[0]}.`}}
+  return {svg:`<svg class="climbchart ridge" viewBox="0 0 ${W} ${H}" role="img" aria-label="Climbed ${Math.round(actual)} metres so far this week${hasPlan?`; this week's plan reaches about ${Math.round(planTot)} metres`:""}">${lm}<polygon points="${r(x0)},${base} ${poly} ${r(endX)},${base}" class="rd-rock"/>${trail}${camps.map(([a,m,d])=>tent(a,m,d)).join("")}${pp}${rg}${flags}${lmT}${boulder}${labels}</svg>`,actual,planLine}}
+// Skyline: your climb next to real peaks, to scale (summit card + share card use the same geometry)
+function skylineGeo(m,W,base,top){const below=PEAKS.filter(([,h])=>h<=m).slice(-2),above=PEAKS.filter(([,h])=>h>m).slice(0,below.length<2?3-below.length:1);
+  const all=[...below,["You",m],...above].sort((a,b)=>a[1]-b[1]),mx=Math.max(...all.map(p=>p[1])),pad=38,step=(W-2*pad)/Math.max(1,all.length-1);
+  return all.map(([n,h],i)=>{const cx=all.length===1?W/2:pad+i*step,hh=h/mx*(base-top),ty=base-hh,hw=24+hh*.22;
+    return {n,h,you:n==="You",cx,ty,hw,pts:[[cx-hw,base],[cx-hw*.45,ty+hh*.42],[cx-hw*.28,ty+hh*.5],[cx,ty],[cx+hw*.3,ty+hh*.35],[cx+hw*.42,ty+hh*.3],[cx+hw,base]],
+      shade:[[cx,ty],[cx+hw*.3,ty+hh*.35],[cx+hw*.42,ty+hh*.3],[cx+hw,base],[cx+hw*.25,base]]}})}
+function skylineSvg(m){const W=320,H=150,base=H-28,G=skylineGeo(m,W,base,34),r=v=>v.toFixed(1),P=a=>a.map(([x,y])=>r(x)+","+r(y)).join(" ");
+  const order=[...G].sort((a,b)=>(a.you-b.you)||(b.h-a.h));
+  return `<svg class="skyline" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fmtClimb(m)} climbed, next to ${G.filter(p=>!p.you).map(p=>p.n+" "+p.h+" m").join(", ")}">
+    <line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--line,#33373E)"/>${order.map(p=>`<polygon points="${P(p.pts)}" fill="${p.you?"var(--accent)":"var(--sunk)"}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/><polygon points="${P(p.shade)}" fill="#000" fill-opacity=".25"/>`).join("")}
+    ${G.map(p=>p.you?`<circle cx="${r(p.cx)}" cy="${r(p.ty-10)}" r="7" fill="var(--accent)"/><circle cx="${r(p.cx)}" cy="${r(p.ty-10)}" r="4.3" fill="none" stroke="#0D0E10" stroke-width="1.3"/><circle cx="${r(p.cx)}" cy="${r(p.ty-10)}" r="1.6" fill="#0D0E10"/><text x="${r(p.cx)}" y="${r(p.ty-23)}" text-anchor="middle" class="sk-you">You · ${fmtClimb(p.h)}</text>`
+      :`<text x="${r(p.cx)}" y="${r(p.ty-6)}" text-anchor="middle" class="sk-h${m>=p.h?" done":""}">${p.h.toLocaleString("en-GB")}</text>`).join("")}
+    ${G.map(p=>`<text x="${r(p.cx)}" y="${base+15}" text-anchor="middle" class="sk-n${p.you?" you":""}">${esc(p.you?"You":p.n.replace(/^Mount /,"Mt ").replace(/ \(.*\)/,""))}</text>`).join("")}</svg>`}
+function drawSkyline(x,m,X,Y,W,H,F){const base=Y+H-46,G=skylineGeo(m,W,base,Y+70),order=[...G].sort((a,b)=>(a.you-b.you)||(b.h-a.h));
+  const poly=(pts,fill,alpha)=>{x.globalAlpha=alpha==null?1:alpha;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(X+a,b):x.moveTo(X+a,b));x.closePath();x.fillStyle=fill;x.fill();x.globalAlpha=1};
+  x.strokeStyle="#33373E";x.lineWidth=2;x.beginPath();x.moveTo(X,base);x.lineTo(X+W,base);x.stroke();
+  order.forEach(p=>{poly(p.pts,p.you?"#D4FF3A":"#2B2F36");x.strokeStyle="#0D0E10";x.lineWidth=4;x.stroke();poly(p.shade,"#000",.25)});
+  x.textAlign="center";G.forEach(p=>{if(p.you){x.fillStyle="#D4FF3A";x.beginPath();x.arc(X+p.cx,p.ty-26,18,0,7);x.fill();x.strokeStyle="#0D0E10";x.lineWidth=3.5;x.beginPath();x.arc(X+p.cx,p.ty-26,11,0,7);x.stroke();x.fillStyle="#0D0E10";x.beginPath();x.arc(X+p.cx,p.ty-26,4,0,7);x.fill();
+      x.font=`800 32px ${F}`;x.fillStyle="#D4FF3A";x.fillText("You · "+fmtClimb(p.h),X+p.cx,p.ty-58)}
+    else{x.font=`800 28px ${F}`;x.fillStyle=m>=p.h?"#9AA1A9":"#F4F5F6";x.fillText(p.h.toLocaleString("en-GB"),X+p.cx,p.ty-14)}
+    x.font=`700 24px ${F}`;x.fillStyle=p.you?"#D4FF3A":"#9AA1A9";x.fillText(p.you?"You":p.n.replace(/^Mount /,"Mt ").replace(/ \(.*\)/,""),X+p.cx,base+36)});x.textAlign="left"}
 function climbPanel(){const ws=weekStart(),t=todayKey(),D=[...Array(7)].map((_,i)=>{const d=addDays(ws,i);return {d,...(d<=t?dayClimb(d):{lift:0,run:0})}}),
   tot=D.reduce((a,x)=>a+x.lift+x.run,0),lift=D.reduce((a,x)=>a+x.lift,0),run=D.reduce((a,x)=>a+x.run,0);
   if(!tot&&!ofType("workout").length&&!ofType("cardio").length)return"";
-  const yr=climbRange(t.slice(0,4)+"-01-01",t).tot,ev=yr/8849,mx=Math.max(150,...D.map(x=>x.lift+x.run)),W=320,H=78,bw2=W/7;
-  const peaks=D.map((x,i)=>{const cx=bw2*i+bw2/2,h=(x.lift+x.run)/mx*(H-14),half=bw2*.46;if(!h)return `<circle cx="${cx}" cy="${H-3}" r="2" fill="var(--muted)" opacity=".5"/>`;
-    const top=H-h,base=`M${(cx-half).toFixed(1)} ${H} L${cx.toFixed(1)} ${top.toFixed(1)} L${(cx+half).toFixed(1)} ${H} Z`,f=x.run/(x.lift+x.run),capY=top+h*f,capW=half*f;
-    return `<path d="${base}" fill="${x.lift?"var(--accent)":"var(--run)"}"/>${x.run&&x.lift?`<path d="M${(cx-capW).toFixed(1)} ${capY.toFixed(1)} L${cx.toFixed(1)} ${top.toFixed(1)} L${(cx+capW).toFixed(1)} ${capY.toFixed(1)} Z" fill="var(--run)"/>`:""}`}).join("");
+  const yr=climbRange(t.slice(0,4)+"-01-01",t).tot,ev=yr/8849,R=ridgeSvg(ws);
   return `<section class="panel climb"><div class="spread" style="align-items:baseline"><span class="label">Climbed this week</span><button class="linkbtn small" data-act="climbHow" aria-expanded="${!!S.climbHow}">How it works</button></div>
     <b class="climb-n">${fmtClimb(tot)}</b>
-    <svg class="climbchart" viewBox="0 0 ${W} ${H+14}" role="img" aria-label="Metres climbed each day this week">${peaks}${D.map((x,i)=>`<text x="${bw2*i+bw2/2}" y="${H+12}" text-anchor="middle"${x.d===t?' class="on"':""}>${"MTWTFSS"[i]}</text>`).join("")}</svg>
+    ${R.svg}
     <div class="climbkey small"><span><i style="background:var(--accent)"></i>Lifting ${fmtClimb(lift)}</span><span><i style="background:var(--run)"></i>Cardio ${fmtClimb(run)}</span></div>
-    ${tot?`<span class="small">${esc(peakLine(tot))}</span>`:`<span class="small muted">Your first session this week starts the climb.</span>`}
-    ${yr?`<span class="small muted">This year: ${fmtClimb(yr)}${ev>=1?` · ${ev.toFixed(1)} Everests`:` · ${Math.round(ev*100)}% of Everest`}</span>`:""}
-    ${S.climbHow?`<span class="small muted">Every session adds height, worked out from the energy it takes, so lifting and cardio count on the same scale. Runs and walks count 100 m for every km (the old hill-walkers’ rule, and about the same energy), rides 35 m per km. Weights and other sessions count by how long and how hard they are: a 45-minute weights session is about 320 m.</span>`:""}</section>`}
+    ${tot?`<span class="small">${esc(peakLine(tot))}${R.planLine?" "+esc(R.planLine):""}</span>`:`<span class="small muted">The boulder's at the bottom. Your first session this week starts the climb.${R.planLine?" "+esc(R.planLine):""}</span>`}
+    ${yr?`<span class="small muted">This year: ${fmtClimb(yr)}${ev>=1?` · ${ev.toFixed(1)} Everests`:` · ${Math.round(ev*100)}% of an Everest`}</span>`:""}
+    ${S.climbHow?`<span class="small muted">Every session adds height, worked out from the energy it takes, so lifting and cardio count on the same scale. Runs and walks count 100 m for every km (the old hill-walkers’ rule, and about the same energy), rides 35 m per km. Weights and other sessions count by how long and how hard they are: a 45-minute weights session is about 320 m. The dotted line is the rest of this week's plan; flags mark the peaks you've passed, starting with Acrocorinth, the rock above ancient Ephyra.</span>`:""}</section>`}
 // momentum: 0–100, recent weeks count more, capped at the weekly target
 function weekTarget(){const F=typeof flexWeek==="function"?flexWeek():null;if(F&&F.pw)return F.pw;const ws=weekStart(),n=myPlans().filter(p=>!p.flex&&p.date>=ws&&p.date<=addDays(ws,6)).length;return n||3}
 function momentum(){const t=todayKey(),T=weekTarget(),W=[1,.75,.5,.25];let got=0;
@@ -1998,7 +2052,7 @@ function summitCard(){const t=todayKey(),wd=(new Date(t+"T12:00").getDay()+6)%7;
   const wo=ofType("workout").filter(w=>w.date>=ws&&w.date<=end),ca=ofType("cardio").filter(c=>c.date>=ws&&c.date<=end);if(!wo.length&&!ca.length)return"";
   const km=ca.reduce((a,c)=>a+(+c.km||0),0),cl=climbRange(ws,end).tot,allRuns=ca.length&&ca.every(c=>/^(Run|Walk|Incline walk)$/.test(c.activity)),mon=wd===0;
   const tiles=[[wo.length,wo.length===1?"Lift":"Lifts"],[ca.length,allRuns?(ca.length===1?"Run":"Runs"):"Cardio"],...(km?[[(Math.round(km*10)/10)+" km","Distance"]]:[]),[fmtClimb(cl),"Climbed"]];
-  return `<section class="panel summit"><svg class="summitart" viewBox="0 0 340 120" aria-hidden="true"><path d="M0 120 L170 34 L340 120 Z" fill="var(--sunk)"/><path d="M170 34 L340 120 L250 120 Z" fill="rgba(0,0,0,.22)"/>${plateSvg(170,14,13,"#D4FF3A","#0D0E10")}</svg>
+  return `<section class="panel summit">${skylineSvg(cl)}
     <span class="label">${mon?"Last week · "+fmtDay(ws).replace(/^\w+,? /,""):"This week"}</span><h2 class="summit-h">Summit.</h2>
     <div class="summitstats">${tiles.map(([v,l])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join("")}</div>
     <p class="small summitq">“One must imagine Sisyphus happy.” <span class="muted">Albert Camus</span></p>
@@ -2015,7 +2069,7 @@ function ascentsPanel(){const L=ascents();if(!L.length)return"";const t=todayKey
       return `<div class="asc${cur?" cur":fin?" fin":" next"}"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M2 30 L20 6 L38 30 Z" fill="${cur?"var(--accent)":"var(--sunk)"}"/>${fin?`<path d="M20 6 V0 L27 2.5 L20 5" fill="var(--fg)"/>`:""}</svg>
         <span><b>Ascent ${A.no}: ${esc(A.name||"Programme")}</b><span class="small muted">${cur?`You are here · ${A.done} of ${A.n} sessions${A.weeks?" · "+A.weeks+" weeks":""}`:fin?`Completed ${fmtDay(A.last)} · ${A.done} of ${A.n} sessions`:`Starts ${fmtDay(A.first)}`}</span>${cur?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</span></div>`}).join("")}</div>
     <span class="small muted">Summit = a new best · Ascent = a training block · Descent = deload week · Camp = rest day</span></section>`}
-window.PFSIS={momentum:()=>momentum(),woClimb:w=>woClimb(w),cardioClimb:c=>cardioClimb(c),ascentsPanel:()=>ascentsPanel(),woSummary:w=>renderWoSummary(w)}; // used by tests/tsisyphus.mjs
+window.PFSIS={ridge:ws=>ridgeSvg(ws||weekStart()),skyline:m=>skylineSvg(m),peaks:()=>PEAKS,momentum:()=>momentum(),woClimb:w=>woClimb(w),cardioClimb:c=>cardioClimb(c),ascentsPanel:()=>ascentsPanel(),woSummary:w=>renderWoSummary(w)}; // used by tests/tsisyphus.mjs
 function todayHero(rsc){const I=heroInfo(),n=QUOTES.length,qi=(((dayIndex()+(S.quoteShift||0))%n)+n)%n,first=String((S.docs.profile&&S.docs.profile.name)||activeProf().name||"").trim().split(/\s+/)[0],st=planStreak().n;
   return `<section class="hero${LOOK.photo?" photo":""}"><div class="hero-top"><span class="dt"><button data-act="prevDay" aria-label="Previous day">‹</button>${fmtDay(S.day)}${st?" · 🔥 "+st:""}</span>
       <span class="hbtns"><button class="iconbtn" data-act="themeToggle" aria-label="Switch to ${curTheme()==="dark"?"light":"dark"} mode">${curTheme()==="dark"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>${rsc!=null?`<button class="rd" data-tab="recover" aria-label="Readiness ${rsc}, open Recover"><b>${rsc}</b>ready</button>`:`<button class="rd" data-act="rdPopOpen">Check in</button>`}</span></div>
@@ -2186,14 +2240,16 @@ function drawWeekCard(D,ws){const c=document.createElement("canvas");c.width=108
   const t=(s,px,y,col,w,al)=>{x.font=`${w||800} ${px}px ${F}`;x.fillStyle=col||"#F4F5F6";x.textAlign=al||"left";x.fillText(s,al==="right"?1000:80,y)};
   t("EPHYRA",30,110,A,800);t(("Week of "+fmtDay(ws)).toUpperCase(),30,110,"#9AA1A9",700,"right");
   t(D.name?D.name+"'s week":"My week",64,210,"#F4F5F6",850);
-  x.font=`900 260px ${F}`;x.fillStyle=A;x.textAlign="left";x.fillText(String(D.sessions||0),74,470);
-  x.font=`800 48px ${F}`;x.fillStyle="#F4F5F6";x.fillText((D.sessions===1?"session":"sessions")+" this week",80+x.measureText("").width,540);
-  const tiles=[["Sets",D.sets||0],["Lifted",D.volume?(D.volume>=1000?(D.volume/1000).toFixed(1)+" t":D.volume+" kg"):"–"],["Cardio",D.cardioMins?D.cardioMins+" min":"–"],
-    ["Streak",D.streak?"🔥 "+D.streak:"–"],["Protein",D.protein?D.protein+" g/day":"–"],["Weight",D.wchg==null?"–":(D.wchg>0?"+":"")+D.wchg+" kg"]];
-  tiles.forEach(([l,v],i)=>{const cx=80+(i%3)*313,cy=610+Math.floor(i/3)*210;x.fillStyle="#17191C";x.beginPath();x.roundRect?x.roundRect(cx,cy,290,180,28):x.rect(cx,cy,290,180);x.fill();
-    x.font=`700 26px ${F}`;x.fillStyle="#9AA1A9";x.textAlign="left";x.fillText(l.toUpperCase(),cx+28,cy+52);x.font=`850 54px ${F}`;x.fillStyle="#F4F5F6";x.fillText(String(v),cx+28,cy+130)});
-  let y=1100;x.font=`800 30px ${F}`;x.fillStyle=A;x.fillText(D.prs.length?"NEW PERSONAL BESTS":D.readiness?"AVERAGE READINESS":"",80,y);
-  x.font=`700 36px ${F}`;x.fillStyle="#F4F5F6";if(D.prs.length)D.prs.forEach((p,i)=>x.fillText("★ "+p.slice(0,42),80,y+56+i*50));else if(D.readiness)x.fillText(D.readiness+" / 100",80,y+56);
+  const cl=climbRange(ws,D.end).tot;
+  x.font=`900 150px ${F}`;x.fillStyle=A;x.textAlign="left";x.fillText(fmtClimb(cl),74,390);
+  x.font=`800 40px ${F}`;x.fillStyle="#F4F5F6";x.fillText("climbed this week",80,445);
+  if(cl>0)drawSkyline(x,cl,80,470,920,250,F);
+  const tiles=[["Sessions",D.sessions||0],["Sets",D.sets||0],["Lifted",D.volume?(D.volume>=1000?(D.volume/1000).toFixed(1)+" t":D.volume+" kg"):"–"],["Cardio",D.cardioMins?D.cardioMins+" min":"–"],
+    ["Protein",D.protein?D.protein+" g/day":"–"],["Weight",D.wchg==null?"–":(D.wchg>0?"+":"")+D.wchg+" kg"]];
+  tiles.forEach(([l,v],i)=>{const cx=80+(i%3)*313,cy=750+Math.floor(i/3)*170;x.fillStyle="#17191C";x.beginPath();x.roundRect?x.roundRect(cx,cy,290,150,28):x.rect(cx,cy,290,150);x.fill();
+    x.font=`700 26px ${F}`;x.fillStyle="#9AA1A9";x.textAlign="left";x.fillText(l.toUpperCase(),cx+28,cy+50);x.font=`850 54px ${F}`;x.fillStyle="#F4F5F6";x.fillText(String(v),cx+28,cy+118)});
+  let y=1130;x.font=`800 30px ${F}`;x.fillStyle=A;x.fillText(D.prs.length?"NEW PERSONAL BESTS":D.readiness?"AVERAGE READINESS":"",80,y);
+  x.font=`700 36px ${F}`;x.fillStyle="#F4F5F6";if(D.prs.length)D.prs.forEach((p,i)=>x.fillText("★ "+p.slice(0,40),80,y+52+i*46));else if(D.readiness)x.fillText(D.readiness+" / 100",80,y+56);
   x.font=`700 26px ${F}`;x.fillStyle="#9AA1A9";x.textAlign="right";x.fillText("Tracked with Ephyra",1000,1300);return c}
 function weekCardPanel(){const t=todayKey(),cur=weekStart(),last=addDays(cur,-7),ws=S.cardWeek==="last"?last:cur;
   return `<section class="panel"><div class="spread"><h2>Weekly progress card</h2><div class="seg" style="grid-template-columns:1fr 1fr;min-width:170px">${[["this","This week"],["last","Last week"]].map(([k,l])=>`<button data-act="cardWeek" data-v="${k}" aria-pressed="${(S.cardWeek||"this")===k}">${l}</button>`).join("")}</div></div>
