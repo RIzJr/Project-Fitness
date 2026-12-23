@@ -1,7 +1,7 @@
 {
-  "name": "Project Fitness",
-  "short_name": "Fitness",
-  "description": "Food, training, body and check-in tracking.",
+  "name": "Ephyra",
+  "short_name": "Ephyra",
+  "description": "Hybrid training: lifting, running, food and recovery.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

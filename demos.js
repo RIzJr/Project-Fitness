@@ -1,4 +1,4 @@
-// Project Fitness: animated move and exercise demos. Loaded in the background after the app starts (keeps start-up fast).
+// Ephyra: animated move and exercise demos. Loaded in the background after the app starts (keeps start-up fast).
 (function(){
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---------- move demos: small animated figures drawn in code (no downloads, work offline) ---------- */

@@ -1,4 +1,4 @@
-// Project Fitness reminders: sends phone notifications even when the app is closed.
+// Ephyra reminders: sends phone notifications even when the app is closed.
 // Deploy in Supabase: Edge Functions → Deploy a new function → Via editor → name it "reminders" → paste this file → Deploy.
 // Then open the function's settings and turn OFF "Verify JWT" (the app and the scheduler call it without a user login).
 // Runs every 15 minutes from the schedule in supabase-update-3.sql. Uses the service key Supabase gives every function; nothing secret is stored in the app.

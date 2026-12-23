@@ -7,15 +7,15 @@ To remake them after the app changes: serve the repo (`python3 -m http.server 87
 
 | Field | Text | Limit |
 | --- | --- | --- |
-| App name (both) | Project Fitness | 30 |
-| App Store subtitle | Train, eat, recover, coach | 30 |
-| App Store promotional text | New: cardio focus mode with live heart rate, recovery and strain from your watch, and 350+ exercises with animated demos. | 170 |
-| App Store keywords | workout,gym,personal trainer,coach,calorie,macro,protein,strength,recovery,hrv,cardio,habit,weight | 100 |
-| Google Play short description | Workouts, food, watch recovery and coaching from a UK personal trainer. | 80 |
+| App name (both) | Ephyra | 30 |
+| App Store subtitle | Hybrid training: lift and run | 30 |
+| App Store promotional text | New: track your runs and rides with GPS (route map, pace and km splits), plus recovery from your watch and 450+ exercises with animated demos. | 170 |
+| App Store keywords | workout,gym,personal trainer,coach,macro,protein,strength,running,gps,hybrid,recovery,hrv,cardio | 100 |
+| Google Play short description | Hybrid training: lifting, running, food and recovery from a UK coach. | 80 |
 
 ## Description (both stores)
 
-Project Fitness puts your training, food, recovery and coaching in one place, built by a UK personal trainer for real clients.
+Ephyra is hybrid training in one app: lifting, running, food, recovery and coaching, built by a UK personal trainer for real clients. Named after Ephyra, the city Sisyphus founded: the boulder keeps rolling, and so do you.
 
 TRAIN WITH A PLAN
 • Today shows the session that's next, with every exercise, set, rep and weight ready to go
@@ -27,6 +27,7 @@ TRAIN WITH A PLAN
 
 CARDIO, PROPERLY TRACKED
 • Focus mode: a big timer, live heart rate and zone coaching ("pick it up", "ease off", "in zone")
+• Route tracking for outdoor runs, walks and rides: a live map line, distance, pace and kilometre splits, even with the screen locked
 • Average and max heart rate and time in each zone saved with every session
 • Works with chest straps and watches that broadcast heart rate, or your watch through Apple Health or Health Connect
 
@@ -53,7 +54,7 @@ COACH YOUR CLIENTS
 
 Use it without an account and everything stays on your phone, or sign up to sync and link with your coach.
 
-Project Fitness gives coaching and general fitness guidance, not medical advice. Check with your GP before starting a new exercise programme if you have a health condition.
+Ephyra gives coaching and general fitness guidance, not medical advice. Check with your GP before starting a new exercise programme if you have a health condition.
 
 ## Screenshot captions (already on the images)
 
@@ -95,3 +96,12 @@ Project Fitness gives coaching and general fitness guidance, not medical advice.
 
 - **Google Play:** add Location › Precise location in Data safety (above). The app uses a foreground service of type location (with a notification) only during a run, walk or ride the person starts; it does not ask for "all the time" (background) location. If Play Console asks for a foreground-service declaration, choose **Location** and describe: "Tracks the route of a run, walk or ride the user starts, until they end it." A short screen recording of starting a run with Track my route on is usually requested.
 - **App Store:** App Privacy › add **Precise Location**, purpose **App Functionality**, linked to the user (it syncs to their account), not used for tracking. The app uses the location background mode only while a session the user started is recording; say so in the review notes.
+
+## Renaming the store listings to Ephyra (Dec 2026)
+
+The app's code, icon, website and phone apps now say Ephyra. The bundle ID (com.rizjr.projectfitness), the web address (rizjr.github.io/Project-Fitness) and everyone's data stay the same, so nothing has to be reinstalled.
+- **App Store Connect:** your app › App Information › Name: **Ephyra**, Subtitle: **Hybrid training: lift and run**. The name must be unique on the App Store; if Apple says it's taken, the closest fallback is "Ephyra: Hybrid Training". The new name goes live with the next version you submit.
+- **TestFlight / home screen:** the next Codemagic build shows Ephyra under the icon (from the app's display name).
+- **Google Play Console:** Grow › Store presence › Main store listing › App name: **Ephyra**, Short description as above, then Save and send for review.
+- **Supabase:** Authentication › Emails (each template) and Authentication › URL Configuration: change "Project Fitness" to "Ephyra" in the email subjects and text, so sign-up and password emails match. Redeploy the `companion` and `reminders` functions so Pulse and reminder notifications say Ephyra.
+- **Trademark:** an unrelated calorie and workout app called "Ephyra - Calorie & Workout" was on the App Store until about July 2026. Search the UK IPO trademark register (classes 9 and 41) for Ephyra before launch.

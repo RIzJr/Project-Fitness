@@ -10,7 +10,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** Small Android-only helpers for Project Fitness. JS: Capacitor.Plugins.PFAndroid (index.html wakeOn/wakeOff). */
+/** Small Android-only helpers for Ephyra. JS: Capacitor.Plugins.PFAndroid (index.html wakeOn/wakeOff). */
 @CapacitorPlugin(name = "PFAndroid")
 public class PFAndroidPlugin extends Plugin {
     /** Keeps the screen on while a workout or cardio session is open (Android's web view has no Wake Lock API). */

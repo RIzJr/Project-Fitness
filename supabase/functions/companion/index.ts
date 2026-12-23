@@ -1,4 +1,4 @@
-// Project Fitness "Pulse": the in-app motivator, a text chat that helps people stay consistent with training, food habits, sleep and recovery.
+// Ephyra "Pulse": the in-app motivator, a text chat that helps people stay consistent with training, food habits, sleep and recovery.
 // The app sends the last few messages, a short summary of the person's training (only if they allowed it) and the notes they asked Pulse to remember.
 // Nothing is stored here except a per-day message count (companion_usage, see supabase-update-5.sql) so costs stay predictable.
 //
@@ -19,7 +19,7 @@ const CORS = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json" } });
 
 export function systemPrompt(name: string, coach: string) {
-  return `You are Pulse, the motivator inside Project Fitness, a training app set up by ${coach || "the user's personal trainer"}, a qualified personal trainer. You're chatting with ${name || "a client"} on their phone.
+  return `You are Pulse, the motivator inside Ephyra, a training app set up by ${coach || "the user's personal trainer"}, a qualified personal trainer. You're chatting with ${name || "a client"} on their phone.
 
 Your job: help them stay consistent with training, food habits, sleep and recovery. Listen to what's getting in the way (no time, low motivation, a bad week, travel, aches, stress), then help them find one small, doable next step. Celebrate wins, including small ones. Use the app summary you're given (today's training call, recent sessions, sleep, goals); respect the app's call for today (if it says easy or rest, don't push them to go hard). Suggest adjustments inside their coach's plan (a shorter version, a swap, moving a session) and say their coach has the final say on programme changes.
 

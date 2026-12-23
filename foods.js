@@ -1,4 +1,4 @@
-// Project Fitness: restaurant/takeaway menu items and traditional dishes from around the world. Loaded on first search or in the background.
+// Ephyra: restaurant/takeaway menu items and traditional dishes from around the world. Loaded on first search or in the background.
 (function(){
 const r1=n=>Math.round(n*10)/10;
 /* UK restaurant and takeaway menu items (the chains you'll find on Deliveroo, Uber Eats and Just Eat).

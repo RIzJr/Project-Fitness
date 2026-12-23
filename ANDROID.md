@@ -1,4 +1,4 @@
-# Project Fitness on Android (Google Play)
+# Ephyra on Android (Google Play)
 
 The Android app is the same app as the iPhone one (Capacitor, folder `android/`), built in the cloud by Codemagic.
 Watch data comes in through **Health Connect** (Android's version of Apple Health) instead of Apple Health.
@@ -34,7 +34,7 @@ Google Play keeps the real app signing key ("Play App Signing"). If you ever los
 
 ## 3. Create the app in Play Console
 
-1. Play Console › **Create app**. Name: Project Fitness. Language: English (United Kingdom). App, Free.
+1. Play Console › **Create app**. Name: Ephyra. Language: English (United Kingdom). App, Free.
 2. Tick the declarations and **Create app**.
 3. In the dashboard, **Set up your app** lists the forms. Fill them in as you go (they're needed before any review):
    - **Privacy policy**: `https://rizjr.github.io/Project-Fitness/privacy.html`
@@ -50,7 +50,7 @@ Google Play keeps the real app signing key ("Play App Signing"). If you ever los
 
 Health Connect reasons (one line each is enough):
 
-| Permission | Why Project Fitness needs it |
+| Permission | Why Ephyra needs it |
 | --- | --- |
 | Read steps | Ticks off the daily steps habit and shows activity for the day |
 | Read heart rate | Shows average and peak heart rate for each workout and works out daily training strain |
@@ -68,7 +68,7 @@ The app only asks for these; the unused ones the health plugin declares are remo
 
 Google only accepts the very first upload by hand.
 
-1. Codemagic › Project Fitness › **Start new build** › workflow **Android app bundle (first upload)** › branch `main`.
+1. Codemagic › Ephyra › **Start new build** › workflow **Android app bundle (first upload)** › branch `main`.
 2. When it finishes, download the `.aab` file from the build's **Artifacts**.
 3. Play Console › **Test and release** › **Testing** › **Internal testing** › **Create new release**.
 4. If asked about app signing, choose **Use Google-generated key** (recommended).
@@ -87,12 +87,12 @@ Internal testing has no Google review, so new builds reach testers within minute
 
 Codemagic needs a Google service account to upload for you.
 
-1. **Google Cloud Console** (console.cloud.google.com) › create a project, e.g. "Project Fitness CI".
+1. **Google Cloud Console** (console.cloud.google.com) › create a project, e.g. "Ephyra CI".
 2. **APIs & Services** › **Library** › search **Google Play Android Developer API** › **Enable**.
 3. **IAM & Admin** › **Service accounts** › **Create service account**, name `codemagic`. Skip the roles. **Done**.
 4. Open it › **Keys** › **Add key** › **Create new key** › **JSON**. A file downloads. Keep it private.
-5. **Play Console** › **Users and permissions** › **Invite new users** › paste the service account's email (ends in `iam.gserviceaccount.com`) › **App permissions** › Project Fitness › tick **Release to testing tracks** (and **Release to production** if you want that later) › **Invite user**.
-6. **Codemagic** › Project Fitness › **Environment variables** › add:
+5. **Play Console** › **Users and permissions** › **Invite new users** › paste the service account's email (ends in `iam.gserviceaccount.com`) › **App permissions** › Ephyra › tick **Release to testing tracks** (and **Release to production** if you want that later) › **Invite user**.
+6. **Codemagic** › Ephyra › **Environment variables** › add:
    - Name `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`, value: paste the whole JSON file's contents, group `google_play`, **Secret** ticked.
 7. From now on: **Start new build** › **Android to Google Play**. It builds, signs and uploads to Internal testing.
    While the app has never been reviewed, uploads arrive as **draft** releases: open Internal testing and press **Review release › Start rollout**. Once Google has approved the app, change `submit_as_draft: true` to `false` in `codemagic.yaml` so builds go straight to testers.

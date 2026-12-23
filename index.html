@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fitness"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head>
 <body>
-<title>Project Fitness</title>
+<title>Ephyra</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
@@ -105,7 +105,7 @@ textarea{resize:vertical;min-height:64px}
 .onboard{max-width:480px;margin:4vh auto 0;padding-bottom:40px}
 .gate{max-width:440px;margin:8vh auto 0;padding-bottom:40px;display:flex;flex-direction:column;gap:16px}
 .gate-card{background:var(--surface);border-radius:20px;padding:30px 24px 26px;gap:18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
-.pflock{display:flex;align-items:center;gap:14px;color:var(--fg)}.pflock .pfmark{width:92px;height:46px;flex:none}.pflock i{width:2px;height:44px;background:var(--line);flex:none}.pflock span{font-family:var(--display);font-size:25px;line-height:.95;text-transform:uppercase;letter-spacing:.02em}
+.pflock{display:flex;align-items:center;gap:14px;color:var(--fg)}.pflock .pfmark{width:52px;height:52px;flex:none}.pflock i{width:2px;height:44px;background:var(--line);flex:none}.pflock span{font-family:var(--display);font-size:34px;line-height:.95;letter-spacing:.04em;text-transform:uppercase;letter-spacing:.02em}
 .gate-brand{font-family:var(--display);font-size:22px;font-weight:900;font-stretch:118%;line-height:1}.gate-brand span{color:var(--accent)}
 .gate-h{font-size:30px;margin:4px 0 0}
 .pwwrap{position:relative;display:block;width:100%}.pwwrap input{width:100%;padding-right:46px}.pwwrap .gate-in{padding-right:46px}
@@ -1272,7 +1272,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-23-1";
+const APP_VERSION="2026-12-23-2";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -1319,7 +1319,7 @@ async function hrStart(dev){const B=NPlug("BluetoothLe");if(!B){toast("Live hear
     ["0000180d-0000-1000-8000-00805f9b34fb|00002a37-0000-1000-8000-00805f9b34fb","180d|2a37"].forEach(k=>HRL.subs.push(B.addListener("notification|"+dev.deviceId+"|"+k,hrOnValue)));
     await B.connect({deviceId:dev.deviceId,timeout:15000});await B.startNotifications({deviceId:dev.deviceId,service:HR_SVC,characteristic:HR_CHR});
     HRL.state="on";lsSet(hrDevKey(HRL.who),JSON.stringify(HRL.dev));render();toast("Connected to "+HRL.dev.name);return true}
-  catch(e){HRL.state="off";const m=(e&&e.message)||"";HRL.err=/cancel|No device/i.test(m)?"":/powered off|unauthori/i.test(m)?"Turn on Bluetooth and allow Project Fitness to use it (iPhone Settings › Project Fitness)":"Couldn't connect. Check it's broadcasting and close to your phone, then try again";render();return false}}
+  catch(e){HRL.state="off";const m=(e&&e.message)||"";HRL.err=/cancel|No device/i.test(m)?"":/powered off|unauthori/i.test(m)?"Turn on Bluetooth and allow Ephyra to use it (iPhone Settings › Ephyra)":"Couldn't connect. Check it's broadcasting and close to your phone, then try again";render();return false}}
 // our own search list instead of the plugin's picker, which lists every nearby Bluetooth device (AirPods, unnamed gadgets) with overlapping labels.
 // Scans only for devices advertising the standard heart-rate service (chest straps, Garmin Broadcast Heart Rate), named ones only, closest first, for 20 s.
 const HRS={on:false,list:[],all:false,timer:null,sub:null,done:false};
@@ -1339,7 +1339,7 @@ async function hrScan(all){const B=NPlug("BluetoothLe");if(!B){toast("Live heart
       if(i<0)HRS.list.push(it);else HRS.list[i]={...HRS.list[i],...it};hrScanPaint()});
     await B.requestLEScan(all?{allowDuplicates:false}:{services:[HR_SVC],allowDuplicates:false});
     HRS.timer=setTimeout(()=>{hrScanStop().then(()=>{HRS.done=true;hrScanPaint()})},20000)}
-  catch(e){await hrScanStop();const m=(e&&e.message)||"";HRL.err=/powered off|unauthori|denied|not enabled/i.test(m)?"Turn on Bluetooth and allow Project Fitness to use it (iPhone Settings › Project Fitness)":"Couldn't search for monitors. Try again in a moment";render()}}
+  catch(e){await hrScanStop();const m=(e&&e.message)||"";HRL.err=/powered off|unauthori|denied|not enabled/i.test(m)?"Turn on Bluetooth and allow Ephyra to use it (iPhone Settings › Ephyra)":"Couldn't search for monitors. Try again in a moment";render()}}
 async function hrScanStop(){clearTimeout(HRS.timer);HRS.timer=null;const B=NPlug("BluetoothLe"),sub=HRS.sub,was=HRS.on;HRS.sub=null;HRS.on=false;
   if(sub)Promise.resolve(sub).then(x=>x&&x.remove&&x.remove()).catch(()=>{});if(was&&B){try{await B.stopLEScan()}catch(e){}}}
 async function hrStop(quiet){const B=NPlug("BluetoothLe"),d=HRL.dev;HRL.state="off";HRL.bpm=null;const subs=HRL.subs;HRL.subs=[];subs.forEach(p=>Promise.resolve(p).then(x=>x&&x.remove&&x.remove()).catch(()=>{}));if(B&&d){try{await B.stopNotifications({deviceId:d.deviceId,service:HR_SVC,characteristic:HR_CHR})}catch(e){}try{await B.disconnect({deviceId:d.deviceId})}catch(e){}}if(!quiet){HRL.dev=null;render()}}
@@ -1711,32 +1711,32 @@ const WATCH_STEPS={
   oura:{app:[["Open the Oura app","Tap the menu (top left) › Settings › Apple Health (under Data Sharing)."],["Connect and allow everything","Turn on Connect to Health, then allow all categories on Apple's screen. Let your ring sync."]],gets:"Heart rate, sleep, steps and workouts. Oura doesn't share HRV or resting heart rate, so your recovery uses sleep and your lowest heart rate."},
   fitbit:{app:[["Use the Google Health app","Fitbit's app is now called Google Health. Update it to the latest version."],["Turn on Apple Health","Open your profile › Partner apps (on some versions: Connections › Apps and services) › Apple Health, then allow all categories."],["Restart if nothing appears","Close and reopen Google Health, then give it a little while to sync."]],gets:"Heart rate, sleep, steps and workouts. HRV isn't shared, so your recovery uses sleep and heart rate."},
   polar:{app:[["Open Polar Flow","Tap More (bottom right) › General settings."],["Turn on Apple Health","Switch on Apple Health, choose all categories, then tap Allow."]],gets:"Workouts with heart rate, sleep and steps. Polar doesn't share all-day heart rate, so your recovery uses sleep only."},
-  other:{app:[["Find Apple Health in your watch's app","Open your watch's own app and look in its settings for Apple Health (sometimes called Health or Connected apps)."],["Connect and allow everything","Turn it on and allow all categories on Apple's screen."]],gets:"Whatever your watch shares with Apple Health: usually heart rate, sleep and steps. If its app has no Apple Health option, it can't send data to Project Fitness."}};
+  other:{app:[["Find Apple Health in your watch's app","Open your watch's own app and look in its settings for Apple Health (sometimes called Health or Connected apps)."],["Connect and allow everything","Turn it on and allow all categories on Apple's screen."]],gets:"Whatever your watch shares with Apple Health: usually heart rate, sleep and steps. If its app has no Apple Health option, it can't send data to Ephyra."}};
 function setWatch(){const WL=ANDROID?WATCHES_A:WATCHES,WS=ANDROID?WATCH_STEPS_A:WATCH_STEPS,k=WS[S.watchDev]?S.watchDev:WL[0][0],W=WS[k],n0=W.app.length,on=hkOn();
   const step=(i,t,d,extra)=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px;padding:6px 0"><span class="avatar" style="flex:none;width:32px;height:32px;font-size:15px">${i}</span><span style="min-width:0"><b style="display:block">${t}</b><span class="small">${d}</span>${extra||""}</span></div>`;
-  return `${NATIVE?"":`<div class="hint"><b>This works in the Project Fitness app.</b><span class="small">Watch data comes in through Apple Health (iPhone app) or Health Connect (Android app), which a website can't use. Ask your coach for the app link, then follow these steps in the app.</span></div>`}
+  return `${NATIVE?"":`<div class="hint"><b>This works in the Ephyra app.</b><span class="small">Watch data comes in through Apple Health (iPhone app) or Health Connect (Android app), which a website can't use. Ask your coach for the app link, then follow these steps in the app.</span></div>`}
   <section class="panel"><h2>Which watch do you wear?</h2><div class="chips">${WL.map(([v,l])=>`<button class="qchip" data-act="watchDev" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div></section>
   <section class="panel"><span class="label">In your watch's app</span>${W.app.map(([t,d],i)=>step(i+1,t,d)).join("")}
-    <span class="label" style="margin-top:6px">In Project Fitness</span>
+    <span class="label" style="margin-top:6px">In Ephyra</span>
     ${step(n0+1,"Connect Apple Health","You › Settings (gear) › Apple Health › Connect Apple Health. On Apple's screen tap Turn On All, then Allow.",NATIVE?`<div style="margin-top:8px">${on?hkStatus(false)+`<button class="btn ghost" style="padding:4px 0" data-act="setPage" data-v="health">See what's coming in ›</button>`:`<button class="btn primary" data-act="hkConnect" ${S.hkBusy?"disabled":""}>${S.hkBusy?"Connecting…":"Connect Apple Health"}</button>`}</div>`:"")}
     ${step(n0+2,"Check it's working","Wear your watch to sleep. Next morning, open Recover: your recovery score appears once there are 4 nights to compare. After a workout, its summary shows your average and peak heart rate.")}
     <div class="hint small" style="margin-top:6px"><b>What you'll get</b><span>${W.gets}</span></div>
     <span class="small muted">Steps counted twice? In the Health app open Steps › Data Sources & Access › Edit and drag your watch to the top.</span></section>`}
 function setHealth(){const on=hkOn();
-  return `${S.hkErr?`<div class="hint small"><b>${esc(S.hkErr)}</b><span>If it keeps happening, open the Health app › your picture › Apps › Project Fitness, turn everything on, then come back and tap Connect again.</span></div>`:""}${on?`<section class="panel">${hkStatus(true)}</section>`:""}<section class="panel"><h2>What it does</h2>
-    <p class="small" style="margin:0">${on?"Project Fitness will":"Connect Apple Health and Project Fitness will"}:</p>
+  return `${S.hkErr?`<div class="hint small"><b>${esc(S.hkErr)}</b><span>If it keeps happening, open the Health app › your picture › Apps › Ephyra, turn everything on, then come back and tap Connect again.</span></div>`:""}${on?`<section class="panel">${hkStatus(true)}</section>`:""}<section class="panel"><h2>What it does</h2>
+    <p class="small" style="margin:0">${on?"Ephyra will":"Connect Apple Health and Ephyra will"}:</p>
     <ul class="small" style="margin:0;padding-left:18px">${ANDROID?"":`<li><b>Save your workouts</b> (and sessions your coach logs for you) so they count towards your Activity rings</li>`}<li><b>Save your weigh-ins</b></li><li><b>Read your steps</b> and tick off your steps habit when you hit it</li><li><b>Read last night's sleep</b> to fill in your morning check-in</li><li><b>Read heart rate, resting heart rate, HRV, breathing rate, blood oxygen, wrist temperature and VO₂ max</b> for your workout heart rate, daily strain, recovery score and health monitor</li><li><b>Add weigh-ins</b> from a smart scale or another app</li></ul>
     ${on?`<div class="grid2"><div class="tile"><span class="label">Steps today</span><b>${S.hkSteps!=null?S.hkSteps.toLocaleString("en-GB"):"—"}</b></div><div class="tile"><span class="label">Sleep last night</span><b>${S.hkSleep!=null?fmtN(S.hkSleep)+" h":"—"}</b></div></div>
       <button class="btn ghost" style="align-self:flex-start;padding:2px 0" data-act="setPage" data-v="watch">Connect your watch: step-by-step guide ›</button>
       <div class="row"><button class="btn" data-act="hkPull" ${S.hkSyncing?"disabled":""}>${S.hkSyncing?"Syncing…":"Sync now"}</button>${ANDROID?`<button class="btn" data-act="hcSettings">Health Connect settings</button>`:""}<button class="btn ghost" style="color:var(--protein)" data-act="hkOff">Turn off</button></div>
       <label class="habit" style="align-items:flex-start"><input type="checkbox" data-act="shareWatch" ${(S.docs.profile||{}).shareWatch?"checked":""}><span class="small"><b>Share my watch data with my coach</b><span class="muted" style="display:block">Your last 30 days of recovery, strain, sleep (with stages and bed and wake times), resting heart rate, HRV, breathing rate, blood oxygen, wrist temperature, VO₂ max, steps and heart rate in your sessions. Only coaches you've linked to see it.${CL.user&&CL.links&&CL.links.length?"":" You're not linked to a coach yet."}</span></span></label>
-      <span class="small muted">To change what Project Fitness can see or save, open the Health app, tap your picture, then Apps › Project Fitness.</span>`
+      <span class="small muted">To change what Ephyra can see or save, open the Health app, tap your picture, then Apps › Ephyra.</span>`
     :`<button class="btn primary" style="align-self:flex-start" data-act="hkConnect" ${S.hkBusy?"disabled":""}>${S.hkBusy?"Connecting…":"Connect Apple Health"}</button><button class="btn ghost" style="align-self:flex-start;padding:2px 0" data-act="setPage" data-v="watch">Step-by-step guide for your watch ›</button><span class="small muted">Apple asks which data to share, and you can choose. You can turn any of it off later in the Health app.</span>`}
     <span class="small muted">Health data is only used to run these features. It's never used for advertising or sold. See the privacy notice for details.</span></section>`}
 /* ---------- Android app: same screens, Android words. The app is written for the iPhone (Apple Health, Settings paths),
    so on Android every piece of text is passed through AND_TXT as it appears (one MutationObserver), plus the hardware/gesture back button. ---------- */
 const AND_TXT=[[/On Apple's screen tap Turn On All, then Allow\./g,"On the Health Connect screen tap Allow all, then Allow."],[/On Apple's screen/g,"On the Health Connect screen"],[/Apple's screen/g,"the Health Connect screen"],[/Turn On All/g,"Allow all"],
-  [/open the Health app › your picture › Apps › Project Fitness, turn everything on/g,"open Health Connect › App permissions › Project Fitness, tap Allow all"],[/open the Health app, tap your picture, then Apps › Project Fitness/g,"open Health Connect › App permissions › Project Fitness"],
+  [/open the Health app › your picture › Apps › Ephyra, turn everything on/g,"open Health Connect › App permissions › Ephyra, tap Allow all"],[/open the Health app, tap your picture, then Apps › Ephyra/g,"open Health Connect › App permissions › Ephyra"],
   [/In the Health app open Steps › Data Sources & Access › Edit and drag your watch to the top\./g,"In Health Connect open Data and access › Steps › App priority and move your watch's app to the top."],
   [/Apple asks which data to share/g,"Health Connect asks which data to share"],[/in the Health app/g,"in Health Connect"],[/the Health app/g,"Health Connect"],
   [/Apple Health/g,"Health Connect"],[/TestFlight or the App Store/g,"Google Play"],[/the App Store/g,"Google Play"],[/App Store/g,"Google Play"],[/TestFlight/g,"Google Play"],[/iPhone's/g,"phone's"],[/iPhones/g,"phones"],[/iPhone/g,"phone"],[/Activity rings/g,"activity totals"]];
@@ -1764,7 +1764,7 @@ const WATCH_STEPS_A={
   whoop:{app:[["Open the WHOOP app","Update it first. Open the menu › Settings › Integrations › Health Connect."],["Connect and allow everything","Tap Connect, then Allow all."]],gets:"Heart rate, resting heart rate, sleep, steps and workouts, depending on what WHOOP shares."},
   oura:{app:[["Open the Oura app","Tap the menu › Settings › Data sharing › Health Connect."],["Connect and allow everything","Turn it on, allow all categories, then let your ring sync."]],gets:"Heart rate, HRV, sleep, steps and workouts. Oura doesn't share resting heart rate, so your recovery uses HRV, sleep and your lowest heart rate."},
   polar:{app:[["Open Polar Flow","Go to General settings and turn on Health Connect (it may ask you to install Health Connect from Google Play)."],["Allow everything","Choose all the data and tap Allow."]],gets:"Workouts with heart rate, resting heart rate, blood oxygen, sleep with stages, steps and VO₂ max."},
-  other:{app:[["Find Health Connect in your watch's app","Open your watch's own app and look in its settings for Health Connect (sometimes under Connected apps or Integrations)."],["Allow everything","Turn it on and allow all categories."]],gets:"Whatever your watch shares with Health Connect: usually heart rate, sleep and steps. If its app has no Health Connect option, it can't send data to Project Fitness."}};
+  other:{app:[["Find Health Connect in your watch's app","Open your watch's own app and look in its settings for Health Connect (sometimes under Connected apps or Integrations)."],["Allow everything","Turn it on and allow all categories."]],gets:"Whatever your watch shares with Health Connect: usually heart rate, sleep and steps. If its app has no Health Connect option, it can't send data to Ephyra."}};
 const WEB_URL="https://rizjr.github.io/Project-Fitness/";
 const appUrl=()=>NATIVE?WEB_URL:location.origin+location.pathname;
 let nPerm=null;
@@ -2110,7 +2110,7 @@ function weekCardData(ws){const o=weekSummary(ws),end=addDays(ws,6),wo=ofType("w
 function drawWeekCard(D,ws){const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),A="#D4FF3A",F=getComputedStyle(document.documentElement).getPropertyValue("--display")||"Arial";
   x.fillStyle="#0D0E10";x.fillRect(0,0,1080,1350);x.fillStyle=A;x.fillRect(0,0,1080,14);
   const t=(s,px,y,col,w,al)=>{x.font=`${w||800} ${px}px ${F}`;x.fillStyle=col||"#F4F5F6";x.textAlign=al||"left";x.fillText(s,al==="right"?1000:80,y)};
-  t("PROJECT FITNESS",30,110,A,800);t(("Week of "+fmtDay(ws)).toUpperCase(),30,110,"#9AA1A9",700,"right");
+  t("EPHYRA",30,110,A,800);t(("Week of "+fmtDay(ws)).toUpperCase(),30,110,"#9AA1A9",700,"right");
   t(D.name?D.name+"'s week":"My week",64,210,"#F4F5F6",850);
   x.font=`900 260px ${F}`;x.fillStyle=A;x.textAlign="left";x.fillText(String(D.sessions||0),74,470);
   x.font=`800 48px ${F}`;x.fillStyle="#F4F5F6";x.fillText((D.sessions===1?"session":"sessions")+" this week",80+x.measureText("").width,540);
@@ -2120,7 +2120,7 @@ function drawWeekCard(D,ws){const c=document.createElement("canvas");c.width=108
     x.font=`700 26px ${F}`;x.fillStyle="#9AA1A9";x.textAlign="left";x.fillText(l.toUpperCase(),cx+28,cy+52);x.font=`850 54px ${F}`;x.fillStyle="#F4F5F6";x.fillText(String(v),cx+28,cy+130)});
   let y=1100;x.font=`800 30px ${F}`;x.fillStyle=A;x.fillText(D.prs.length?"NEW PERSONAL BESTS":D.readiness?"AVERAGE READINESS":"",80,y);
   x.font=`700 36px ${F}`;x.fillStyle="#F4F5F6";if(D.prs.length)D.prs.forEach((p,i)=>x.fillText("★ "+p.slice(0,42),80,y+56+i*50));else if(D.readiness)x.fillText(D.readiness+" / 100",80,y+56);
-  x.font=`700 26px ${F}`;x.fillStyle="#9AA1A9";x.textAlign="right";x.fillText("Tracked with Project Fitness",1000,1300);return c}
+  x.font=`700 26px ${F}`;x.fillStyle="#9AA1A9";x.textAlign="right";x.fillText("Tracked with Ephyra",1000,1300);return c}
 function weekCardPanel(){const t=todayKey(),cur=weekStart(),last=addDays(cur,-7),ws=S.cardWeek==="last"?last:cur;
   return `<section class="panel"><div class="spread"><h2>Weekly progress card</h2><div class="seg" style="grid-template-columns:1fr 1fr;min-width:170px">${[["this","This week"],["last","Last week"]].map(([k,l])=>`<button data-act="cardWeek" data-v="${k}" aria-pressed="${(S.cardWeek||"this")===k}">${l}</button>`).join("")}</div></div>
     <span class="small muted">Your week as an image, ready for Instagram stories or to send your coach.</span>
@@ -2490,7 +2490,7 @@ const speedTxt=ms=>ms>0?(ms*3.6).toFixed(1)+" km/h":"--";
 function curPace(c){const R=c.route||[];if(R.length<2)return 0;const end=R[R.length-1];let d=0,i=R.length-1;
   while(i>0&&end[2]-R[i-1][2]<=30&&!R[i][3]){d+=hav(R[i-1],R[i]);i--}const dt=end[2]-R[i][2];return d>15&&dt>0?dt/(d/1000):0}
 const avgPace=c=>c.dist>50?cfSecs(c)/(c.dist/1000):0;
-function gpsSig(){if(GEO.err==="denied")return["off","Location is off. Allow location for Project Fitness in your phone's Settings to track the route."];
+function gpsSig(){if(GEO.err==="denied")return["off","Location is off. Allow location for Ephyra in your phone's Settings to track the route."];
   if(GEO.err==="none")return["off","GPS isn't available on this device."];if(GEO.err)return["weak","GPS lost. Keep going, it will reconnect."];
   if(!GEO.at||Date.now()-GEO.at>20000)return["wait","Finding GPS…"];return GEO.acc<=15?["good","GPS good"]:GEO.acc<=35?["fair","GPS fair"]:["weak","GPS weak"]}
 // draw a route as SVG (no map needed); breaks after pauses are gaps
@@ -2695,8 +2695,8 @@ const CQ=[
   ["hunger","Appetite & cravings","How hard were hunger and cravings to manage?","Easy","Very hard"],
   ["foodrel","Food & body","How relaxed did you feel around food and your body this week?","Very anxious","Relaxed"]];
 function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return keyOf(d)}
-const PF_MARK=(cls)=>`<svg class="${cls||"pfmark"}" viewBox="0 0 200 100" aria-hidden="true"><g fill="currentColor"><rect x="10" y="22" width="12" height="56" rx="3"/><rect x="24" y="32" width="9" height="36" rx="3"/><rect x="167" y="32" width="9" height="36" rx="3"/><rect x="178" y="22" width="12" height="56" rx="3"/></g><polyline points="33,50 82,50 89,34 97,70 106,16 114,62 120,50 167,50" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const PF_LOCKUP=()=>`<div class="pflock" role="img" aria-label="Project Fitness">${PF_MARK()}<i aria-hidden="true"></i><span aria-hidden="true">Project<br>Fitness</span></div>`;
+const PF_MARK=(cls)=>`<svg class="${cls||"pfmark"}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="19" fill="var(--accent)"/><circle cx="50" cy="34" r="14.6" fill="none" stroke="var(--bg)" stroke-width="1.4"/><circle cx="50" cy="34" r="4.3" fill="var(--bg)"/><path d="M8 94 L50 42 L92 94 Z" fill="currentColor" opacity=".9"/><path d="M50 42 L92 94 L71 94 Z" fill="var(--bg)" opacity=".35"/></svg>`;
+const PF_LOCKUP=()=>`<div class="pflock" role="img" aria-label="Ephyra">${PF_MARK()}<i aria-hidden="true"></i><span aria-hidden="true">Ephyra</span></div>`;
 function glanceTile(label,val,sub,tone){return `<div class="tile"><span class="label">${label}</span><b>${val}</b>${sub?`<span class="small ${tone||"muted"}">${sub}</span>`:""}</div>`}
 function weekGlance(ws){let tiles2;const tw=weekSummary(ws,false),lw=weekSummary(addDays(ws,-7),false),tg=settings().targets;
   const wd=tw.weight!=null&&lw.weight!=null?r1(tw.weight-lw.weight):null;
@@ -3506,7 +3506,7 @@ function sharePanel(){if(S.example)return"";const sh=S.share||(S.share={weeks:8,
 function buildReport(n,notes,shareId){const pr=S.docs.profile||{},ws0=weekStart(),weeks=[];for(let i=n-1;i>=0;i--)weeks.push(weekSummary(addDays(ws0,-7*i),notes));
   const health=pr.shareHealth?{...(pr.health?{date:pr.health.date,flagged:pr.health.flagged,yes:HEALTH_Q.filter(([k])=>pr.health.answers[k]==="yes").map(([,q])=>q)}:{}),
     pain:ofType("pain").filter(x=>x.status!=="resolved").map(x=>({area:x.area,side:x.side,since:x.date,score:(x.log&&x.log.length?x.log[x.log.length-1].score:x.score),kind:x.kind,flags:(x.flags||[]).length}))}:null;
-  return {app:"Project Fitness",kind:"progress-report",v:1,shareId:shareId||pr.shareId||"",name:pr.name||activeProf().name,goal:pr.goal||"",targets:pr.habitsOnly?null:settings().targets,habitsOnly:!!pr.habitsOnly,habits:settings().habits||[],health,generated:new Date().toISOString(),weeks,planDone:ofType("workout").filter(w=>w.planId).slice(0,80).map(w=>({id:w.planId,date:w.date,sets:(w.exercises||[]).map(e=>({name:e.name,...(e.swapFrom?{from:e.swapFrom}:{}),sets:e.sets.map(x=>[x.kg,x.reps??x.secs])}))})),recent:recentActivity(),goals:goalsReport(),lifts:liftsReport(),recovery:pr.shareWatch?recoveryReport():null,watch:pr.shareWatch?watchReport():null,pulseFlags:pulseFlagsReport(),age:ageFromDob(pr.dob)||+pr.hrAge||null,maxHR:+pr.maxHR||null}}
+  return {app:"Ephyra",kind:"progress-report",v:1,shareId:shareId||pr.shareId||"",name:pr.name||activeProf().name,goal:pr.goal||"",targets:pr.habitsOnly?null:settings().targets,habitsOnly:!!pr.habitsOnly,habits:settings().habits||[],health,generated:new Date().toISOString(),weeks,planDone:ofType("workout").filter(w=>w.planId).slice(0,80).map(w=>({id:w.planId,date:w.date,sets:(w.exercises||[]).map(e=>({name:e.name,...(e.swapFrom?{from:e.swapFrom}:{}),sets:e.sets.map(x=>[x.kg,x.reps??x.secs])}))})),recent:recentActivity(),goals:goalsReport(),lifts:liftsReport(),recovery:pr.shareWatch?recoveryReport():null,watch:pr.shareWatch?watchReport():null,pulseFlags:pulseFlagsReport(),age:ageFromDob(pr.dob)||+pr.hrAge||null,maxHR:+pr.maxHR||null}}
 function liftsReport(){const o={};let n=0;for(const [k,L] of exIndex(0)){if(n++>=80)break;o[k]=L.slice(0,3).map(h=>({date:h.date,sets:(h.sets||[]).map(x=>x.secs!=null&&(x.reps==null||x.reps==="")?{kg:+x.kg||0,secs:+x.secs||0}:{kg:+x.kg||0,reps:+x.reps||0})}))}return o}
 function recentActivity(){const days=Object.keys(S.docs).filter(k=>k.startsWith("day_")&&S.docs[k]&&(S.docs[k].foods||[]).length).map(k=>k.slice(4)).sort();
   const ready=[];for(let i=0;i<7;i++){const d=addDays(todayKey(),-i),r=S.docs["ready_"+d];if(r)ready.push({d,s:readinessScore(r)})}
@@ -3516,7 +3516,7 @@ async function shareReport(){const sh=S.share||{weeks:8,notes:true};let pr=S.doc
   const rep=buildReport(sh.weeks,sh.notes,pr.shareId);
   const fname=`progress-${(rep.name||"client").replace(/[^a-z0-9]+/gi,"-").toLowerCase()}-${todayKey()}.json`;
   const file=new File([JSON.stringify(rep)],fname,{type:"application/json"});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"My progress report",text:`${rep.name}'s progress report (Project Fitness)`});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"My progress report",text:`${rep.name}'s progress report (Ephyra)`});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   toast("Report saved. Send the file to your coach")}
 function coachSeg(){return `<div class="seg" role="tablist" aria-label="Check-in view" style="margin-bottom:14px;grid-template-columns:1fr 1fr">${[["me","My check-in"],["clients","Clients"]].map(([v,l])=>`<button role="tab" data-act="ciView" data-v="${v}" aria-pressed="${(S.youView||"me")===v}">${l}</button>`).join("")}</div>`}
@@ -3810,7 +3810,7 @@ function renderClients(){if(S.progView)return renderProgrammes();if(CL.user&&(!C
         return `<button class="setrow clientrow" data-act="openClient" data-id="${cl.id}"><span class="who-row"><span class="avatar">${esc(initials(cl.name))}</span><span style="min-width:0"><b>${esc(cl.name)}</b><span class="small ${warn?"":"muted"}" style="display:block;${warn?"color:var(--carb)":""}">${cl.local?esc(localSub(cl)):warn?esc(F.filter(f=>f[0]!=="grey").slice(0,2).map(f=>f[1]).join(" · ")):esc([wk.sessions!=null?wk.sessions+" session"+(wk.sessions===1?"":"s")+" this week":"",gl?gl.name+" "+gl.pct+"%":GOALS[cl.goal]||""].filter(Boolean).join(" · ")||"Report "+fmtDay(String(cl.received||cl.date).slice(0,10)))}</span></span></span><span class="rpct" style="color:${warn||(pc!=null&&pc<60)?"var(--carb)":"var(--accent)"}">${pc==null?"–":pc+"%"}</span></button>`};
       const needL=list.filter(cl=>(cl._F||[]).some(f=>f[0]==="red"||f[0]==="amber")||(clientWeekPct(cl)!=null&&clientWeekPct(cl)<60)),okL=list.filter(cl=>!needL.includes(cl));
       return `${needL.length?`<span class="rsec warn">Needs you</span><section class="panel" style="padding:4px 16px">${needL.map(row).join("")}</section>`:""}${okL.length?`<span class="rsec">On track</span><section class="panel" style="padding:4px 16px">${okL.map(row).join("")}</section>`:""}<span class="small muted">% = how much of this week's plan they've done so far: sessions, days on their food targets, and habits.</span>`})()
-    :`<section class="panel"><h2>No clients yet</h2><p class="small" style="margin:0">Clients who use Project Fitness link to you with your coach code (Settings → Cloud account), and their progress shows here. For someone who doesn't use the app, tap <b>+ Add client</b> and log their sessions on your phone.</p></section>`}
+    :`<section class="panel"><h2>No clients yet</h2><p class="small" style="margin:0">Clients who use Ephyra link to you with your coach code (Settings → Cloud account), and their progress shows here. For someone who doesn't use the app, tap <b>+ Add client</b> and log their sessions on your phone.</p></section>`}
     <section class="panel"><h2>How this protects your clients</h2><p class="small" style="margin:0">You only see what each client chooses to send: weekly summaries and their latest lifts, never individual meals or their account. Clients you add yourself are kept on this phone only. Delete a client here when you stop working together.</p></section></div>`}
 function clientDetail(id,c){const wk=c.weeks,t=c.targets||{},hasNotes=wk.some(w=>w.win||w.struggle||w.focus);
   const fv=(w,col)=>col[2]?col[2](w):(w[col[0]]==null||w[col[0]]===""?"—":col[0]==="volume"?Number(w[col[0]]).toLocaleString("en-GB"):fmtN(+w[col[0]]));
@@ -3938,7 +3938,7 @@ function healthCheckPage(id,c){const W=c.watch||{},D=W.days||{},ws=S.hc.week,we=
 function hcShareText(c){const D=(c.watch||{}).days||{},ws=S.hc.week,A=hcStats(D,ws),P=hcPoints(c,D,ws),note=((c.hcNotes||{})[ws]||"").trim(),strip=t=>String(t).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">");
   const top=[A.rec!=null&&`Recovery ${Math.round(A.rec)}%`,A.strain!=null&&`Strain ${fmtM(A.strain,1)} a day`,A.sleep!=null&&`Sleep ${fmtHM(A.sleep)}`,A.rhr!=null&&`Resting HR ${fmtM(A.rhr,0)} bpm`,A.hrv!=null&&`HRV ${fmtM(A.hrv,0)} ms`].filter(Boolean).join(" · ");
   const calls=wkKeys(ws).filter(d=>d<=todayKey()).map(d=>coachCall(D,d,{})).filter(Boolean),cn=k=>calls.filter(x=>x.k===k).length;
-  return `Weekly health check: ${c.name}, ${fmtDay(ws)} – ${fmtDay(addDays(ws,6))}\n${top||"Not much watch data this week"}${calls.length?`\nDaily calls: ${cn("push")} push, ${cn("train")} as planned, ${cn("easy")} easy, ${cn("rest")} rest`:""}\n\n${P.map(p=>"• "+strip(p.txt)).join("\n")}${note?"\n\nNotes:\n"+note:""}\n\nFrom Project Fitness. Based on watch trends, not a medical assessment.`}
+  return `Weekly health check: ${c.name}, ${fmtDay(ws)} – ${fmtDay(addDays(ws,6))}\n${top||"Not much watch data this week"}${calls.length?`\nDaily calls: ${cn("push")} push, ${cn("train")} as planned, ${cn("easy")} easy, ${cn("rest")} rest`:""}\n\n${P.map(p=>"• "+strip(p.txt)).join("\n")}${note?"\n\nNotes:\n"+note:""}\n\nFrom Ephyra. Based on watch trends, not a medical assessment.`}
 function watchPanel(id,c){const W=c.watch;if((!W||!W.days)&&c.recovery&&c.recovery.length)return `<section class="panel"><div class="spread"><h2>Recovery</h2><span class="label">from their watch</span></div>${chartSVG(c.recovery,[{key:"score",label:"Recovery",color:"var(--accent)"}],{min:0,max:100,label:"Daily recovery score out of 100"})}<span class="small muted">Latest ${c.recovery[c.recovery.length-1].score}/100. They're on an older version of the app: once they update, you'll get the weekly health check.</span></section>`;
   if(!W||!W.days||!Object.keys(W.days).length)return c.cloud?`<section class="panel"><div class="spread"><h2>Watch data</h2><span class="label">not shared</span></div><p class="small muted" style="margin:0">${esc(firstName(c.name))} isn't sharing watch data. In their iPhone app they connect their watch (Settings › Connect your watch), then turn on <b>Share my watch data with my coach</b> in Settings › Apple Health.</p></section>`:"";
   const D=W.days,ks=Object.keys(D).sort(),last=ks.filter(d=>D[d].rec!=null||D[d].sleep!=null).pop()||ks[ks.length-1],x=D[last]||{};
@@ -3975,7 +3975,7 @@ function pulseContext(){const out=[],t=todayKey(),pr=S.docs.profile||{},add=f=>{
   return out.join("\n").slice(0,3000)}
 function pulseView(){const P=pulseDoc(),pr=S.docs.profile||{},cn=coachName();
   const head=`<div class="pulsehead"><button class="pbtn" data-act="pulseClose" aria-label="Close">✕</button><div style="flex:1;min-width:0"><b>Pulse</b><span class="small muted" style="display:block">Your motivator${cn?" · set up by "+esc(cn):""}</span></div><button class="pbtn" data-act="setPage" data-v="pulse" aria-label="Pulse settings">⚙</button></div>`;
-  if(!CL.user)return `<div class="pulsewrap" role="dialog" aria-label="Pulse">${head}<div class="pulsebody"><div class="panel"><h2>Sign in to chat</h2><p class="small">Pulse replies come from our server, so it needs your free Project Fitness account. Your training stays on your phone until you sign in.</p><button class="btn primary" data-act="setPage" data-v="cloud">Sign in or create an account</button></div></div></div>`;
+  if(!CL.user)return `<div class="pulsewrap" role="dialog" aria-label="Pulse">${head}<div class="pulsebody"><div class="panel"><h2>Sign in to chat</h2><p class="small">Pulse replies come from our server, so it needs your free Ephyra account. Your training stays on your phone until you sign in.</p><button class="btn primary" data-act="setPage" data-v="cloud">Sign in or create an account</button></div></div></div>`;
   if(!pulseOK())return `<div class="pulsewrap" role="dialog" aria-label="Pulse">${head}<div class="pulsebody"><div class="panel stack">
       <h2>Meet Pulse</h2><p class="small">Pulse helps you stay consistent: talk through what's getting in the way, plan a short session on a busy day, or share a win. It's an AI, not a person, and it doesn't replace ${cn?esc(cn):"your coach"}.</p>
       <div class="hint small"><b>How your data is used</b><span>To write each reply, your messages are sent to Anthropic, the AI company that runs Pulse's replies. Under Anthropic's terms for business customers, it doesn't use them to train its AI. Your chat and the notes Pulse remembers are saved to your account; you can delete them any time in Settings › Pulse.</span></div>
@@ -4102,7 +4102,7 @@ function localClientDetail(id,c){const L=csOf(id),linked=ofType("client").filter
   ${measPanel(id,c)}
   <section class="panel"><h2>Moving to the app</h2>${linked.length?`<p class="small" style="margin:0">If ${esc(firstName(c.name))} has joined and linked to you, move this history into their account. Their sessions appear in their app, and your notes and measurements move with them.</p>
     <div class="chips">${linked.map(x=>`<button class="qchip" data-act="csMerge" data-id="${id}" data-v="${x.id}">${S.mergeAsk===x.id?"Tap to confirm: ":""}Move to ${esc(x.name)}</button>`).join("")}</div>`
-    :`<p class="small muted" style="margin:0">If ${esc(firstName(c.name))} joins Project Fitness and links to you with your coach code, you can move this history into their account from here.</p>`}</section>
+    :`<p class="small muted" style="margin:0">If ${esc(firstName(c.name))} joins Ephyra and links to you with your coach code, you can move this history into their account from here.</p>`}</section>
   <section class="panel"><h2>Your consultation notes</h2><textarea id="cnotes" data-act="clientNotes" data-id="${id}" rows="5" placeholder="e.g. injuries, agreed goals, next review date">${esc(c.notes)}</textarea><span class="small muted">Saved automatically.</span></section></div>`}
 
 // measurements a coach takes in person; stored in the coach's own data, never in the client's app
@@ -4134,7 +4134,7 @@ function renderOnboard(){const O=S.onboard,d=O.d,N=6;
   const pick=(k,opts)=>`<div class="obpick">${opts.map(([v,l,sub])=>`<button data-act="obPick" data-k="${k}" data-v="${v}" aria-pressed="${String(d[k])===String(v)}"><b>${l}</b>${sub?`<span class="small muted">${sub}</span>`:""}</button>`).join("")}</div>`;
   const nav=(next,canSkip)=>`<div class="row" style="justify-content:space-between;margin-top:6px">${O.step?`<button class="btn" data-act="obBack">Back</button>`:`<button class="btn ghost" data-act="obSkip">Skip setup</button>`}<span class="row" style="gap:4px">${canSkip?`<button class="btn ghost" data-act="obNext" data-skip="1">Skip</button>`:""}<button class="btn primary" data-act="obNext">${next||"Next"}</button></span></div>`;
   let body="";
-  if(O.step===0)body=`${PF_LOCKUP()}<h1>Welcome</h1><p class="sub" style="font-size:15px">Let's set up Project Fitness. It takes about a minute, and you can change everything later in Settings.</p>
+  if(O.step===0)body=`${PF_LOCKUP()}<h1>Welcome</h1><p class="sub" style="font-size:15px">Let's set up Ephyra. It takes about a minute, and you can change everything later in Settings.</p>
     <label class="field"><span class="label">What should we call you?</span><input id="ob_name" data-act="ob" data-k="name" value="${esc(d.name)}" placeholder="Your first name" autocomplete="given-name"></label>${nav("Let's go")}`;
   if(O.step===1)body=`<h1>Your goal</h1>${pick("goal",[["lose","Lose fat","Lean out steadily"],["gain","Build muscle","Add size and strength"],["maintain","Maintain","Stay where you are, feel better"],["perform","Performance","Train for a sport or event"]])}
     <div class="label" style="margin-top:8px">How active are you?</div>${pick("activity",ACT.map(([v,l])=>{const [a,b]=l.split(": ");return [v,a,b?b[0].toUpperCase()+b.slice(1):""]}))}${nav()}`;
@@ -4144,7 +4144,7 @@ function renderOnboard(){const O=S.onboard,d=O.d,N=6;
     <label class="field"><span class="label">Height (cm)</span><input id="ob_height" type="number" step="any" inputmode="decimal" data-act="ob" data-k="height" value="${esc(d.height)}"></label>
     <label class="field"><span class="label">Weight (kg)</span><input id="ob_weight" type="number" step="any" inputmode="decimal" data-act="ob" data-k="weight" value="${esc(d.weight)}"></label></div>${nav("Next",true)}`;
   if(O.step===3)body=`<h1>Health check</h1>${healthForm(d.health||(d.health={}),"ob")}${nav("Next",true)}`;
-  if(O.step===4&&d.minor)body=`<h1>Daily targets</h1><div class="hint"><b>Project Fitness is designed for adults.</b><span class="small">As you're under 18, please use it with a parent or guardian's permission and your coach's guidance. Calorie and macro numbers are switched off. Focus on regular meals, good sleep and enjoying training.</span></div>${nav()}`;
+  if(O.step===4&&d.minor)body=`<h1>Daily targets</h1><div class="hint"><b>Ephyra is designed for adults.</b><span class="small">As you're under 18, please use it with a parent or guardian's permission and your coach's guidance. Calorie and macro numbers are switched off. Focus on regular meals, good sleep and enjoying training.</span></div>${nav()}`;
   else if(O.step===4){const sg=suggestFrom(d,d.weight);if(!d.targets)d.targets=sg?{kcal:sg.kcal,protein:sg.protein,carbs:sg.carbs,fat:sg.fat}:{...DEFAULT_TARGETS};const t=d.targets;
     body=`<h1>Daily targets</h1><p class="sub" style="font-size:14px">${sg?`Suggested from your details (maintenance about ${sg.tdee.toLocaleString("en-GB")} kcal). Adjust if your coach gave you numbers.`:"Starting numbers. Add your details later in Settings to get personal suggestions, or type your coach's numbers."}</p>
     <div class="grid2">${MK.map(k=>`<label class="field"><span class="label">${MAC[k].label} (${MAC[k].unit})</span><input id="ob_t_${k}" type="number" step="any" inputmode="numeric" data-act="obT" data-k="${k}" value="${t[k]}"></label>`).join("")}</div><div id="obWarn">${lowKcalWarn(t.kcal,d.sex)}</div>${sg&&sg.capped?`<span class="small muted">Your goal would have gone lower, so this is set at the safe minimum.</span>`:""}${nav()}`}
@@ -4179,7 +4179,7 @@ function healthForm(h,prefix){const yes=HEALTH_Q.filter(([k])=>h[k]==="yes"),don
     <div class="stack" style="gap:0">${HEALTH_Q.map(([k,q])=>`<div class="hq"><span class="small">${q}</span><div class="yn" role="group" aria-label="${esc(q)}">${["no","yes"].map(v=>`<button data-act="hq" data-p="${prefix}" data-k="${k}" data-v="${v}" aria-pressed="${h[k]===v}">${v==="yes"?"Yes":"No"}</button>`).join("")}</div></div>`).join("")}</div>
     ${yes.length?`<div class="hint"><b>Please check with your GP before starting or increasing exercise.</b><span class="small">You answered yes to ${yes.length} question${yes.length===1?"":"s"}. Let your coach know too. Stop and get medical help straight away if you have chest pain, faint, or feel severely breathless while exercising.</span></div>`
       :done?`<div class="small good">All clear. If anything changes, update this in Settings → Profile & account.</div>`:""}
-    <label class="habit"><input type="checkbox" data-act="hqConsent" data-p="${prefix}" ${h.consent?"checked":""}><span class="small">I agree to these answers being stored in Project Fitness. They're health information, kept on this phone (and my account if I sign in), and only shared with a coach if I choose to.</span></label>`}
+    <label class="habit"><input type="checkbox" data-act="hqConsent" data-p="${prefix}" ${h.consent?"checked":""}><span class="small">I agree to these answers being stored in Ephyra. They're health information, kept on this phone (and my account if I sign in), and only shared with a coach if I choose to.</span></label>`}
 const healthRecord=h=>({answers:Object.fromEntries(HEALTH_Q.map(([k])=>[k,h[k]])),date:todayKey(),flagged:HEALTH_Q.some(([k])=>h[k]==="yes"),consent:true});
 function healthPanel(){const p=S.docs.profile||{},hr=p.health,draft=S.healthDraft;
   if(draft)return `<section class="panel"><h2>Health check</h2>${healthForm(draft,"set")}<div class="row"><button class="btn primary" data-act="hqSave">Save health check</button><button class="btn" data-act="hqCancel">Cancel</button></div></section>`;
@@ -4571,7 +4571,7 @@ function setCloud(){const coach=!!(S.docs.profile&&S.docs.profile.coach);if(coac
     <p class="small" style="margin:0">An account backs up ${esc(activeProf().name)}'s data online and keeps it in sync on every phone you sign in on. Your data on this phone is kept and uploaded when you sign in.</p>
     <form id="authForm" class="stack" style="gap:10px"><label class="field"><span class="label">Email</span><input id="au_email" type="email" autocomplete="email" inputmode="email" value="${esc((CL.authHint&&CL.authHint.email)||"")}"></label>
       <label class="field"><span class="label">Password</span><span class="pwwrap"><input id="au_pw" type="${S.pwShow?"text":"password"}" autocomplete="current-password" placeholder="8+ characters" value="${esc((CL.authHint&&CL.authHint.pw)||"")}" autocapitalize="off" spellcheck="false">${pwEye()}</span></label>
-      ${CL.authHint&&CL.authHint.type==="nomatch"?`<div class="hint"><b>We couldn't sign you in with those details.</b><span class="small">New to Project Fitness? Create an account with this email. Already have one? The password may be wrong, so reset it.</span>
+      ${CL.authHint&&CL.authHint.type==="nomatch"?`<div class="hint"><b>We couldn't sign you in with those details.</b><span class="small">New to Ephyra? Create an account with this email. Already have one? The password may be wrong, so reset it.</span>
         <div class="row"><button class="btn primary" type="button" data-act="signUp">Create account</button><button class="btn" type="button" data-act="forgotPw">Reset password</button></div></div>`:""}
       ${CL.authHint&&CL.authHint.type==="exists"?`<div class="hint"><b>You already have an account with this email.</b><span class="small">Sign in with your password instead, or reset it if you've forgotten.</span>
         <div class="row"><button class="btn primary" type="submit">Sign in</button><button class="btn" type="button" data-act="forgotPw">Reset password</button></div></div>`:""}
@@ -4671,7 +4671,7 @@ function setAbout(){return `<section class="panel">${PF_LOCKUP()}
   ${NATIVE?"":`<h2 style="margin-top:6px">Install as an app</h2>
   <p class="small" style="margin:0"><b>iPhone:</b> open the app's web address in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap ⋮, then Install app (or Add to Home screen).<br>It then opens full screen with its own icon and works offline.</p>`}
   <div class="row"><a class="btn" style="text-decoration:none;color:var(--fg)" href="${NATIVE?WEB_URL:""}privacy.html" target="_blank" rel="noopener">Privacy notice</a><a class="btn" style="text-decoration:none;color:var(--fg)" href="${NATIVE?WEB_URL:""}terms.html" target="_blank" rel="noopener">Terms of use</a><a class="btn" style="text-decoration:none;color:var(--fg)" href="${NATIVE?WEB_URL:""}support.html" target="_blank" rel="noopener">Help</a></div>
-  <p class="small muted" style="margin:0">Project Fitness is run by Rizalito Jr Mangilit, personal trainer, UK · <a style="color:var(--accent)" href="mailto:rizalitojrmangilit@yahoo.com">rizalitojrmangilit@yahoo.com</a></p>
+  <p class="small muted" style="margin:0">Ephyra is run by Rizalito Jr Mangilit, personal trainer, UK · <a style="color:var(--accent)" href="mailto:rizalitojrmangilit@yahoo.com">rizalitojrmangilit@yahoo.com</a></p>
   <p class="small muted" style="margin:0">Food data: built-in UK list and Open Food Facts. Calorie suggestions: Mifflin-St Jeor.</p></section>`}
 function renderLock(){const L=S.lock,p=PROF.list.find(x=>x.id===L.id)||{},others=PROF.list.filter(x=>x.id!==L.id);
   return `<div class="stack" style="max-width:340px;margin:10vh auto 0"><div style="text-align:center"><span class="avatar big" style="margin:0 auto">${esc(initials(p.name))}</span><h1 style="margin-top:12px">${esc(p.name)}</h1><div class="sub">Enter PIN to open this profile</div></div>
@@ -4687,11 +4687,11 @@ function switchUser(id,force){const p=PROF.list.find(x=>x.id===id);if(!p)return;
   if(S.db)subscribe();else{loadLocal();afterLoad();restoreDraft()}
   loadLook();applyLook();render();window.scrollTo(0,0);toast("Now using "+p.name);
 }
-function exportData(){lsSet("pf-lastbackup:"+PROF.active,String(Date.now()));setTimeout(render,50);const me=activeProf(),blob=new Blob([JSON.stringify({app:"Project Fitness",version:1,user:me.name,exported:new Date().toISOString(),docs:S.docs},null,1)],{type:"application/json"});
+function exportData(){lsSet("pf-lastbackup:"+PROF.active,String(Date.now()));setTimeout(render,50);const me=activeProf(),blob=new Blob([JSON.stringify({app:"Ephyra",version:1,user:me.name,exported:new Date().toISOString(),docs:S.docs},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`project-fitness-${me.name.replace(/[^a-z0-9]+/gi,"-").toLowerCase()}-${todayKey()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function persistAll(){window.Cloud&&Object.keys(S.docs).forEach(id=>Cloud.queue(id));if(S.col)Object.entries(S.docs).forEach(([id,d])=>S.col.doc(id).set(clone(d)).catch(()=>{}));else saveLocal()}
 function importData(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||typeof j.docs!=="object"||!j.docs)throw 0;
-    S.docs=j.docs;S.example=false;persistAll();render();toast("Backup restored")}catch(e){toast("That file isn't a Project Fitness backup")}};r.readAsText(file)}
+    S.docs=j.docs;S.example=false;persistAll();render();toast("Backup restored")}catch(e){toast("That file isn't a Ephyra backup")}};r.readAsText(file)}
 
 /* ---------- food search outside Claude: Open Food Facts (free UK food database) ---------- */
 const OFF="https://uk.openfoodfacts.org";
@@ -4756,8 +4756,8 @@ async function scanOpen(){S.scan={msg:"Starting the camera…"};render();
     S.scan.msg="Point the camera at the barcode. It scans by itself.";render();scanAttach();
     try{await bcDetector()}catch(e){S.scan.msg="The scanner didn't load. Check your connection, or type the numbers.";render();return}
     clearInterval(SC.timer);SC.timer=setInterval(scanLoop,180)}
-  catch(e){S.scan={err:/NotAllowed|Permission|denied/i.test(e&&(e.name+e.message))?"Camera access is off for Project Fitness.":"The camera isn't available here."};
-    if(/NotAllowed|Permission|denied/i.test(e&&(e.name+e.message)))S.scan.err+=NATIVE?" Turn it on in your phone's Settings › Project Fitness › Camera.":" Allow the camera for this site in your browser settings.";render()}}
+  catch(e){S.scan={err:/NotAllowed|Permission|denied/i.test(e&&(e.name+e.message))?"Camera access is off for Ephyra.":"The camera isn't available here."};
+    if(/NotAllowed|Permission|denied/i.test(e&&(e.name+e.message)))S.scan.err+=NATIVE?" Turn it on in your phone's Settings › Ephyra › Camera.":" Allow the camera for this site in your browser settings.";render()}}
 function scanAttach(){const v=document.getElementById("scanVid");if(v&&SC.stream&&v.srcObject!==SC.stream){v.srcObject=SC.stream;v.play().catch(()=>{})}}
 function scanStop(){clearInterval(SC.timer);SC.timer=null;if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
 function scanClose(){scanStop();S.scan=null;render()}
@@ -5028,8 +5028,8 @@ document.addEventListener("click",e=>{
     case "fbCancel":S.fbDraft=null;render();break;
     case "fbSend":{const D=S.fbDraft;if(!D.text.trim()&&!D.focus.trim()){toast("Write some feedback first");break}const at=new Date().toISOString(),data={type:"feedback",week:D.week,text:D.text.trim(),focus:D.focus.trim(),by:activeProf().name,at};
       pushCoachRow(D.uid,"fb_"+D.week,data).then(ok=>{if(ok){save("cfb_"+D.uid+"_"+D.week,{type:"cfb",clientUid:D.uid,...data});S.fbDraft=null;render();toast("Feedback sent")}});break}
-    case "shareInvite":{const url=appUrl()+"?coach="+encodeURIComponent(CL.code||""),text=`Join me on Project Fitness: tap the link, create your account and you'll be connected to me as your coach.`;
-      if(navigator.share)navigator.share({title:"Project Fitness",text,url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>toast("Invite link copied"),()=>toast(url));break}
+    case "shareInvite":{const url=appUrl()+"?coach="+encodeURIComponent(CL.code||""),text=`Join me on Ephyra: tap the link, create your account and you'll be connected to me as your coach.`;
+      if(navigator.share)navigator.share({title:"Ephyra",text,url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>toast("Invite link copied"),()=>toast(url));break}
     case "plDropProg":{if(S.confirmDrop!==ds.id){S.confirmDrop=ds.id;render();break}S.confirmDrop=null;dropProg(ds.id,ds.c).then(r=>{render();toast(`Removed ${r.n} sessions${r.ok?" from their app":". They'll disappear from their app when you're back online"}`)});break}
     case "progUnassign":{const k=ds.id+"|"+ds.c;if(S.confirmUnassign!==k){S.confirmUnassign=k;render();break}S.confirmUnassign=null;dropProg(ds.id,ds.c).then(r=>{render();toast(`Removed ${r.n} sessions${ds.c==="me"?" from your plan":r.ok?". Gone from their app too":". They'll disappear from their app when you're back online"}`)});break}
     case "planView":S.planView={uid:ds.c,progId:ds.id||null,prev:S.progView||null,back:S.clientOpen||null};S.progView=S.progView||"list";S.clientOpen=null;S.assign=null;S.planCheck=null;render();window.scrollTo(0,0);break;
@@ -5357,7 +5357,7 @@ document.addEventListener("change",e=>{const t=e.target,ds=t.dataset;
     if(ds.act==="slTrDate")SL.travel={diff:3,...(SL.travel||{}),date:t.value};if(ds.act==="slTrDiff")SL.travel={...(SL.travel||{}),diff:+t.value};
     st.reminders={...R,sleep:SL};save("settings",st);sleepSync();nativeDaily();render()}
   if(ds.act==="restOpt"){const st=clone(settings()),c={...REST_DEF,...(st.rest||{})};
-    if(ds.k==="notify"&&t.checked&&NATIVE&&nPerm!=="granted"){nativePermAsk().then(r=>{const s2=clone(settings());s2.rest={...REST_DEF,...(s2.rest||{}),notify:r==="on"};save("settings",s2);if(r!=="on")toast("Notifications weren't allowed. Turn them on in Settings › Project Fitness")});return}
+    if(ds.k==="notify"&&t.checked&&NATIVE&&nPerm!=="granted"){nativePermAsk().then(r=>{const s2=clone(settings());s2.rest={...REST_DEF,...(s2.rest||{}),notify:r==="on"};save("settings",s2);if(r!=="on")toast("Notifications weren't allowed. Turn them on in Settings › Ephyra")});return}
     if(ds.k==="notify"&&t.checked&&"Notification" in window&&Notification.permission!=="granted"){Notification.requestPermission().then(r=>{const s2=clone(settings());s2.rest={...REST_DEF,...(s2.rest||{}),notify:r==="granted"};save("settings",s2);if(r!=="granted")toast("Notifications weren't allowed")});return}
     c[ds.k]=t.checked;st.rest=c;save("settings",st)}
   if(ds.act==="target"){const st=clone(settings());st.targets[ds.k]=Math.max(0,Math.round(+t.value||0));save("settings",st)}

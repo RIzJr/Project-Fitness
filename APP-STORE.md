@@ -1,4 +1,4 @@
-# Project Fitness on the App Store
+# Ephyra on the App Store
 
 Everything here can be done from a Windows PC in a web browser. The cloud Mac (Codemagic) builds the app.
 
@@ -14,7 +14,7 @@ Everything here can be done from a Windows PC in a web browser. The cloud Mac (C
 
 **App details used everywhere**
 - Bundle ID: `com.rizjr.projectfitness`. It must match exactly in every step below.
-- App name: Project Fitness. If the name is taken, use "Project Fitness Coach". Changing the app name later doesn't change the bundle ID.
+- App name: Ephyra. If the name is taken, use "Ephyra Coach". Changing the app name later doesn't change the bundle ID.
 
 ---
 
@@ -25,7 +25,7 @@ Do this once Apple confirms your membership by email.
 1. Go to developer.apple.com/account, then **Certificates, IDs & Profiles**, then **Identifiers**, then **+**.
 2. Choose **App IDs**, then **App**, then Continue.
 3. Fill in:
-   - Description: `Project Fitness`
+   - Description: `Ephyra`
    - Bundle ID: choose **Explicit** and enter `com.rizjr.projectfitness`
 4. Leave the capabilities as they are. The on-phone notifications don't need Push Notifications turned on.
 5. Click Continue, then Register.
@@ -35,7 +35,7 @@ Do this once Apple confirms your membership by email.
 1. Go to appstoreconnect.apple.com, then **Apps**, then **+**, then **New App**.
 2. Fill in:
    - Platform: **iOS**
-   - Name: `Project Fitness`
+   - Name: `Ephyra`
    - Primary language: **English (U.K.)**
    - Bundle ID: pick `com.rizjr.projectfitness`
    - SKU: `projectfitness1`
@@ -70,9 +70,9 @@ Do this once Apple confirms your membership by email.
    - Under Distribution, choose **App Store Connect**, then Continue.
    - App ID: `com.rizjr.projectfitness`
    - Certificate: the one Codemagic just made (it shows today's date)
-   - Profile name: `Project Fitness App Store`
+   - Profile name: `Ephyra App Store`
    - Click Generate. There's no need to download it.
-6. Back in Codemagic, under **iOS provisioning profiles**, click **Fetch profiles**. Tick `Project Fitness App Store`, give it the reference name `pf_appstore`, and click **Download selected**.
+6. Back in Codemagic, under **iOS provisioning profiles**, click **Fetch profiles**. Tick `Ephyra App Store`, give it the reference name `pf_appstore`, and click **Download selected**.
 
 ## Step 5. First build to TestFlight (15 min, mostly waiting)
 
@@ -103,7 +103,7 @@ In App Store Connect, open the app and go to **Distribution**, then **iOS App 1.
 - Sign-in required: **No**. Reviewers can use the app without an account.
 - Contact: your name, phone number and email
 - Notes:
-  > Project Fitness can be used without an account: on the first screen tap "Continue without an account", then "Skip setup". To try a programme, open Train › Programmes, add a ready-made programme and assign it to "Myself" (choose Flexible order). Tap Start to open the workout player. Optional sign-up uses email and password and enables syncing and linking with a personal trainer. Account deletion is in Settings › Cloud account › Delete my account. Notifications are local (reminders and rest timer) and are only requested when the user turns them on. Cardio (Train › Cardio › Start) opens a full-screen focus mode with a timer and heart rate. When a rest timer ends while the app is open, the app briefly takes the audio session so the person's music pauses for their next set; this is a setting (Settings › Rest timer › Your music) and the app has no background audio. The camera is used only when the user taps Scan barcode (food search) or takes a progress photo; barcode pictures are read on the phone and not stored or uploaded, only the barcode number is looked up in Open Food Facts.
+  > Ephyra can be used without an account: on the first screen tap "Continue without an account", then "Skip setup". To try a programme, open Train › Programmes, add a ready-made programme and assign it to "Myself" (choose Flexible order). Tap Start to open the workout player. Optional sign-up uses email and password and enables syncing and linking with a personal trainer. Account deletion is in Settings › Cloud account › Delete my account. Notifications are local (reminders and rest timer) and are only requested when the user turns them on. Cardio (Train › Cardio › Start) opens a full-screen focus mode with a timer and heart rate. When a rest timer ends while the app is open, the app briefly takes the audio session so the person's music pauses for their next set; this is a setting (Settings › Rest timer › Your music) and the app has no background audio. The camera is used only when the user taps Scan barcode (food search) or takes a progress photo; barcode pictures are read on the phone and not stored or uploaded, only the barcode number is looked up in Open Food Facts.
 
 ## Step 7. App Privacy questions
 
@@ -139,8 +139,8 @@ The app code is already done. Before the next build, turn HealthKit on for the a
 
 1. Go to developer.apple.com/account, then **Certificates, IDs & Profiles**, then **Identifiers**, and click `com.rizjr.projectfitness`.
 2. In the Capabilities list, tick **HealthKit**. Leave "Clinical Health Records" and "Background Delivery" unticked. Click **Save**, then **Confirm**. Apple warns that profiles will need regenerating; that's expected.
-3. Go to **Profiles** and click `Project Fitness App Store` (it now says Invalid). Click **Edit**, check the certificate is still ticked, then **Save**. It's valid again.
-4. In Codemagic, open **Team settings** (or Personal account), then **codemagic.yaml settings**, then **Code signing identities**, then **iOS provisioning profiles**. Delete the old `pf_appstore`, click **Fetch profiles**, tick `Project Fitness App Store`, give it the reference name `pf_appstore` again, and click **Download selected**.
+3. Go to **Profiles** and click `Ephyra App Store` (it now says Invalid). Click **Edit**, check the certificate is still ticked, then **Save**. It's valid again.
+4. In Codemagic, open **Team settings** (or Personal account), then **codemagic.yaml settings**, then **Code signing identities**, then **iOS provisioning profiles**. Delete the old `pf_appstore`, click **Fetch profiles**, tick `Ephyra App Store`, give it the reference name `pf_appstore` again, and click **Download selected**.
 5. Start a new build (Step 5). When it's in TestFlight, update the app, open **Settings › Apple Health › Connect Apple Health** and allow access on Apple's screen.
 
 **For App Review**, add this to the review notes:

@@ -54,7 +54,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
-    <!-- Health Connect: only what Project Fitness uses (read steps, heart rate, resting heart rate, HRV, breathing rate,
+    <!-- Health Connect: only what Ephyra uses (read steps, heart rate, resting heart rate, HRV, breathing rate,
          blood oxygen, VO2 max, sleep, weight; write weight). The health plugin declares many more; Google Play asks for a
          reason for every health permission, so the unused ones are removed here. -->
     <uses-permission android:name="android.permission.health.WRITE_STEPS" tools:node="remove" />

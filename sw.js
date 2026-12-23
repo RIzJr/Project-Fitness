@@ -1,5 +1,5 @@
-// Project Fitness service worker: works offline, always tries for the newest version first.
-const CACHE = "pf-v41";
+// Ephyra service worker: works offline, always tries for the newest version first.
+const CACHE = "pf-v42";
 const CORE = ["./", "./index.html", "./privacy.html", "./terms.html", "./manifest.json", "./demos.js", "./foods.js", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./bell.wav"];
 
 self.addEventListener("install", e => {
@@ -27,7 +27,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Project Fitness", {
+  e.waitUntil(self.registration.showNotification(d.title || "Ephyra", {
     body: d.body || "", tag: d.tag || "pf", renotify: true, icon: "icon-192.png", badge: "icon-192.png", data: { url: d.url || "./" }
   }));
 });
