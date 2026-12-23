@@ -4,7 +4,7 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.join(HERE,'..'
 const { chromium } = createRequire(path.join(ROOT,'package.json'))('playwright');
 const FONTS=fs.readFileSync(path.join(HERE,'fonts.css'),'utf8'),R=RAW,O=path.join(ROOT,'store')+'/';
 const img=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');
-const SHOTS=[["today","YOUR DAY, PLANNED","Your next session, food and goals in one place"],
+const SHOTS=[["today","EVERY SESSION, A CLIMB","Lifts and runs add up on one mountain, week after week"],
   ["workout","350+ EXERCISES, ANIMATED","Clear demos and last time's weights for every lift"],
   ["rest","A REST TIMER THAT RINGS","Boxing bell on time, and your music pauses for the next set"],
   ["cardio","CARDIO FOCUS MODE","Live heart rate, zone coaching, average saved"],

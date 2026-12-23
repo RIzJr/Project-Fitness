@@ -9,7 +9,7 @@ To remake them after the app changes: serve the repo (`python3 -m http.server 87
 | --- | --- | --- |
 | App name (both) | Ephyra | 30 |
 | App Store subtitle | Hybrid training: lift and run | 30 |
-| App Store promotional text | New: track your runs and rides with GPS (route map, pace and km splits), plus recovery from your watch and 450+ exercises with animated demos. | 170 |
+| App Store promotional text | New: track your runs and rides with GPS (route map, pace and km splits), plus recovery from your watch and 450+ exercises, 350 with animated demos. | 170 |
 | App Store keywords | workout,gym,personal trainer,coach,macro,protein,strength,running,gps,hybrid,recovery,hrv,cardio | 100 |
 | Google Play short description | Hybrid training: lifting, running, food and recovery from a UK coach. | 80 |
 
