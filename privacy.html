@@ -27,7 +27,7 @@ a{color:var(--accent)}
 <main>
 <a class="back" href="./">‹ Back to the app</a>
 <h1>Privacy notice</h1>
-<p class="muted">Project Fitness · Last updated 30 November 2026</p>
+<p class="muted">Project Fitness · Last updated 23 December 2026</p>
 
 <div class="card">
 <h2>Who we are</h2>
@@ -44,6 +44,7 @@ a{color:var(--accent)}
 <li>In the iPhone and Android apps, reminders and rest alerts are scheduled on your phone itself, so no notification address or rest time is sent to our server.</li>
 <li>If notifications are on, when you start a rest timer we briefly store the time it ends, so a "rest over" notification can reach you even with your phone locked. It is deleted as soon as the notification is sent or the rest is skipped.</li>
 <li>A linked coach can send you planned training sessions (exercises, sets, reps, weights and notes). These are stored in our database so your app can show them, and only you and that coach can see them. When you stop sharing, they can no longer send you sessions and you no longer see theirs.</li>
+<li>If you track the route of a run, walk or ride, your phone's GPS location is used only while that session is recording, and the route is saved with the session. Your coach never sees your routes.</li>
 <li>Progress photos never leave your phone.</li>
 <li>When you scan a barcode, the camera picture is read on your phone and isn't saved or sent anywhere. Only the barcode number is looked up in Open Food Facts and FoodData Central (see the list of services below).</li>
 <li>You can download or delete your data whenever you like. To delete your account and all its data, see <a href="delete-account.html">Delete your account</a>.</li>
@@ -60,6 +61,7 @@ a{color:var(--accent)}
 <li><b>Pulse, the AI motivator (only if you turn it on):</b> when you chat with Pulse, your messages go to Anthropic, the AI company whose model writes Pulse's replies. If you leave "Let Pulse see my training summary" on, a short summary goes with them: today's training call and the reasons for it, recent sessions, sleep, recovery and check-in scores, your goal, what your coach has planned and how much food you've logged today. Anthropic processes this to write the reply; under its terms for business customers it doesn't use it to train its AI. Your chat, the short notes Pulse remembers (for example "trains before work") and notes you choose to send your coach are saved to your account, and you can delete them in Settings › Pulse. Our server keeps only a count of messages per day, to limit costs. Your coach never sees your chats, only notes you tap "Send" on. Pulse is for people aged 18 and over.</li>
 <li><b>Health Connect (Android app only, if you turn it on):</b> we read your steps, sleep (including sleep stages), weight, heart rate, resting heart rate, heart rate variability, breathing rate, blood oxygen and VO₂ max from Health Connect, for the same features and with the same 30-day daily summary as Apple Health above, and we save your weigh-ins to Health Connect. We don't read or store anything else from Health Connect. Health Connect data is only used to provide these features: never for advertising, never sold, and never used to build profiles about you. Turn it off in Settings › Health Connect, or change access in Health Connect › App permissions › Project Fitness. Our use of information received from Health Connect follows the Health Connect permissions policy, including its Limited Use requirements.</li>
 <li><b>Sharing watch data with your coach (off unless you turn it on):</b> if you switch on "Share my watch data with my coach" in Settings › Apple Health (Settings › Health Connect on Android), your linked coach receives that 30-day daily summary with your daily recovery score, plus the heart rate (average, maximum, time in each zone and strain) of your recent sessions, so they can review it with you each week. Switching it off stops new data being sent. Your coach sees trends and normal ranges, not a medical assessment.</li>
+<li><b>Routes (only if you turn on "Track my route" for an outdoor run, walk or ride):</b> while the session is recording, the app reads your phone's GPS location every few seconds to draw your route and work out distance, pace and kilometre splits. In the iPhone and Android apps it keeps recording with the screen locked until you end the session (Android shows a notification while it does). We save the route (a line of map points), distance and splits with that session; like anything you log, it syncs to your account if you have one. Location is never read when you aren't recording a session, never sent to your coach and never used for anything else. Delete a session to delete its route, or turn "Track my route" off. When you view a route, the map pictures come from CARTO (built from OpenStreetMap), which sees your device's IP address and the area being shown, not who you are.</li>
 <li><b>Body measurements:</b> if you train with a coach in person, they may record your measurements (for example waist and hips) in their own account. These are visible to that coach only, and you can ask them to delete them at any time.</li>
 <li><b>Health check answers:</b> your answers to the pre-exercise health questions. This is health information, so we only store it with your explicit agreement.</li>
 <li><b>Progress photos:</b> stored only in your phone's browser. They are never uploaded, backed up or shared.</li>
@@ -83,6 +85,7 @@ a{color:var(--accent)}
   <li>GitHub Pages, which hosts the app itself.</li>
   <li>Open Food Facts and the US Department of Agriculture's FoodData Central, which receive the food names or barcodes you search for (not who you are).</li>
   <li>Google Fonts, which provides the app's fonts and sees your device's IP address when they load.</li>
+  <li>CARTO and cdnjs, only when you view a route: CARTO provides the map pictures (from OpenStreetMap data) and cdnjs the map code. They see your device's IP address and, for CARTO, the map area shown.</li>
   <li>jsDelivr, which delivers the code library the app uses to talk to Supabase, and sees your device's IP address when it loads.</li>
   <li>YouTube, only if you tap a video link on an exercise: it opens YouTube, whose own privacy policy then applies.</li>
   </ul></li>

@@ -20,6 +20,7 @@
     }
   },
   "android": {
+    "useLegacyBridge": true,
     "backgroundColor": "#000000",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false

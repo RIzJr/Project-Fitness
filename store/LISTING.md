@@ -83,9 +83,15 @@ Project Fitness gives coaching and general fitness guidance, not medical advice.
   - Health and fitness: Health info, Fitness info
   - Messages: Other in-app messages (notes with a coach, Pulse chats)
   - App activity: Other user-generated content (check-in notes)
-- Not collected: location, photos and videos (progress photos stay on the phone), contacts, financial info, web browsing, device IDs, crash logs and diagnostics.
+  - Location: **Precise location** (only while recording a run, walk or ride with "Track my route" on; the route is saved with the session). Collected, not shared, optional, purpose App functionality. Not processed in the background outside a session the person starts.
+- Not collected: photos and videos (progress photos stay on the phone), contacts, financial info, web browsing, device IDs, crash logs and diagnostics.
 
 ## Age rating
 
 - If **Pulse** (the AI chat) is switched on at launch, choose an age rating of **18+** on both stores (Pulse asks people to confirm they're 18 or over). Apple: App Information › Age Rating › answer the questions, then **Override to a higher age rating** › 18+. Google: Target audience › **18 and over**.
 - If Pulse isn't live yet, the answers in APP-STORE.md (Step 6) give 9+ on Apple; Google: Target audience **18 and over** anyway, as the app is made for adults.
+
+## Location (route tracking, Dec 2026)
+
+- **Google Play:** add Location › Precise location in Data safety (above). The app uses a foreground service of type location (with a notification) only during a run, walk or ride the person starts; it does not ask for "all the time" (background) location. If Play Console asks for a foreground-service declaration, choose **Location** and describe: "Tracks the route of a run, walk or ride the user starts, until they end it." A short screen recording of starting a run with Track my route on is usually requested.
+- **App Store:** App Privacy › add **Precise Location**, purpose **App Functionality**, linked to the user (it syncs to their account), not used for tracking. The app uses the location background mode only while a session the user started is recording; say so in the review notes.

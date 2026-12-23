@@ -458,7 +458,16 @@ details summary{cursor:pointer;color:var(--muted)}
 .hbb{font-size:12px;padding:4px 9px;border-radius:99px;border:1px dashed var(--line);color:var(--muted)}.hbb.on{border:1px solid var(--accent);color:var(--fg);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .cfocus .cfbody{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 6px 12px;-webkit-overflow-scrolling:touch}
-.cfocus,.runzone{--accent:var(--run);--accent-ink:var(--run-ink)}
+.cfocus,.runzone,.runtab{--accent:var(--run);--accent-ink:var(--run-ink)}
+.cfroute{width:100%;max-width:420px;border-radius:16px;background:var(--sunk);overflow:hidden}.cfroute .rsvg{display:block;width:100%;height:auto}
+.rsvg .rwait{fill:var(--muted);font-size:13px;font-family:var(--body)}.rsvg .rnow{animation:rpulse 1.6s ease-in-out infinite}@keyframes rpulse{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.rsvg .rnow{animation:none}}
+.cfgps{font-size:12px;font-weight:700;color:var(--muted)}.cfgps::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor;vertical-align:1px}.cfgps.good{color:#7CC476}.cfgps.fair{color:#FFC53D}.cfgps.weak,.cfgps.off{color:#FF6B5A}.cfgps.wait{color:var(--muted)}
+.cfgeo b{font-family:var(--display);font-size:28px}.cfgeo small{font-size:14px;color:var(--muted)}.cfstats.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rmap{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--sunk);margin:6px 0}.rmap .rsvg{display:block;width:100%;height:auto}.rmapbox{position:absolute;inset:0;opacity:0;transition:opacity .3s}.rmap.on .rmapbox{opacity:1}.rmap.on .rsvg{visibility:hidden}
+.rmap .leaflet-container{background:var(--sunk);font:11px var(--body)}.rmap .leaflet-control-attribution{background:rgba(13,14,16,.7);color:#C9CACD}.rmap .leaflet-control-attribution a{color:#fff}
+.rthumb{display:block;width:100%;padding:0;border:0;border-radius:12px;background:var(--sunk);margin-top:6px;cursor:pointer;overflow:hidden}.rthumb .rsvg{display:block;width:100%;height:auto}
+.splits{display:flex;flex-direction:column;gap:4px;width:100%;margin:4px 0 8px}.splits div{display:grid;grid-template-columns:52px 1fr 70px;align-items:center;gap:8px;font-size:13px}.splits i{display:block;height:8px;border-radius:4px;background:var(--accent);opacity:.55;width:var(--w)}.splits .best i{opacity:1}.splits b{text-align:right;font-variant-numeric:tabular-nums}
+.gpsrow{gap:12px;align-items:center}
 .cftime{font-family:var(--display);font-size:76px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cfocus.paused .cftime{opacity:.55}
 .cfocus .prog{width:86%;max-width:380px;height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.cfocus .prog i{display:block;height:100%;background:var(--accent)}
@@ -993,7 +1002,7 @@ function renderStrength(){const wo=ofType("workout"),dw=S.draftWorkout;
 function renderTrain(){if(S.woSum&&!S.draftWorkout&&S.docs[S.woSum])return renderWoSummary({id:S.woSum,...S.docs[S.woSum]});
   if(S.progView&&!S.draftWorkout&&S.tab==="train")return `<header class="top"><div><h1>Programmes</h1><div class="sub">Multi-week plans, ready to start</div></div></header>${renderProgrammes()}`;const v=S.draftWorkout?"strength":(S.trainView||"strength");
   return `${exampleBanner()}<header class="top"><div><h1>Train</h1><div class="sub">${v==="cardio"?"Cardio and activity minutes":"Strength, bodyweight, functional and calisthenics"}</div></div></header>
-  ${S.draftWorkout?"":`<div class="seg" role="tablist" aria-label="Training type" style="margin-bottom:14px;grid-template-columns:1fr 1fr">${[["strength","Workouts"],["cardio","Cardio"]].map(([k,l])=>`<button role="tab" data-act="trainView" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join("")}</div>`}
+  ${S.draftWorkout?"":`<div class="seg" role="tablist" aria-label="Training type" style="margin-bottom:14px;grid-template-columns:1fr 1fr">${[["strength","Workouts"],["cardio","Cardio"]].map(([k,l])=>`<button role="tab" data-act="trainView" data-v="${k}" aria-pressed="${v===k}"${k==="cardio"?' class="runtab"':""}>${l}</button>`).join("")}</div>`}
   ${!S.draftWorkout&&v!=="cardio"?coachPlansPanel():""}
   ${v==="cardio"?renderCardio():renderStrength()}`}
 
@@ -1263,7 +1272,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-22-2";
+const APP_VERSION="2026-12-23-1";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -2406,7 +2415,7 @@ const CARDIO=["Run","Walk","Incline walk","Cycle","Row","Swim","Cross-trainer","
 const effortWord=n=>n<=3?"Easy":n<=6?"Moderate":n<=8?"Hard":"Max";
 // UK guideline: 150 min moderate or 75 min vigorous a week; vigorous minutes count double
 const actMins=c=>(+c.mins||0)*((+c.rpe||5)>=7?2:1);
-function paceTxt(c){if(!(+c.km>0)||!(+c.mins>0)||!["Run","Walk"].includes(c.activity))return"";const p=c.mins/c.km,m=Math.floor(p),sec=Math.round((p-m)*60);return `${m}:${String(sec===60?0:sec).padStart(2,"0")}/km`}
+function paceTxt(c){const mn=+c.secs>0?c.secs/60:+c.mins;if(!(+c.km>0)||!(mn>0))return"";if(c.activity==="Cycle")return speedTxt(c.km*1000/(mn*60));if(!["Run","Walk"].includes(c.activity))return"";const p=mn/c.km,m=Math.floor(p),sec=Math.round((p-m)*60);return `${m}:${String(sec===60?0:sec).padStart(2,"0")}/km`}
 function renderCardio(){const all=ofType("cardio"),ws=weekStart(),wk=all.filter(c=>c.date>=ws),am=wk.reduce((a,c)=>a+actMins(c),0),mins=wk.reduce((a,c)=>a+(+c.mins||0),0),km=wk.reduce((a,c)=>a+(+c.km||0),0);
   const d=S.cDraft||(S.cDraft={activity:"Run",date:todayKey(),mins:"",km:"",hr:"",rpe:5,notes:""});
   return `<div class="stack runzone"><section class="panel"><div class="spread"><h2>This week</h2><span class="label">since ${fmtDay(ws).replace(/^\w+,? /,"")}</span></div>
@@ -2425,21 +2434,21 @@ function renderCardio(){const all=ofType("cardio"),ws=weekStart(),wk=all.filter(
     <label class="field"><span class="label">Notes</span><input id="c_notes" value="${esc(d.notes)}" data-act="cF" data-k="notes" placeholder="optional, e.g. intervals 6 × 400m"></label>
     <button class="btn primary" style="align-self:flex-start" data-act="cSave">Save cardio</button></section>
   <section class="panel"><h2>History</h2><div class="hist">${all.slice(0,S.cAll?all.length:15).map(c=>`<div class="item"><div class="spread"><b>${esc(cfName(c))} · ${c.mins} min${+c.km?` · ${fmtN(+c.km)} km`:""}</b><button class="x" data-act="cDel" data-id="${c.id}" aria-label="Delete">×</button></div>
-      <div class="small muted">${fmtDay(c.date)} · effort ${c.rpe}/10 (${effortWord(+c.rpe).toLowerCase()})${paceTxt(c)?" · "+paceTxt(c):""}${+c.hr?` · ♥ avg ${c.hr}${+c.hrMax?" · max "+c.hrMax:""} bpm`:""}${c.notes?" · "+esc(c.notes):""}</div>${c.hrZ?zbar(c.hrZ):""}</div>`).join("")||'<p class="muted small" style="margin:0">No cardio logged yet.</p>'}</div>
+      <div class="small muted">${fmtDay(c.date)} · effort ${c.rpe}/10 (${effortWord(+c.rpe).toLowerCase()})${paceTxt(c)?" · "+paceTxt(c):""}${+c.hr?` · ♥ avg ${c.hr}${+c.hrMax?" · max "+c.hrMax:""} bpm`:""}${c.notes?" · "+esc(c.notes):""}</div>${c.route?(S.rOpen===c.id?routeBlock(c)+splitsHtml(c)+`<button class="btn ghost" style="align-self:flex-start" data-act="rOpen" data-id="">Hide map</button>`:`<button class="rthumb" data-act="rOpen" data-id="${c.id}" aria-label="Show the map and splits">${routeSvg(docRoute(c),{h:110,thin:1,label:"Route"})}</button>`):""}${c.hrZ?zbar(c.hrZ):""}</div>`).join("")||'<p class="muted small" style="margin:0">No cardio logged yet.</p>'}</div>
     ${all.length>15?`<button class="btn ghost" style="align-self:flex-start" data-act="cAll">${S.cAll?"Show fewer":"Show all "+all.length}</button>`:""}</section></div>`}
 
 /* ---------- live cardio session + focus mode ----------
    Start a session from Train › Cardio: a full-screen focus view with a big timer, live heart rate (Bluetooth monitor, or the watch via Apple Health),
    zone guidance, avg/max so far and an animated demo. Ending it gives a summary and saves a cardio doc with avg/max heart rate and time in zones. */
 const CF_CUES={Run:"Relaxed shoulders, quick light steps landing under your hips.",Walk:"Stand tall, swing the arms from the shoulders, push off through the toes.","Incline walk":"Brisk pace on an incline. Stand tall and keep your hands off the rails.",Cycle:"Smooth circles, knee slightly bent at the bottom of each stroke.",Row:"Legs, then lean back, then arms. Arms, body, then legs on the way forward.","Cross-trainer":"Stand tall, push and pull with the arms, drive through the heels.",Stairs:"Whole foot on each step, light hands on the rails only for balance.",Swim:"Long, relaxed strokes. Breathe out under the water.",HIIT:"Hard in the efforts, easy in the rests. Quality over quantity.",Sport:"Enjoy it, and keep sipping water.",Other:"Keep an effort you could hold for the whole session."};
-const CF_PLACED=["Run","Walk"],CF_GOALS=[[0,"Free"],[2,"Easy · zone 2"],[3,"Steady · zone 3"],[4,"Hard · zone 4"]],CF_MINS=[0,20,30,45,60];
-const cfName=c=>c.activity+(CF_PLACED.includes(c.activity)&&c.place==="Treadmill"?" · treadmill":"");
-const cfDemo=c=>{const a=c.activity,tm=c.place==="Treadmill";return a==="Run"?(tm?"Treadmill run":"Outdoor run"):a==="Walk"?(tm?"Treadmill walk":"Outdoor walk"):a==="Incline walk"?"Treadmill incline walk":a==="Cycle"?"Exercise bike":a==="Row"?"Rowing machine":a==="Stairs"?"Stair climber":null};
+const CF_PLACED=["Run","Walk","Cycle"],cfPlaces=a=>a==="Cycle"?["Outdoors","Indoor bike"]:["Outdoors","Treadmill"],CF_GOALS=[[0,"Free"],[2,"Easy · zone 2"],[3,"Steady · zone 3"],[4,"Hard · zone 4"]],CF_MINS=[0,20,30,45,60];
+const cfName=c=>c.activity+(CF_PLACED.includes(c.activity)&&c.place==="Treadmill"?" · treadmill":CF_PLACED.includes(c.activity)&&c.place==="Indoor bike"?" · indoor":"");
+const cfDemo=c=>{const a=c.activity,tm=c.place==="Treadmill";return a==="Run"?(tm?"Treadmill run":"Outdoor run"):a==="Walk"?(tm?"Treadmill walk":"Outdoor walk"):a==="Incline walk"?"Treadmill incline walk":a==="Cycle"?(c.place==="Outdoors"?null:"Exercise bike"):a==="Row"?"Rowing machine":a==="Stairs"?"Stair climber":null};
 const cfKey=()=>"pf-clive:"+PROF.active;
 const cfSecs=c=>Math.max(0,Math.round(((c.acc||0)+(c.pausedAt?0:Date.now()-c.resumed))/1000));
 const hms=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+x:m+":"+x};
 function cfPersist(){const c=S.cLive;try{if(c)localStorage.setItem(cfKey(),JSON.stringify(c));else localStorage.removeItem(cfKey())}catch(e){}}
-function cfRestore(){try{const c=JSON.parse(localStorage.getItem(cfKey())||"null");if(c&&c.started&&Date.now()-c.started<12*3600e3){S.cLive=c;cfTimer()}else if(c)localStorage.removeItem(cfKey())}catch(e){}}
+function cfRestore(){try{const c=JSON.parse(localStorage.getItem(cfKey())||"null");if(c&&c.started&&Date.now()-c.started<12*3600e3){S.cLive=c;cfTimer();if(gpsOn(c)&&!c.end)geoStart()}else if(c)localStorage.removeItem(cfKey())}catch(e){}}
 // a heart-rate sample every 2 s of active time (not while paused); src "ble" = chest strap / broadcast, "poll" = latest Apple Health reading
 function cfLog(bpm,src){const c=S.cLive;if(!c||c.pausedAt||c.end||!(bpm>25&&bpm<240))return;const t=cfSecs(c),L=c.hrLog=c.hrLog||[];if(L.length&&t-L[L.length-1][0]<2)return;L.push([t,Math.round(bpm)]);c.src=c.src==="ble"||src==="ble"?"ble":"poll"}
 const cfMax=()=>hrMaxFor(null);
@@ -2447,7 +2456,80 @@ const cfMax=()=>hrMaxFor(null);
 const cfRpeFor=(avg,max)=>{const z=hrZone(avg,max);return z?[3,4,6,8,9][z-1]:5};
 function cfCoach(bpm,goal,max){const z=bpm&&max?hrZone(bpm,max):null;if(!goal||!z)return {t:"",c:""};
   if(z<goal)return {t:"Pick it up a little to reach zone "+goal,c:ZONES[1][2]};if(z>goal)return {t:"Ease off a touch, back to zone "+goal,c:ZONES[3][2]};return {t:"In zone "+goal+" ✓ hold this",c:ZONES[2][2]}}
-function cfStart(){const d=S.cDraft||{},now=Date.now();S.cLive={activity:d.activity||"Run",place:d.place||"Outdoors",goal:+d.goal||0,mins:+d.goalMins||0,started:now,resumed:now,acc:0,pausedAt:null,hrLog:[]};
+/* ---------- GPS route tracking (Dec 2026): outdoor runs, walks and rides, like Strava ----------
+   Web: navigator.geolocation (only while the app is open on screen). iPhone/Android app: @capacitor-community/background-geolocation
+   (keeps recording with the screen locked; Android shows a "tracking" notification). Points [lat, lon, active secs, 1 = first point after a pause]
+   live in S.cLive.route; distance and km splits are added as points arrive. Saved on the cardio doc as an encoded polyline (`route`),
+   `rbrk` (indices where a new stretch starts after a pause), `splits` (secs per km) and `km`. Routes never go into coach reports. */
+const GPS_ACTS=["Run","Walk","Cycle"];
+const gpsOn=c=>!!c&&GPS_ACTS.includes(c.activity)&&(c.place||"Outdoors")==="Outdoors"&&c.gps!==false;
+const GEO={id:null,web:null,acc:null,at:0,err:"",paintAt:0};
+const GEO_MAXV={Run:9,Walk:4,Cycle:25};   // metres per second; faster jumps are GPS glitches
+function hav(a,b){const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))}
+function geoPlugin(){const C=window.Capacitor;if(!NATIVE||!C||typeof C.registerPlugin!=="function")return null;return geoPlugin.p||(geoPlugin.p=C.registerPlugin("BackgroundGeolocation"))}
+async function geoStart(){geoStop();const c=S.cLive;if(!gpsOn(c)||c.end)return;c.route=c.route||[];c.dist=c.dist||0;c.splits=c.splits||[];GEO.err="";GEO.acc=null;GEO.at=0;
+  const P=geoPlugin();
+  if(P){try{GEO.id=await P.addWatcher({backgroundTitle:"Recording your "+c.activity.toLowerCase(),backgroundMessage:"Tracking your route. Tap to come back.",requestPermissions:true,stale:false,distanceFilter:2},
+      (loc,err)=>{if(err){geoFail(err.code==="NOT_AUTHORIZED"?"denied":"error");return}if(loc)geoOn(loc.latitude,loc.longitude,loc.accuracy,loc.time||Date.now())})}catch(e){geoFail("error")}return}
+  if(navigator.geolocation){try{GEO.web=navigator.geolocation.watchPosition(x=>geoOn(x.coords.latitude,x.coords.longitude,x.coords.accuracy,x.timestamp||Date.now()),e=>geoFail(e&&e.code===1?"denied":"error"),{enableHighAccuracy:true,maximumAge:0,timeout:30000})}catch(e){geoFail("none")}return}
+  geoFail("none")}
+function geoStop(){const P=geoPlugin();if(GEO.id!=null&&P){try{P.removeWatcher({id:GEO.id})}catch(e){}}GEO.id=null;if(GEO.web!=null&&navigator.geolocation){try{navigator.geolocation.clearWatch(GEO.web)}catch(e){}}GEO.web=null}
+function geoFail(k){if(GEO.err===k)return;GEO.err=k;gpsPaint(true)}
+function geoOn(lat,lon,acc,time){const c=S.cLive;GEO.acc=acc;GEO.at=Date.now();GEO.err="";
+  if(!gpsOn(c)||c.end||c.pausedAt||!(acc<=35)){gpsPaint();return}   // paused, or too vague to draw or count
+  const t=cfSecs(c),pt=[+(+lat).toFixed(6),+(+lon).toFixed(6),t],R=c.route,last=R[R.length-1];
+  if(last&&!c.gbrk){const d=hav(last,pt),dt=Math.max(1,t-last[2]);if(d<Math.max(3,acc*.3))return;if(d/dt>(GEO_MAXV[c.activity]||9)&&dt<60)return;
+    const before=c.dist;c.dist+=d;
+    while(c.splits.length<Math.floor(c.dist/1000)){const k=c.splits.length+1,ts=last[2]+(k*1000-before)/d*(t-last[2]);c.splits.push(Math.max(1,Math.round(ts-(c.splitT||0))));c.splitT=ts;
+      buzz(120);toast(`${c.activity==="Cycle"?"Km":"Km"} ${k} · ${c.activity==="Cycle"?speedTxt(1000/c.splits[k-1]):paceStr(c.splits[k-1])}`)}}
+  else if(last&&c.gbrk)pt.push(1);
+  c.gbrk=false;R.push(pt);gpsPaint()}
+const paceStr=s=>{if(!(s>0)||s>3600)return"--";s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const speedTxt=ms=>ms>0?(ms*3.6).toFixed(1)+" km/h":"--";
+// pace over the last ~30 s of moving (s per km), from route points in the same stretch
+function curPace(c){const R=c.route||[];if(R.length<2)return 0;const end=R[R.length-1];let d=0,i=R.length-1;
+  while(i>0&&end[2]-R[i-1][2]<=30&&!R[i][3]){d+=hav(R[i-1],R[i]);i--}const dt=end[2]-R[i][2];return d>15&&dt>0?dt/(d/1000):0}
+const avgPace=c=>c.dist>50?cfSecs(c)/(c.dist/1000):0;
+function gpsSig(){if(GEO.err==="denied")return["off","Location is off. Allow location for Project Fitness in your phone's Settings to track the route."];
+  if(GEO.err==="none")return["off","GPS isn't available on this device."];if(GEO.err)return["weak","GPS lost. Keep going, it will reconnect."];
+  if(!GEO.at||Date.now()-GEO.at>20000)return["wait","Finding GPS…"];return GEO.acc<=15?["good","GPS good"]:GEO.acc<=35?["fair","GPS fair"]:["weak","GPS weak"]}
+// draw a route as SVG (no map needed); breaks after pauses are gaps
+function routeSvg(pts,o={}){const W=o.w||340,H=o.h||200,pad=14;if(!pts||pts.length<2)return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Route"><text x="${W/2}" y="${H/2}" text-anchor="middle" class="rwait">${o.wait||"Waiting for GPS…"}</text></svg>`;
+  const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),k=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180),x0=Math.min(...lo)*k,x1=Math.max(...lo)*k,y0=Math.min(...la),y1=Math.max(...la);
+  const sc=Math.min((W-2*pad)/Math.max(1e-9,x1-x0),(H-2*pad)/Math.max(1e-9,y1-y0)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+  const X=p=>(ox+(p[1]*k-x0)*sc).toFixed(1),Y=p=>(H-oy-(p[0]-y0)*sc).toFixed(1);
+  const d=pts.map((p,i)=>(i===0||p[3]?"M":"L")+X(p)+" "+Y(p)).join(" "),a=pts[0],z=pts[pts.length-1];
+  return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||"Route")}"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${o.thin?3:4.5}" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${X(a)}" cy="${Y(a)}" r="5" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.5"/><circle cx="${X(z)}" cy="${Y(z)}" r="${o.live?7:5.5}" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"${o.live?' class="rnow"':""}/></svg>`}
+// live screen: update distance, pace, signal and the route without re-rendering
+function gpsPaint(force){const c=S.cLive;if(!c||!S.cFocus||c.end||!gpsOn(c))return;const set=(id,v)=>{const el=document.getElementById(id);if(el&&el.textContent!==String(v))el.textContent=v};
+  set("cfDist",((c.dist||0)/1000).toFixed(2));
+  if(c.activity==="Cycle"){const p=curPace(c);set("cfPace",p?speedTxt(1000/p):"--");set("cfAvgP",avgPace(c)?speedTxt(1000/avgPace(c)):"--")}else{set("cfPace",paceStr(curPace(c)));set("cfAvgP",paceStr(avgPace(c)))}
+  const [k,t]=gpsSig(),g=document.getElementById("cfGps");if(g){g.className="cfgps "+k;g.textContent=t}
+  const now=Date.now();if(force||now-GEO.paintAt>2500){GEO.paintAt=now;const r=document.getElementById("cfRoute");if(r)r.innerHTML=routeSvg(c.route,{live:1,h:190})}}
+// Google encoded polyline (precision 5, about 1 m): small enough to sync with the session
+function polyEnc(pts){let lat=0,lon=0,o="";const enc=v=>{v=v<0?~(v<<1):v<<1;let s="";while(v>=0x20){s+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5}return s+String.fromCharCode(v+63)};
+  for(const p of pts){const a=Math.round(p[0]*1e5),b=Math.round(p[1]*1e5);o+=enc(a-lat)+enc(b-lon);lat=a;lon=b}return o}
+function polyDec(s,brk){const out=[];let i=0,lat=0,lon=0;const B=new Set(brk||[]);const nx=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20&&i<=s.length);return r&1?~(r>>1):r>>1};
+  while(i<s.length){lat+=nx();lon+=nx();const p=[lat/1e5,lon/1e5];if(B.has(out.length))p[3]=1;out.push(p)}return out}
+const docRoute=c=>c&&c.route?polyDec(c.route,c.rbrk):null;
+// map under the route: Leaflet + a dark street map, loaded only when a route is shown; the SVG stays if the map can't load (offline)
+function leafletLoad(){if(window.L&&window.L.map)return Promise.resolve(window.L);if(leafletLoad.p)return leafletLoad.p;
+  leafletLoad.p=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
+    const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=()=>window.L?ok(window.L):no();sc.onerror=()=>{leafletLoad.p=null;no()};document.head.appendChild(sc)});return leafletLoad.p}
+function routeMapsInit(){document.querySelectorAll(".rmap[data-r]:not([data-done])").forEach(el=>{el.dataset.done="1";const pts=polyDec(el.dataset.r,(el.dataset.b||"").split(",").filter(Boolean).map(Number));if(pts.length<2)return;
+  leafletLoad().then(L=>{if(!el.isConnected)return;const box=el.querySelector(".rmapbox");if(!box)return;const col=getComputedStyle(el).getPropertyValue("--accent").trim()||"#FF7A3D";
+    const m=L.map(box,{zoomControl:false,attributionControl:true,scrollWheelZoom:false,dragging:!el.classList.contains("small"),tap:false});
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/"+(document.documentElement.dataset.theme==="light"?"light_all":"dark_all")+"/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(m);
+    let seg=[];const segs=[];pts.forEach(p=>{if(p[3]&&seg.length){segs.push(seg);seg=[]}seg.push([p[0],p[1]])});segs.push(seg);
+    segs.forEach(sg=>L.polyline(sg,{color:col,weight:5,opacity:.95,lineCap:"round"}).addTo(m));
+    L.circleMarker(segs[0][0],{radius:6,color:"#fff",weight:3,fillColor:"#0D0E10",fillOpacity:1}).addTo(m);const z=pts[pts.length-1];L.circleMarker([z[0],z[1]],{radius:6,color:"#0D0E10",weight:2,fillColor:col,fillOpacity:1}).addTo(m);
+    m.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])),{padding:[18,18]});el.classList.add("on")}).catch(()=>{})})}
+function routeBlock(c,o={}){const pts=docRoute(c);if(!pts||pts.length<2)return"";const brk=pts.map((p,i)=>p[3]?i:-1).filter(i=>i>=0).join(",");
+  return `<div class="rmap${o.small?" small":""}" data-r="${esc(c.route)}" data-b="${brk}"><div class="rmapbox"></div>${routeSvg(pts,{h:o.small?140:220,thin:o.small,label:"Route of this "+(c.activity||"session").toLowerCase()})}</div>`}
+function splitsHtml(c){const sp=c.splits||[];if(!sp.length)return"";const best=Math.min(...sp),cyc=c.activity==="Cycle";
+  return `<div class="splits" role="table" aria-label="Kilometre splits">${sp.map((s,i)=>`<div role="row"${s===best&&sp.length>1?' class="best"':""}><span role="cell">Km ${i+1}</span><i role="cell" style="--w:${Math.round(best/s*100)}%"></i><b role="cell">${cyc?speedTxt(1000/s):paceStr(s)}</b></div>`).join("")}</div>`}
+function cfStart(){const d=S.cDraft||{},now=Date.now();S.cLive={activity:d.activity||"Run",place:d.place||"Outdoors",goal:+d.goal||0,mins:+d.goalMins||0,started:now,resumed:now,acc:0,pausedAt:null,hrLog:[],gps:d.gps!==false};if(gpsOn(S.cLive)){S.cLive.route=[];S.cLive.dist=0;S.cLive.splits=[];geoStart()}
   S.cFocus=true;cfPersist();wakeOn();buzz(60);if(NATIVE&&hkOn()){HKL.chk=0;hkLiveTick()}render();cfTimer()}
 function cfTimer(){clearInterval(cfTimer._i);cfTimer._i=setInterval(cfTick,1000)}
 function cfTick(){const c=S.cLive;if(!c){clearInterval(cfTimer._i);return}const n=hrNow();if(n&&n.src==="health"&&HKL.at!==c.hkAt){c.hkAt=HKL.at;cfLog(n.bpm,"poll")}
@@ -2459,13 +2541,15 @@ function cfTick(){const c=S.cLive;if(!c){clearInterval(cfTimer._i);return}const 
   const zb=document.getElementById("cfZ");if(zb&&st&&secs%5===0)zb.innerHTML=zbar(st.z);
   const co=document.getElementById("cfCoach");if(co){const k=cfCoach(n&&n.bpm,c.goal,cfMax());co.textContent=k.t;co.style.color=k.c}
   set("cfSrc",n?(n.src==="ble"?(HRL.dev&&HRL.dev.name)||"Monitor":"Watch"):"None");
+  if(gpsOn(c))gpsPaint();
   if(secs%15===0)cfPersist()}
 function cfStartPanel(d){const c=S.cLive,max=cfMax();
   if(c)return `<section class="panel cfnow"><div class="spread"><div><span class="label">Session in progress</span><h2 style="margin:2px 0 0">${esc(cfName(c))} · <span id="cfMiniT">${hms(cfSecs(c))}</span></h2></div><button class="btn primary" data-act="cfOpen">Open</button></div></section>`;
   const hrLine=NATIVE?(bleOn()?`♥ Heart rate from ${esc(HRL.dev.name)}`:hkOn()?"♥ Heart rate from your watch via Apple Health. Start a workout on the watch for readings every few seconds, or connect a chest strap in focus mode.":"♥ Connect a chest strap or broadcast from your watch in focus mode for live heart rate."):"Live heart rate works in the iPhone app. You can type your average heart rate when you finish.";
   return `<section class="panel"><h2>Start a session</h2><span class="small muted" style="margin-top:-4px">Focus mode: a big timer, live heart rate and zone guidance. Average and max heart rate are saved with the session.</span>
     <div class="chiprow" role="group" aria-label="Activity">${CARDIO.map(a=>`<button class="qchip${d.activity===a?" on":""}" data-act="cAct" data-v="${a}" aria-pressed="${d.activity===a}">${a}</button>`).join("")}</div>
-    ${CF_PLACED.includes(d.activity)?`<div class="chiprow" role="group" aria-label="Where">${["Outdoors","Treadmill"].map(p=>`<button class="qchip${(d.place||"Outdoors")===p?" on":""}" data-act="cPlace" data-v="${p}" aria-pressed="${(d.place||"Outdoors")===p}">${p}</button>`).join("")}</div>`:""}
+    ${CF_PLACED.includes(d.activity)?`<div class="chiprow" role="group" aria-label="Where">${cfPlaces(d.activity).map(p=>`<button class="qchip${(d.place||"Outdoors")===p?" on":""}" data-act="cPlace" data-v="${p}" aria-pressed="${(d.place||"Outdoors")===p}">${p}</button>`).join("")}</div>`:""}
+    ${gpsOn({activity:d.activity,place:d.place,gps:true})?`<div class="spread gpsrow"><span><b>Track my route</b><br><span class="small muted">GPS distance, pace, km splits and a map of your ${esc((d.activity||"run").toLowerCase())}.${NATIVE?"":" Keep the app open on screen: the web app can't track with the screen locked."}</span></span><div class="yn" role="group" aria-label="Track my route">${[["Off",false],["On",true]].map(([l,v])=>`<button data-act="cGps" data-v="${v?1:0}" aria-pressed="${(d.gps!==false)===v}">${l}</button>`).join("")}</div></div>`:""}
     <div class="field"><span class="label">Heart-rate target</span><div class="chiprow" role="group" aria-label="Heart-rate target">${CF_GOALS.map(([g,l])=>`<button class="qchip${(+d.goal||0)===g?" on":""}" data-act="cGoal" data-v="${g}" aria-pressed="${(+d.goal||0)===g}">${l}</button>`).join("")}</div>
       ${+d.goal&&!max?`<div class="row" style="gap:8px;align-items:flex-end"><label class="field" style="flex:1"><span class="label">Your age (sets your zones)</span><input id="hrAgeIn" type="number" inputmode="numeric" placeholder="e.g. 30"></label><button class="btn" data-act="hrAgeSave">Set zones</button></div>`:+d.goal?`<span class="small muted">Zone ${+d.goal}: ${Math.round(ZONES[+d.goal-1][0]*max)}–${Math.round((ZONES[+d.goal]?ZONES[+d.goal][0]:1)*max)-1} bpm (max ${max}). ${+d.goal===2?"You can talk in full sentences.":+d.goal===3?"You can talk in short sentences.":"Only a few words at a time."}</span>`:""}</div>
     <div class="field"><span class="label">Time goal</span><div class="chiprow" role="group" aria-label="Time goal">${CF_MINS.map(m=>`<button class="qchip${(+d.goalMins||0)===m?" on":""}" data-act="cMins" data-v="${m}" aria-pressed="${(+d.goalMins||0)===m}">${m?m+" min":"None"}</button>`).join("")}</div></div>
@@ -2473,8 +2557,9 @@ function cfStartPanel(d){const c=S.cLive,max=cfMax();
     <button class="btn primary big" style="align-self:stretch" data-act="cfStart">Start ${esc(d.activity||"Run").toLowerCase()} in focus mode</button></section>`}
 function cardioFocus(){const c=S.cLive;if(!c)return"";if(c.end)return cfSummary();const max=cfMax(),dn=cfDemo(c),secs=cfSecs(c),st=hrSummary(c.hrLog,max),n=hrNow(),k=cfCoach(n&&n.bpm,c.goal,max);
   return `<div class="viewer runner cfocus${c.pausedAt?" paused":""}" role="dialog" aria-label="${esc(cfName(c))}, focus mode"><div class="vbar"><b>${esc(cfName(c))}</b><span class="small">${c.pausedAt?"Paused":c.goal?"Target zone "+c.goal:"Focus mode"}</span><button class="btn" data-act="cfMin">Minimise</button></div>
-    <div class="cfbody">${dn&&anyDemoKey(dn)?`<div class="demo-wrap cfdemo">${demoSVG(dn,150,!!c.pausedAt)}</div>`:""}
+    <div class="cfbody">${gpsOn(c)?`<div class="cfroute" id="cfRoute">${routeSvg(c.route,{live:1,h:190})}</div><span id="cfGps" class="cfgps ${gpsSig()[0]}">${gpsSig()[1]}</span>`:dn&&anyDemoKey(dn)?`<div class="demo-wrap cfdemo">${demoSVG(dn,150,!!c.pausedAt)}</div>`:""}
       <div class="cftime" id="cfTime" aria-live="off">${hms(secs)}</div>
+      ${gpsOn(c)?`<div class="cfstats cfgeo"><div><span class="label">Distance</span><b><span id="cfDist">${((c.dist||0)/1000).toFixed(2)}</span><small> km</small></b></div><div><span class="label">${c.activity==="Cycle"?"Speed":"Pace /km"}</span><b id="cfPace">${c.activity==="Cycle"?(curPace(c)?speedTxt(1000/curPace(c)):"--"):paceStr(curPace(c))}</b></div><div><span class="label">${c.activity==="Cycle"?"Avg speed":"Avg pace"}</span><b id="cfAvgP">${c.activity==="Cycle"?(avgPace(c)?speedTxt(1000/avgPace(c)):"--"):paceStr(avgPace(c))}</b></div></div>`:""}
       ${c.mins?`<div class="prog"><i id="cfBar" style="width:${Math.min(100,secs/(c.mins*60)*100).toFixed(1)}%"></i></div><span class="small muted" id="cfLeft"></span>`:""}
       <div class="cfhr"><span class="hrdot">♥</span><b class="hrlive">${n?n.bpm:"--"}</b><span class="small">bpm</span></div>
       <span class="small hrzone">${n&&max&&hrZone(n.bpm,max)?"Zone "+hrZone(n.bpm,max)+" · "+ZONES[hrZone(n.bpm,max)-1][1]:""}</span>
@@ -2486,9 +2571,9 @@ function cardioFocus(){const c=S.cLive;if(!c)return"";if(c.end)return cfSummary(
     <div class="vbar cfctl"><button class="btn big" data-act="cfPause">${c.pausedAt?"Resume":"Pause"}</button><button class="btn primary big" data-act="cfEnd">End</button></div>
     ${S.hrSheet?`<div class="cfsheet">${hrSheet()}</div>`:""}</div>`}
 function cfSummary(){const c=S.cLive,E=c.end,max=cfMax(),st=hrSummary(c.hrLog,max),mins=Math.max(1,Math.round(E.secs/60)),dist=!["HIIT","Sport"].includes(c.activity);
-  const tiles=[["Time",hms(E.secs)],["Avg heart rate",st?st.avg+" bpm":"–"],["Max heart rate",st?st.max+" bpm":"–"]];
+  const geo=gpsOn(c)&&(c.route||[]).length>1,tiles=geo?[["Distance",(+E.km||0).toFixed(2)+" km"],["Time",hms(E.secs)],[c.activity==="Cycle"?"Avg speed":"Avg pace",+E.km>0?(c.activity==="Cycle"?speedTxt(E.km*1000/E.secs):paceStr(E.secs/E.km)+" /km"):"–"],["Avg heart rate",st?st.avg+" bpm":"–"]]:[["Time",hms(E.secs)],["Avg heart rate",st?st.avg+" bpm":"–"],["Max heart rate",st?st.max+" bpm":"–"]];
   return `<div class="viewer runner cfocus" role="dialog" aria-label="Session summary"><div class="vbar"><b>${esc(cfName(c))} done</b><button class="btn" data-act="cfBack">‹ Keep going</button></div>
-    <div class="cfbody cfsum"><div class="cfstats">${tiles.map(([l,v])=>`<div><span class="label">${l}</span><b>${v}</b></div>`).join("")}</div>
+    <div class="cfbody cfsum">${geo?routeBlock({route:polyEnc(c.route),rbrk:c.route.map((p,i)=>p[3]?i:-1).filter(i=>i>=0),activity:c.activity})+splitsHtml(c):""}<div class="cfstats${geo?" four":""}">${tiles.map(([l,v])=>`<div><span class="label">${l}</span><b>${v}</b></div>`).join("")}</div>
       ${st?`<div class="cfz">${zbar(st.z)}</div><div class="cflegend small">${ZONES.map(([,l,col],i)=>st.z[i]?`<span><i style="background:${col}"></i>${l} ${hms(st.z[i])}</span>`:"").join("")}</div>`
         :`<span class="small muted">${NATIVE&&hkOn()?"No live heart rate this time. If your watch recorded it, the average is added once it syncs to Apple Health.":"No heart rate recorded. Type your average below if your watch shows it."}</span>`}
       <div class="grid2" style="width:100%;max-width:400px">${dist?`<label class="field"><span class="label">Distance (km)</span><input id="cf_km" type="number" inputmode="decimal" step="any" value="${esc(E.km||"")}" data-act="cfF" data-k="km" placeholder="optional"></label>`:""}
@@ -2679,7 +2764,7 @@ function render(){bumpDocs();
     vr.innerHTML=workoutPlayer();const np=vr.querySelector(".player"),key=wpScreenKey();S._wpKey=key;
     if(np){wpWrapFoot(np);np.scrollTop=S._wpScroll[key]||0;if(fk){const el=np.querySelector(fk);if(el){el.focus({preventScroll:true});try{if(sel!=null)el.setSelectionRange(sel,sel)}catch(e){}}}wpPinFoot()}
     document.getElementById("restbar").hidden=true;cfMini();return}
-  document.getElementById("viewerRoot").innerHTML=S.tab==="you"&&S.youView==="body"?photoViewer():S.scan?scanView():S.routine?routineRunner():S.cLive&&S.cFocus?cardioFocus():"";cfMini();if(S.cLive&&S.cFocus)setTimeout(hrPaint,0);if(S.scan)scanAttach();if(S.pwShow&&!document.querySelector(".pwwrap"))S.pwShow=false;if(document.documentElement.classList.contains("kb"))setTimeout(kbCheck,0);
+  document.getElementById("viewerRoot").innerHTML=S.tab==="you"&&S.youView==="body"?photoViewer():S.scan?scanView():S.routine?routineRunner():S.cLive&&S.cFocus?cardioFocus():"";cfMini();setTimeout(routeMapsInit,0);if(S.cLive&&S.cFocus)setTimeout(hrPaint,0);if(S.scan)scanAttach();if(S.pwShow&&!document.querySelector(".pwwrap"))S.pwShow=false;if(document.documentElement.classList.contains("kb"))setTimeout(kbCheck,0);
   renderTabs();
   const app=document.getElementById("app");
   const fe=document.activeElement, fid=fe&&fe.id, sel=fe&&fe.selectionStart;
@@ -5149,24 +5234,27 @@ document.addEventListener("click",e=>{
     case "cdDel":S.draftWorkout.cooldown.splice(+ds.i,1);render();break;
     case "trainView":S.trainView=ds.v;render();break;
     case "woAll":S.woAll=!S.woAll;render();break;
-    case "cAct":S.cDraft.activity=ds.v;render();break;
+    case "cAct":S.cDraft.activity=ds.v;if(S.cDraft.place&&!cfPlaces(ds.v).includes(S.cDraft.place))S.cDraft.place="Outdoors";render();break;
     case "cPlace":S.cDraft.place=ds.v;render();break;
     case "cGoal":S.cDraft.goal=+ds.v;render();break;
     case "cMins":S.cDraft.goalMins=+ds.v;render();break;
     case "cfStart":if(S.cLive){S.cFocus=true;render();break}cfStart();break;
     case "cfOpen":S.cFocus=true;wakeOn();render();break;
     case "cfMin":S.cFocus=false;S.hrSheet=false;render();toast("Still recording. Tap the bar to come back");break;
-    case "cfPause":{const c=S.cLive,now=Date.now();if(c.pausedAt){c.resumed=now;c.pausedAt=null}else{c.acc=(c.acc||0)+now-c.resumed;c.pausedAt=now}cfPersist();buzz(40);render();break}
-    case "cfEnd":{const c=S.cLive,now=Date.now();if(!c.pausedAt){c.acc=(c.acc||0)+now-c.resumed;c.pausedAt=now}const st=hrSummary(c.hrLog,cfMax());c.end={secs:cfSecs(c),ended:now,rpe:st?cfRpeFor(st.avg,cfMax()):5,km:"",hr:"",notes:""};S.cfDisc=false;S.hrSheet=false;cfPersist();buzz(80);render();break}
-    case "cfBack":{const c=S.cLive;delete c.end;c.resumed=Date.now();c.pausedAt=null;cfPersist();render();break}
+    case "cfPause":{const c=S.cLive,now=Date.now();if(c.pausedAt){c.resumed=now;c.pausedAt=null}else{c.acc=(c.acc||0)+now-c.resumed;c.pausedAt=now;c.gbrk=true}cfPersist();buzz(40);render();break}
+    case "cfEnd":{const c=S.cLive,now=Date.now();if(!c.pausedAt){c.acc=(c.acc||0)+now-c.resumed;c.pausedAt=now}const st=hrSummary(c.hrLog,cfMax());c.end={secs:cfSecs(c),ended:now,rpe:st?cfRpeFor(st.avg,cfMax()):5,km:gpsOn(c)&&c.dist>50?(c.dist/1000).toFixed(2):"",hr:"",notes:""};c.gbrk=true;geoStop();S.cfDisc=false;S.hrSheet=false;cfPersist();buzz(80);render();break}
+    case "cfBack":{const c=S.cLive;delete c.end;c.resumed=Date.now();c.pausedAt=null;cfPersist();if(gpsOn(c))geoStart();render();break}
     case "cfRpe":S.cLive.end.rpe=+ds.n;rdMark(b);{const l=document.getElementById("cfRpeL");if(l)l.textContent=`Effort: ${+ds.n}/10 · ${effortWord(+ds.n)}`}break;
-    case "cfDiscard":if(!S.cfDisc){S.cfDisc=true;render();break}S.cfDisc=false;S.cLive=null;S.cFocus=false;cfPersist();clearInterval(cfTimer._i);wakeOff();render();toast("Session discarded");break;
+    case "cfDiscard":if(!S.cfDisc){S.cfDisc=true;render();break}S.cfDisc=false;geoStop();S.cLive=null;S.cFocus=false;cfPersist();clearInterval(cfTimer._i);wakeOff();render();toast("Session discarded");break;
     case "cfSave":{const c=S.cLive,E=c.end,max=cfMax(),st=hrSummary(c.hrLog,max),mins=Math.max(1,Math.round(E.secs/60)),cid="cardio_"+E.ended;
-      const doc={type:"cardio",date:hkLocalDate(c.started),activity:c.activity,...(CF_PLACED.includes(c.activity)?{place:c.place}:{}),mins,km:+E.km||0,hr:st?st.avg:(+E.hr||0),rpe:E.rpe,notes:E.notes||"",started:c.started,ended:E.ended,live:true};
+      const doc={type:"cardio",date:hkLocalDate(c.started),activity:c.activity,...(CF_PLACED.includes(c.activity)?{place:c.place}:{}),mins,secs:E.secs,km:+E.km||0,hr:st?st.avg:(+E.hr||0),rpe:E.rpe,notes:E.notes||"",started:c.started,ended:E.ended,live:true};
       if(st){doc.hrMax=st.max;doc.hrZ=st.z;doc.hrLog=hrThin(c.hrLog);doc.hrSrc=c.src||"poll";if(doc.hrSrc==="ble")doc.hrAt=Date.now()}
-      save(cid,doc);hkSaveWorkout(cid);S.cLive=null;S.cFocus=false;cfPersist();clearInterval(cfTimer._i);wakeOff();S.tab="train";S.trainView="cardio";render();window.scrollTo(0,0);toast(cfName(doc)+" saved"+(st?` · avg ${st.avg} bpm`:""));break}
+      if(gpsOn(c)&&(c.route||[]).length>1){doc.route=polyEnc(c.route);const bk=c.route.map((p,i)=>p[3]?i:-1).filter(i=>i>=0);if(bk.length)doc.rbrk=bk;if((c.splits||[]).length)doc.splits=c.splits;doc.gps=1}
+      geoStop();save(cid,doc);hkSaveWorkout(cid);S.cLive=null;S.cFocus=false;cfPersist();clearInterval(cfTimer._i);wakeOff();S.tab="train";S.trainView="cardio";render();window.scrollTo(0,0);toast(cfName(doc)+" saved"+(st?` · avg ${st.avg} bpm`:""));break}
+    case "cGps":S.cDraft.gps=ds.v==="1";render();break;
     case "cRpe":S.cDraft.rpe=+ds.n;render();break;
     case "cAll":S.cAll=!S.cAll;render();break;
+    case "rOpen":S.rOpen=ds.id||null;render();break;
     case "cSave":{const d=S.cDraft;if(!(+d.mins>0)){toast("Add how many minutes");document.getElementById("c_mins")?.focus();break}
       {const cid="cardio_"+Date.now();save(cid,{type:"cardio",date:d.date||todayKey(),activity:d.activity,mins:+d.mins,km:+d.km||0,hr:+d.hr||0,rpe:d.rpe,notes:d.notes||""});hkSaveWorkout(cid)}S.cDraft={...d,mins:"",km:"",hr:"",notes:""};toast("Cardio saved");break}
     case "cDel":{const prev=clone(S.docs[ds.id]);remove(ds.id);toast("Cardio deleted",{undo:()=>restoreDoc(ds.id,prev)});break}

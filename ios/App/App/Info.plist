@@ -57,6 +57,14 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Project Fitness uses your location during a run, walk or ride you start, to draw your route and measure distance, pace and kilometre splits.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Project Fitness keeps tracking your route while your phone is locked during a run, walk or ride you started, and stops when you end it.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Project Fitness connects to your heart-rate monitor or a watch that broadcasts heart rate, to show your live heart rate during workouts.</string>
 	<key>NSHealthShareUsageDescription</key>
