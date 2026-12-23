@@ -555,6 +555,15 @@ section.panel{border-radius:22px}
 .wkmtn text{font-family:var(--body);font-size:10px;fill:rgba(255,255,255,.62)}.wkmtn text.on{fill:#fff;font-weight:800}
 .wp-hill{display:flex;align-items:flex-end;gap:10px;margin:2px 0 -4px}.wp-hill svg{flex:1;min-width:0;height:auto;display:block}
 .wp-hill .moved{flex:none;text-align:right;line-height:1.1}.wp-hill .moved b{font-family:var(--display);font-size:22px;display:block}.wp-hill .moved span{font-size:11px;color:var(--muted)}
+.wkstats .mom .bar{display:block;height:5px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.wkstats .mom .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.climb{gap:6px}.climb-n{font-family:var(--display);font-size:44px;line-height:1}.climbchart{display:block;width:100%;height:auto}.climbchart text{font-size:10px;fill:var(--muted);font-family:var(--body)}.climbchart text.on{fill:var(--fg);font-weight:800}
+.climbkey{display:flex;gap:14px}.climbkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--accent);font-weight:700;cursor:pointer}
+.summit{position:relative;overflow:hidden;gap:8px}.summitart{display:block;width:100%;height:auto;margin:-6px 0 -10px}.summit-h{font-family:var(--display);font-size:46px;line-height:.9;text-transform:uppercase;margin:0;color:var(--accent)}
+.summitstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}.summitstats div{display:flex;flex-direction:column}.summitstats b{font-family:var(--display);font-size:26px;line-height:1}.summitstats span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.summitq{margin:2px 0 0;font-style:italic}
+.summitbar{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:12px 18px;font-weight:600;text-align:center}.summitbar b{font-family:var(--display);font-size:20px;text-transform:uppercase;margin-right:4px}
+.ascents{display:flex;flex-direction:column;gap:10px}.asc{display:flex;gap:12px;align-items:flex-start}.asc svg{width:40px;height:32px;flex:none}.asc>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.asc.next{opacity:.6}.asc .bar{height:6px;margin-top:4px}
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hero-top .dt{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
 .hero-top .dt button{width:30px;height:30px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:15px;padding:0}
@@ -1056,7 +1065,7 @@ function sumTiles(w,prs){const s=woStats(w),t=[glanceTile("Time",fmtDur(s.mins),
   t.push(glanceTile("Sets",s.sets,""));
   if(s.vol)t.push(glanceTile("Reps",s.reps,"total"));
   if(s.secs)t.push(glanceTile("Time held",mmss(s.secs),"timed holds"));
-  t.push(glanceTile("PBs",prs.length,prs.length?"new 🏆":"this session"));
+  t.push(glanceTile("PBs",prs.length,prs.length?"new 🏆":"this session"));{const cm=woClimb(w);if(cm)t.push(glanceTile("Climbed",fmtClimb(cm),"uphill"))}
   return `<div class="tiles">${t.join("")}</div>`}
 const kcalNote=()=>`<span class="small muted">Calories are an estimate from session length, training style and ${bodyKg()?"your weight ("+fmtN(bodyKg())+" kg)":"an average 75 kg body. Log a weigh-in in You › Body to make it yours"}.</span>`;
 // the same exercise in the session before this one
@@ -1070,7 +1079,7 @@ function vsLast(cur,prev){if(!prev)return {t:"First time",c:"muted"};const a=bes
 function renderWoSummary(w){const prs=w.prs||[],fresh=S.woSumFresh;
   const parts=["warmup","cooldown"].map(p=>[p==="warmup"?"Warm-up":"Cool-down",(w[p]||[]).filter(x=>x.done)]).filter(([,l])=>l.length);
   return `<header class="top"><div><h1>${fresh?"Nice work":"Workout summary"}</h1><div class="sub">${esc(w.name||kindName(w.kind)+" session")} · ${fmtDay(w.date)}</div></div><button class="btn ghost" data-act="sumClose">${fresh?"Done":"‹ Back"}</button></header>
-  <div class="stack"><section class="panel"><div class="spread"><h2>Summary</h2><span class="kbadge">${kindName(w.kind)}</span></div>${sumTiles(w,prs)}${kcalNote()}${hkOn()&&!w.hr&&w.date>=addDays(todayKey(),-2)?`<span class="small muted">Heart rate from your watch appears here once it syncs to Apple Health.</span>`:""}</section>
+  <div class="stack">${prs.length?`<div class="summitbar" role="status"><b>Summit!</b> New best: ${esc(prs[0].name)} ${esc(prs[0].txt)}${prs.length>1?` (+${prs.length-1} more)`:""}</div>`:""}<section class="panel"><div class="spread"><h2>Summary</h2><span class="kbadge">${kindName(w.kind)}</span></div>${sumTiles(w,prs)}${kcalNote()}${hkOn()&&!w.hr&&w.date>=addDays(todayKey(),-2)?`<span class="small muted">Heart rate from your watch appears here once it syncs to Apple Health.</span>`:""}</section>
   ${w.hrLog&&w.hrLog.length>2?`<section class="panel"><div class="spread"><h2>Heart rate</h2><span class="small muted">avg ${w.hr.avg} · max ${w.hr.max} bpm</span></div>${hrChart(w)}</section>`:""}
   <section class="panel"><h2>Personal bests</h2>${prs.length?prs.map(x=>`<div class="spread"><b>🏆 ${esc(x.name)}</b><span style="font-variant-numeric:tabular-nums">${esc(x.txt)}</span></div>`).join("")
     :`<p class="small muted" style="margin:0">No new PBs this time. Matching your numbers still counts: strength comes from showing up week after week.</p>`}</section>
@@ -1105,7 +1114,7 @@ function weekBars(wo){const ws=weekStart(),weeks=[...Array(8)].map((_,i)=>addDay
     <text x="${(x+bw/2).toFixed(1)}" y="${H-B+25}" font-size="9.5" text-anchor="middle" fill="var(--muted)">${d.n?d.n+"×":"–"}</text>`}).join("");
   return `<div class="label">${useVol?"Weight lifted (kg)":"Reps"} per week · sessions underneath</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${useVol?"Weight lifted":"Reps"} per week for the last 8 weeks">${bars}</svg>`}
 function renderProgress(){const wo=ofType("workout");
-  if(!wo.length)return weekCardPanel()+ `<section class="panel"><h2>Your progress</h2><p class="small muted" style="margin:0">Finish your first workout and your lifts, personal bests, weight lifted and calories will build up here.</p><button class="btn primary" style="align-self:flex-start" data-tab="train">Go to Train</button></section>`;
+  if(!wo.length)return ascentsPanel()+weekCardPanel()+ `<section class="panel"><h2>Your progress</h2><p class="small muted" style="margin:0">Finish your first workout and your lifts, personal bests, weight lifted and calories will build up here.</p><button class="btn primary" style="align-self:flex-start" data-tab="train">Go to Train</button></section>`;
   const since=addDays(todayKey(),-29),m=wo.filter(w=>w.date>=since),ms=m.map(woStats),all=wo.map(woStats),sum=(L,k)=>L.reduce((a,x)=>a+x[k],0);
   const prs=wo.flatMap(w=>(w.prs||[]).map(p=>({...p,date:w.date,id:w.id})));
   const map=new Map();wo.forEach(w=>(w.exercises||[]).forEach(e=>{const k=exKey(e.name);if(k&&!map.has(k))map.set(k,e.name.trim())}));
@@ -1117,7 +1126,7 @@ function renderProgress(){const wo=ofType("workout");
       ${open?`<div class="exdetail"><div class="small muted">${M.label} (${M.unit}) per session</div>${exChart(h,M)}
         <div class="small">${vals.length>1?`Started at <b>${fmtN(first)} ${M.unit}</b>, now <b>${fmtN(now)} ${M.unit}</b>. Best ever: <b>${bestTxt(bestSet(h.flatMap(x=>x.sets)))}</b>.`:`Best: <b>${bestTxt(bestSet(h.flatMap(x=>x.sets)))}</b>.`}</div>
         ${h.slice(0,6).map(x=>`<div class="spread small" style="padding:4px 0;border-top:1px solid var(--line)"><span class="muted">${fmtDay(x.date)}</span><span style="font-variant-numeric:tabular-nums;text-align:right">${fmtSets(x.sets)}</span></div>`).join("")}</div>`:""}</div>`}).join("");
-  return `<div class="stack">${weekCardPanel()}<section class="panel"><h2>Last 30 days</h2><div class="tiles">${glanceTile("Workouts",m.length,"")}${glanceTile("Weight lifted",fmtBig(sum(ms,"vol")),"kg")}${glanceTile("Calories","≈"+fmtBig(sum(ms,"kcal")),"kcal burnt")}${glanceTile("Time",fmtDur(sum(ms,"mins")),"")}${glanceTile("Reps",fmtBig(sum(ms,"reps")),"")}${glanceTile("PBs",prs.filter(p=>p.date>=since).length,"🏆")}</div>
+  return `<div class="stack">${ascentsPanel()}${weekCardPanel()}<section class="panel"><h2>Last 30 days</h2><div class="tiles">${glanceTile("Workouts",m.length,"")}${glanceTile("Weight lifted",fmtBig(sum(ms,"vol")),"kg")}${glanceTile("Calories","≈"+fmtBig(sum(ms,"kcal")),"kcal burnt")}${glanceTile("Time",fmtDur(sum(ms,"mins")),"")}${glanceTile("Reps",fmtBig(sum(ms,"reps")),"")}${glanceTile("PBs",prs.filter(p=>p.date>=since).length,"🏆")}</div>
     <span class="small muted">All time: ${wo.length} workout${wo.length===1?"":"s"} · ${fmtBig(sum(all,"vol"))} kg lifted · ≈${fmtBig(sum(all,"kcal"))} kcal.</span>${weekBars(wo)}</section>
   <section class="panel"><h2>Personal bests</h2>${prs.length?`<div class="hist">${prs.slice(0,S.prAll?prs.length:8).map(p=>`<div class="item"><div class="spread"><b>🏆 ${esc(p.name)}</b><span class="small muted">${fmtDay(p.date)}</span></div><div class="small" style="font-variant-numeric:tabular-nums">${esc(p.txt)}</div></div>`).join("")}</div>${prs.length>8?`<button class="btn ghost" style="align-self:flex-start" data-act="prAll">${S.prAll?"Show fewer":"Show all "+prs.length}</button>`:""}`
     :`<p class="small muted" style="margin:0">Beat your best set on any exercise and it shows up here.</p>`}</section>
@@ -1272,7 +1281,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-23-2";
+const APP_VERSION="2026-12-23-3";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -1913,7 +1922,7 @@ function heroInfo(){const t=todayKey(),dw=S.draftWorkout,done=ofType("workout").
   if(dw)return {k:"In progress",h:short(dw.name)||kindName(dw.kind)+" session",act:`<button class="startpill" data-act="resumeWo">${PLAY} Continue workout</button>`};
   if(done.length)return {k:"Done today",h:(short(done[0].name)||kindName(done[0].kind))+" ✓",act:`<button class="startpill" data-act="goCardio">Log cardio</button>`};
   if(cp){const sets=(cp.exercises||[]).reduce((a,e)=>a+((e.sets||[]).length||+((e.rx||{}).sets)||3),0),mins=Math.max(15,Math.round(sets*1.9/5)*5);
-    return {cp,k:(cp.flex?`Session ${cp.seqN} of ${cp.seqTotal} · ${cp.planned?"planned today":"any day"} · `:cp.week?`Week ${cp.week}${cp.weeks?" of "+cp.weeks:""} · `:"")+(cp.own?"Your programme":"From "+(cp.coachName||"your coach")),h:short(cp.name)+" today.",act:`<button class="startpill" data-act="planStart" data-id="${cp.id}">${PLAY} Start · ${mins} min</button><button class="btn ghost" style="align-self:center" data-tab="train">Do my own session instead ›</button>`}}
+    const AS=ascentOf(cp),dsc=/^Deload week/.test(cp.note||"");return {cp,k:(AS?(dsc?"Descent":"Ascent "+AS.no)+" · ":"")+(cp.flex?`Session ${cp.seqN} of ${cp.seqTotal} · ${cp.planned?"planned today":"any day"} · `:cp.week?`Week ${cp.week}${cp.weeks?" of "+cp.weeks:""} · `:"")+(cp.own?"Your programme":"From "+(cp.coachName||"your coach")),h:short(cp.name)+" today.",act:`<button class="startpill" data-act="planStart" data-id="${cp.id}">${PLAY} Start · ${mins} min</button><button class="btn ghost" style="align-self:center" data-tab="train">Do my own session instead ›</button>`}}
   const nx=ups.find(p=>p.date>t);if(nx)return {k:"Next: "+planDayLabel(nx.date)+" · "+short(nx.name),h:"Rest day.",act:nx.flex?`<button class="startpill" data-act="planStart" data-id="${nx.id}">${PLAY} Do ${esc(short(nx.name))} today</button>`:`<button class="startpill" data-tab="train">Train anyway</button>`};
   if(tp)return {k:"Next up",h:tp.name,act:`<button class="startpill" data-act="tplStart" data-id="${tp.id}">${PLAY} Start workout</button>`};
   return {k:"Today",h:"Time to train.",act:`<button class="startpill" data-tab="train">${PLAY} Pick a session</button>`}}
@@ -1925,7 +1934,7 @@ function weekDays(){const ws=weekStart(),t=todayKey(),P=myPlans().filter(p=>!p.f
   return [...Array(7)].map((_,i)=>{const d=addDays(ws,i),ses=sessionsOn(d),lift=ses.some(x=>!isRunLike(x)),run=ses.some(isRunLike),pl=P.filter(p=>p.date===d);
     return {d,i,isT:d===t,past:d<t,done:lift&&run?"both":lift?"lift":run?"run":"",plan:pl.length?(pl.some(p=>!isRunLike(p))?"lift":"run"):""}})}
 function weekMountain(){const D=weekDays(),L="var(--hero-acc,#D4FF3A)",R="#FF7A3D",W="rgba(255,255,255,";
-  const pt=i=>[18+i*48,84-i*11],ti=D.findIndex(x=>x.isT),n=D.filter(x=>x.done).length;
+  const pt=i=>[18+i*48,84-i*11],ti=D.findIndex(x=>x.isT),n=D.filter(x=>x.done).length,camp=D.some(x=>x.plan);
   const ridge="M0 100 "+D.map((_,i)=>"L"+pt(i).join(" ")).join(" ")+" L324 8 L340 20 L340 100 Z";
   const trail=ti>0?`<path d="M${pt(0).join(" ")} ${D.slice(1,ti+1).map((_,i)=>"L"+pt(i+1).join(" ")).join(" ")}" fill="none" stroke="${L}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>`:"";
   const marks=D.map(x=>{const [cx,cy]=pt(x.i);let m="";
@@ -1933,6 +1942,8 @@ function weekMountain(){const D=weekDays(),L="var(--hero-acc,#D4FF3A)",R="#FF7A3
     else if(x.done==="both")m=`<circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${R}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="${L}"/>`;
     else if(x.done)m=`<circle cx="${cx}" cy="${cy}" r="5" fill="${x.done==="run"?R:L}"/>`;
     else if(x.plan&&!x.past)m=`<circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="${x.plan==="run"?R:W+".6)"}" stroke-width="1.8"/>`;
+    else if(x.plan&&x.past)m=`<circle cx="${cx}" cy="${cy}" r="5.5" fill="none" stroke="${W}.55)" stroke-width="1.6" stroke-dasharray="2.5 2.5"/>`;
+    else if(camp)m=`<path d="M${cx-6} ${cy+4} L${cx} ${cy-6} L${cx+6} ${cy+4} Z" fill="none" stroke="${W}.6)" stroke-width="1.5" stroke-linejoin="round"/><path d="M${cx-2} ${cy+4} L${cx} ${cy} L${cx+2} ${cy+4}" fill="none" stroke="${W}.6)" stroke-width="1.3"/>`;
     else m=`<circle cx="${cx}" cy="${cy}" r="2.4" fill="${W}.35)"/>`;
     return m+`<text x="${cx}" y="${cy+17}" text-anchor="middle"${x.isT?' class="on"':""}>${"MTWTFSS"[x.i]}</text>`}).join("");
   return `<svg class="wkmtn" viewBox="0 0 340 104" role="img" aria-label="This week as a mountain: ${n} day${n===1?"":"s"} trained so far${ti>=0?", today is "+["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][ti]:""}">
@@ -1943,6 +1954,68 @@ function setsHill(ex,si,mode){const n=ex.sets.length;if(!n)return"";const W=300,
   const marks=ex.sets.map((s,i)=>i===si?plateSvg(x(i).toFixed(1),(y(i)-9).toFixed(1),8,"var(--accent)","var(--accent-ink)"):s.done?`<circle cx="${x(i).toFixed(1)}" cy="${y(i).toFixed(1)}" r="4.5" fill="var(--accent)"/>`:`<circle cx="${x(i).toFixed(1)}" cy="${y(i).toFixed(1)}" r="4" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`).join("");
   const kg=mode==="time"?0:ex.sets.filter(s=>s.done).reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
   return `<div class="wp-hill"><svg viewBox="0 0 ${W} ${H+2}" role="img" aria-label="Set ${si>=0?si+1:n} of ${n}">${`<path d="${ridge}" fill="var(--sunk)"/>`}${marks}</svg>${kg?`<span class="moved"><b>${Math.round(kg).toLocaleString("en-GB")} kg</b><span>moved on this lift</span></span>`:""}</div>`}
+/* ---------- Sisyphus ideas (Dec 2026) ----------
+   1. Momentum, the forgiving boulder: replaces the fragile streak on Today. Last 4 weeks of sessions, recent weeks weigh more (1, .75, .5, .25),
+      capped at the weekly target, so a missed session rolls the boulder back a little and nothing ever resets to zero.
+   2. Metres climbed: lifting and cardio in one number, by energy. Climbing 1 m costs about 9.81 J/kg ÷ 25% efficiency ≈ 0.0094 kcal per kg,
+      and 1 MET-minute above rest = 1/60 kcal per kg, so 1 net MET-minute ≈ 1.77 m whatever you weigh. Lifting = (MET − 1) × minutes × 1.77
+      (a 45-min weights session ≈ 320 m). Runs/walks 100 m per km (≈0.9 kcal/kg/km net, which is also Naismith's hill-walking rule),
+      rides 35 m per km, other cardio by the minute (net ~6 METs).
+   3. Sunday summit: a recap card on Sunday (and Monday for last week) with the week's stats and Camus.
+   4. Ascents: programme blocks are ascents, a deload week is the descent; Today's hero says "Ascent N", You › Progress lists them. */
+const CLIMB_METMIN=1.77,CLIMB_MIN=10,CLIMB_KM={Run:100,Walk:100,"Incline walk":160,Cycle:35,Row:60,Swim:150,"Cross-trainer":70,Stairs:220};
+const PEAKS=[["Scafell Pike",978],["Yr Wyddfa (Snowdon)",1085],["Ben Nevis",1345],["Mont Blanc",4806],["Kilimanjaro",5895],["Everest",8849]];
+function woClimb(w){const done=(w.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done!==false));if(!done)return 0;return Math.round(((MET[w.kind]||5)-1)*woMins(w)*CLIMB_METMIN)}
+function cardioClimb(c){const k=+c.km||0,per=CLIMB_KM[c.activity];return Math.round(k>0&&per?k*per:(+c.mins||0)*CLIMB_MIN)}
+function dayClimb(d){let lift=0,run=0;ofType("workout").filter(w=>w.date===d).forEach(w=>lift+=woClimb(w));ofType("cardio").filter(c=>c.date===d).forEach(c=>run+=cardioClimb(c));return {lift,run}}
+function climbRange(a,b){let lift=0,run=0;ofType("workout").filter(w=>w.date>=a&&w.date<=b).forEach(w=>lift+=woClimb(w));ofType("cardio").filter(c=>c.date>=a&&c.date<=b).forEach(c=>run+=cardioClimb(c));return {lift,run,tot:lift+run}}
+const fmtClimb=m=>Math.round(m).toLocaleString("en-GB")+" m";
+function peakLine(m){const nx=PEAKS.find(([,h])=>h>m),past=[...PEAKS].reverse().find(([,h])=>h<=m);
+  return past&&!nx?`Higher than ${past[0]} (${fmtClimb(past[1])})`:nx?`${fmtClimb(nx[1]-m)} to go to ${nx[0]} (${fmtClimb(nx[1])})${past?` · past ${past[0]}`:""}`:""}
+function climbPanel(){const ws=weekStart(),t=todayKey(),D=[...Array(7)].map((_,i)=>{const d=addDays(ws,i);return {d,...(d<=t?dayClimb(d):{lift:0,run:0})}}),
+  tot=D.reduce((a,x)=>a+x.lift+x.run,0),lift=D.reduce((a,x)=>a+x.lift,0),run=D.reduce((a,x)=>a+x.run,0);
+  if(!tot&&!ofType("workout").length&&!ofType("cardio").length)return"";
+  const yr=climbRange(t.slice(0,4)+"-01-01",t).tot,ev=yr/8849,mx=Math.max(150,...D.map(x=>x.lift+x.run)),W=320,H=78,bw2=W/7;
+  const peaks=D.map((x,i)=>{const cx=bw2*i+bw2/2,h=(x.lift+x.run)/mx*(H-14),half=bw2*.46;if(!h)return `<circle cx="${cx}" cy="${H-3}" r="2" fill="var(--muted)" opacity=".5"/>`;
+    const top=H-h,base=`M${(cx-half).toFixed(1)} ${H} L${cx.toFixed(1)} ${top.toFixed(1)} L${(cx+half).toFixed(1)} ${H} Z`,f=x.run/(x.lift+x.run),capY=top+h*f,capW=half*f;
+    return `<path d="${base}" fill="${x.lift?"var(--accent)":"var(--run)"}"/>${x.run&&x.lift?`<path d="M${(cx-capW).toFixed(1)} ${capY.toFixed(1)} L${cx.toFixed(1)} ${top.toFixed(1)} L${(cx+capW).toFixed(1)} ${capY.toFixed(1)} Z" fill="var(--run)"/>`:""}`}).join("");
+  return `<section class="panel climb"><div class="spread" style="align-items:baseline"><span class="label">Climbed this week</span><button class="linkbtn small" data-act="climbHow" aria-expanded="${!!S.climbHow}">How it works</button></div>
+    <b class="climb-n">${fmtClimb(tot)}</b>
+    <svg class="climbchart" viewBox="0 0 ${W} ${H+14}" role="img" aria-label="Metres climbed each day this week">${peaks}${D.map((x,i)=>`<text x="${bw2*i+bw2/2}" y="${H+12}" text-anchor="middle"${x.d===t?' class="on"':""}>${"MTWTFSS"[i]}</text>`).join("")}</svg>
+    <div class="climbkey small"><span><i style="background:var(--accent)"></i>Lifting ${fmtClimb(lift)}</span><span><i style="background:var(--run)"></i>Cardio ${fmtClimb(run)}</span></div>
+    ${tot?`<span class="small">${esc(peakLine(tot))}</span>`:`<span class="small muted">Your first session this week starts the climb.</span>`}
+    ${yr?`<span class="small muted">This year: ${fmtClimb(yr)}${ev>=1?` · ${ev.toFixed(1)} Everests`:` · ${Math.round(ev*100)}% of Everest`}</span>`:""}
+    ${S.climbHow?`<span class="small muted">Every session adds height, worked out from the energy it takes, so lifting and cardio count on the same scale. Runs and walks count 100 m for every km (the old hill-walkers’ rule, and about the same energy), rides 35 m per km. Weights and other sessions count by how long and how hard they are: a 45-minute weights session is about 320 m.</span>`:""}</section>`}
+// momentum: 0–100, recent weeks count more, capped at the weekly target
+function weekTarget(){const F=typeof flexWeek==="function"?flexWeek():null;if(F&&F.pw)return F.pw;const ws=weekStart(),n=myPlans().filter(p=>!p.flex&&p.date>=ws&&p.date<=addDays(ws,6)).length;return n||3}
+function momentum(){const t=todayKey(),T=weekTarget(),W=[1,.75,.5,.25];let got=0;
+  W.forEach((w,k)=>{const end=addDays(t,-7*k),start=addDays(end,-6),n=[...ofType("workout"),...ofType("cardio")].filter(x=>x.date>=start&&x.date<=end).length;got+=w*Math.min(n,T)});
+  return Math.round(Math.min(100,got/(T*2.5)*100))}
+// Sunday summit / Monday look-back
+const summitKey=()=>"pf-summit:"+PROF.active;
+function summitCard(){const t=todayKey(),wd=(new Date(t+"T12:00").getDay()+6)%7;if(wd!==6&&wd!==0)return"";
+  const ws=wd===6?weekStart():addDays(weekStart(),-7),end=addDays(ws,6);let seen="";try{seen=localStorage.getItem(summitKey())||""}catch(e){}if(seen===ws)return"";
+  const wo=ofType("workout").filter(w=>w.date>=ws&&w.date<=end),ca=ofType("cardio").filter(c=>c.date>=ws&&c.date<=end);if(!wo.length&&!ca.length)return"";
+  const km=ca.reduce((a,c)=>a+(+c.km||0),0),cl=climbRange(ws,end).tot,allRuns=ca.length&&ca.every(c=>/^(Run|Walk|Incline walk)$/.test(c.activity)),mon=wd===0;
+  const tiles=[[wo.length,wo.length===1?"Lift":"Lifts"],[ca.length,allRuns?(ca.length===1?"Run":"Runs"):"Cardio"],...(km?[[(Math.round(km*10)/10)+" km","Distance"]]:[]),[fmtClimb(cl),"Climbed"]];
+  return `<section class="panel summit"><svg class="summitart" viewBox="0 0 340 120" aria-hidden="true"><path d="M0 120 L170 34 L340 120 Z" fill="var(--sunk)"/><path d="M170 34 L340 120 L250 120 Z" fill="rgba(0,0,0,.22)"/>${plateSvg(170,14,13,"#D4FF3A","#0D0E10")}</svg>
+    <span class="label">${mon?"Last week · "+fmtDay(ws).replace(/^\w+,? /,""):"This week"}</span><h2 class="summit-h">Summit.</h2>
+    <div class="summitstats">${tiles.map(([v,l])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join("")}</div>
+    <p class="small summitq">“One must imagine Sisyphus happy.” <span class="muted">Albert Camus</span></p>
+    ${mon?`<span class="small muted">The boulder is back at the base. The climb is the point.</span>`:""}
+    <div class="row" style="gap:6px"><button class="btn primary" data-act="cardShare" data-ws="${ws}">Share my week</button><button class="btn" data-act="summitDone" data-ws="${ws}">${mon?"Start this week's climb":"Close"}</button></div></section>`}
+// ascents: each programme (or coach plan) is an ascent, numbered by when it started
+function ascents(){const by={};myPlans().forEach(p=>{const k=p.progId||p.progName||(p.week?"plan":"");if(!k)return;const A=by[k]||(by[k]={k,name:p.progName||String(p.name||"").replace(/ · Wk \d+$/,""),weeks:p.weeks||0,first:p.date,last:p.date,n:0,ids:[]});
+    if(p.date<A.first)A.first=p.date;if(p.date>A.last)A.last=p.date;A.n++;A.ids.push(p.id);if(p.weeks)A.weeks=p.weeks});
+  const done=planDoneIds();return Object.values(by).sort((a,b)=>a.first<b.first?-1:1).map((A,i)=>({...A,no:i+1,done:A.ids.filter(id=>done.has(id)).length}))}
+function ascentOf(cp){if(!cp)return null;const k=cp.progId||cp.progName||(cp.week?"plan":"");return k?ascents().find(A=>A.k===k)||null:null}
+function ascentsPanel(){const L=ascents();if(!L.length)return"";const t=todayKey();
+  return `<section class="panel"><div class="spread"><h2>Your ascents</h2><span class="label">${L.length} so far</span></div><span class="small muted" style="margin-top:-4px">Each programme is an ascent; the lighter deload week is the descent before the next one.</span>
+    <div class="ascents">${[...L].reverse().map(A=>{const cur=A.first<=t&&A.last>=t,fin=A.last<t,pct=A.n?Math.round(A.done/A.n*100):0;
+      return `<div class="asc${cur?" cur":fin?" fin":" next"}"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M2 30 L20 6 L38 30 Z" fill="${cur?"var(--accent)":"var(--sunk)"}"/>${fin?`<path d="M20 6 V0 L27 2.5 L20 5" fill="var(--fg)"/>`:""}</svg>
+        <span><b>Ascent ${A.no}: ${esc(A.name||"Programme")}</b><span class="small muted">${cur?`You are here · ${A.done} of ${A.n} sessions${A.weeks?" · "+A.weeks+" weeks":""}`:fin?`Completed ${fmtDay(A.last)} · ${A.done} of ${A.n} sessions`:`Starts ${fmtDay(A.first)}`}</span>${cur?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</span></div>`}).join("")}</div>
+    <span class="small muted">Summit = a new best · Ascent = a training block · Descent = deload week · Camp = rest day</span></section>`}
+window.PFSIS={momentum:()=>momentum(),woClimb:w=>woClimb(w),cardioClimb:c=>cardioClimb(c),ascentsPanel:()=>ascentsPanel(),woSummary:w=>renderWoSummary(w)}; // used by tests/tsisyphus.mjs
 function todayHero(rsc){const I=heroInfo(),n=QUOTES.length,qi=(((dayIndex()+(S.quoteShift||0))%n)+n)%n,first=String((S.docs.profile&&S.docs.profile.name)||activeProf().name||"").trim().split(/\s+/)[0],st=planStreak().n;
   return `<section class="hero${LOOK.photo?" photo":""}"><div class="hero-top"><span class="dt"><button data-act="prevDay" aria-label="Previous day">‹</button>${fmtDay(S.day)}${st?" · 🔥 "+st:""}</span>
       <span class="hbtns"><button class="iconbtn" data-act="themeToggle" aria-label="Switch to ${curTheme()==="dark"?"light":"dark"} mode">${curTheme()==="dark"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>${rsc!=null?`<button class="rd" data-tab="recover" aria-label="Readiness ${rsc}, open Recover"><b>${rsc}</b>ready</button>`:`<button class="rd" data-act="rdPopOpen">Check in</button>`}</span></div>
@@ -1957,8 +2030,9 @@ function todayBody(){const I=heroInfo(),t=todayKey(),ws=weekStart(),G=myGoals()[
   const ciDue=!S.docs["ci_"+ws]&&days>=5;let gb="";
   if(G){const P=goalProgress(G);gb=`<button class="goalbar" data-act="goGoals"><span class="gt"><span class="label">${G.coach?"Your goal · from "+esc(G.coachBy):"Your goal"}</span><span class="small muted">${G.by?"by "+fmtDay(G.by):esc(P.label)}</span></span><span class="gt"><b>${esc(goalName(G))}</b><b style="color:${P.status==="behind"?"var(--carb)":"var(--accent)"}">${Math.round(P.pct*100)}%</b></span><span class="bar"><i style="width:${Math.round(P.pct*100)}%;background:${P.status==="behind"?"var(--carb)":"var(--accent)"}"></i></span></button>`}
   return `${coachNote(I.cp)}${I.act}${gb}
-    <div class="wkstats"><div><b>${done}${planned?"/"+planned:""}</b><span>${done===1&&!planned?"Session":"Sessions"} this week</span></div>${NUM()?`<div><b>${pd}/${days}</b><span>Protein days</span></div>`:`<div><b>${(settings().habits||[]).filter(h=>(dayDoc(t).habits||{})[h]).length}/${(settings().habits||[]).length}</b><span>Habits today</span></div>`}<div><b>${planStreak().n?"🔥 "+planStreak().n:planStreak().best||0}</b><span>${planStreak().n?"In a row":"Best streak"}</span></div></div>
+    <div class="wkstats"><div><b>${done}${planned?"/"+planned:""}</b><span>${done===1&&!planned?"Session":"Sessions"} this week</span></div>${NUM()?`<div><b>${pd}/${days}</b><span>Protein days</span></div>`:`<div><b>${(settings().habits||[]).filter(h=>(dayDoc(t).habits||{})[h]).length}/${(settings().habits||[]).length}</b><span>Habits today</span></div>`}<div class="mom"><b>${momentum()}%</b><span>Momentum</span><i class="bar"><i style="width:${momentum()}%"></i></i></div></div>
     ${!G?`<button class="btn ghost" style="align-self:flex-start;padding:2px 0" data-act="goGoals">+ Set a goal</button>`:""}
+    ${summitCard()}${climbPanel()}
     ${recoveryRow()}${watchPrompt()}${pulseRow()}
     ${isCoach()?trainClientRow():""}
     ${aheadInfo()?`<button class="duerow" data-tab="train"><span><b>You're ahead of schedule</b><span class="small muted" style="display:block">Bring your programme forward so it carries on from when you train</span></span><span style="color:var(--accent);font-weight:800">›</span></button>`:""}
@@ -2039,7 +2113,7 @@ function missedAdvice(){const M=missedRecent();if(!M.length)return null;const t=
   if(!todayP)return {m,M,title:`Missed: ${m.name||"session"} (${day})`,text:"Nothing's planned today, so do it today and carry on with the week as planned. If it's a leg day and tomorrow is too, keep one of them lighter.",doToday:true};
   return {m,M,title:`Missed: ${m.name||"session"} (${day})`,text:"Do today's session as planned and let the missed one go: one missed session won't set you back. If the missed one matters more to you, swap and do it today instead.",swap:true}}
 function missedCard(){const A=missedAdvice();if(!A)return"";
-  return `<section class="panel missed"><span class="label" style="color:var(--protein)">${esc(A.title)}</span><span class="small">${esc(A.text)}</span>
+  return `<section class="panel missed"><span class="label" style="color:var(--protein)">${esc(A.title)}</span><b class="small">The boulder rolled back a little, not to the bottom. Momentum ${momentum()}%.</b><span class="small">${esc(A.text)}</span>
     <div class="row" style="gap:4px">${A.doToday?`<button class="btn primary" data-act="planStart" data-id="${A.m.id}">${PLAY} Do it today</button>`:""}${A.swap?`<button class="btn" data-act="planStart" data-id="${A.m.id}">Do the missed one instead</button>`:""}${A.shift?`<button class="btn primary" data-act="planShift">Push back a week</button>`:""}
     <button class="btn ghost" data-act="planSkip" data-ids="${A.M.map(x=>x.id).join(",")}">${A.M.length>1?"Skip them":"Skip it"}</button></div></section>`}
 function streakCard(){const S1=planStreak();if(!S1.n&&!S1.best)return"";
@@ -2127,7 +2201,7 @@ function weekCardPanel(){const t=todayKey(),cur=weekStart(),last=addDays(cur,-7)
     <img id="weekCardImg" alt="Weekly progress card" style="width:100%;border-radius:16px;aspect-ratio:4/5;background:#0D0E10" data-ws="${ws}">
     <div class="row" style="gap:6px"><button class="btn primary" data-act="cardShare" data-ws="${ws}">Share</button><button class="btn" data-act="cardSave" data-ws="${ws}">Save image</button></div></section>`}
 function paintWeekCard(){const im=document.getElementById("weekCardImg");if(!im)return;const ws=im.dataset.ws;try{im.src=drawWeekCard(weekCardData(ws),ws).toDataURL("image/png")}catch(e){}}
-async function shareWeekCard(ws,saveOnly){const c=drawWeekCard(weekCardData(ws),ws),blob=await new Promise(r=>c.toBlob(r,"image/png")),name=`project-fitness-week-${ws}.png`;
+async function shareWeekCard(ws,saveOnly){const c=drawWeekCard(weekCardData(ws),ws),blob=await new Promise(r=>c.toBlob(r,"image/png")),name=`ephyra-week-${ws}.png`;
   try{const f=new File([blob],name,{type:"image/png"});if(!saveOnly&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"My week"});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast(saveOnly?"Image saved":"Sharing isn't available here, so the image was saved instead")}
 /* ---------- Today: next up + quick-log sheet ---------- */
@@ -5059,6 +5133,8 @@ document.addEventListener("click",e=>{
     case "wpRecoverDay":S.lightAsk=false;S.draftWorkout=null;S.wp=null;stopRest();wakeOff();S.tab="recover";render();window.scrollTo(0,0);toast("Good call. Pick a guided routine below, and do the session another day");break;
     case "cardWeek":S.cardWeek=ds.v;render();break;
     case "cardShare":shareWeekCard(ds.ws,false);break;
+    case "summitDone":try{localStorage.setItem(summitKey(),ds.ws)}catch(e){}render();break;
+    case "climbHow":S.climbHow=!S.climbHow;render();break;
     case "cardSave":shareWeekCard(ds.ws,true);break;
     case "themeToggle":LOOK.theme=curTheme()==="dark"?"light":"dark";saveLook();render();break;
     case "rdPopOn":lsSet(rdPopOffKey(),"0");render();toast("Daily pop-up is on");break;

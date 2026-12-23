@@ -20,6 +20,13 @@ What it unlocks:
 
 Also needed: per-permission consent prompts, privacy notice update, store health-data review.
 
+### Lock-screen workout timer and programme-day nudges (requested Dec 2026)
+**Status:** planned, after the first store release.
+
+- **Live rest timer on the lock screen.** iPhone: a Live Activity (lock screen + Dynamic Island) showing the current exercise, set number and rest countdown, with a "Skip rest" button. Needs a small Swift widget extension (ActivityKit, iOS 16.1+) added to `ios/` and the Codemagic build. Android: an ongoing notification with a countdown (Chronometer) and the same buttons from `PFAndroidPlugin`. Cardio focus mode can use the same thing (time, distance, heart rate).
+- **Home/lock-screen widget.** Today's session ("Lower A · 45 min"), momentum % and metres climbed this week; tapping opens the workout. iPhone: WidgetKit reading a shared App Group file the app writes; Android: an App Widget.
+- **Programme-day nudge.** The training reminder already sends a kind message on planned days and skips it if they've trained. Next: name the actual session ("Today: Glute builder · Lower B, 6 exercises"), a second gentle nudge later in the day if it's still not done (off by default, quiet hours respected), and a coach option to turn the nudge on for a client.
+
 ## Programme planning (next step after coach-planned sessions)
 - Multi-week programmes: build a block (e.g. 6 weeks, 4 days a week) once and assign it to a client
 - Automatic progression rules (add weight when all reps are hit, deload week)
