@@ -46,7 +46,7 @@ async function open(when,deload=true){
   const asc=await p.evaluate(()=>{const d=document.createElement('div');d.innerHTML=PFSIS.ascentsPanel();return d.innerText});
   check(/Ascent 1: Glute builder/.test(asc)&&/You are here/.test(asc),'You › Progress lists the ascent: '+asc.split('\n').slice(0,4).join(' / '));
   const sum=await p.evaluate(()=>{const d=document.createElement('div');d.innerHTML=PFSIS.woSummary({type:'workout',date:'2026-12-27',name:'Lower',kind:'gym',mins:50,exercises:[{name:'Hip thrust',sets:[{kg:80,reps:8,done:true}]}],prs:[{name:'Hip thrust',txt:'80 kg × 8'}]});return d.innerText});
-  check(/Summit!/.test(sum)&&/New best: Hip thrust 80 kg × 8/.test(sum),'a new best shows as Summit!');check(/Climbed/.test(sum),'summary has a Climbed tile');
+  check(/Summit\./.test(sum)&&/Hip thrust 80 kg × 8, a new best/.test(sum),'a new best shows as Summit.');check(/Climbed/.test(sum),'summary has a Climbed tile');
   await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:'tests/shots/sisyphus-today.png',fullPage:true});
   await ctx.close()}
 // Monday 28 Dec: last week's look-back; Wednesday 30 Dec: none

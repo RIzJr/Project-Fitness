@@ -9,16 +9,16 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers
 const CONTACT = "mailto:rizalitojrmangilit@yahoo.com";
 export const DEF = { food: { on: false, time: "19:00" }, ready: { on: false, time: "09:00" }, plan: { on: false, time: "17:00" }, gym: { on: false, time: "08:00", days: null as number[] | null }, idle: { on: true, mins: 45 }, sleep: { on: false, plan: null as any }, water: { on: false, from: "09:00", to: "20:00", every: 2 }, habits: { on: false, time: "20:00" } };
 // same wording as the app (WATER_LINES / habitsMsg in index.html)
-export const WATER_LINES = [["Water break 💧", "Have a glass of water now. Little and often adds up."], ["Time to top up 💧", "A glass of water now helps your energy and focus."], ["Hydration check 💧", "Grab a glass of water before you carry on."], ["Sip, sip 💧", "Another glass of water gets you closer to today's goal."]];
+export const WATER_LINES = [["Water break", "Have a glass of water now. Little and often adds up."], ["Time to top up", "A glass of water now helps your energy and focus."], ["Hydration check", "Grab a glass of water before you carry on."], ["Sip, sip", "Another glass of water gets you closer to today's goal."]];
 // the kind training nudge: same wording as the app (GYM_LINES in index.html), picked by date
 const GYM_LINES = [
-  ["{hi}, {n}! 💪", "{s} is ready for you. Future you is already grateful."],
-  ["You've got this, {n} 🙌", "You don't need to feel ready, you just need to start. {s} is set up and waiting."],
-  ["Gym time? 🏋️", "Showing up is the hardest part, and you're good at it. {s} is ready when you are."],
-  ["{hi}, {n} ☀️", "Every session counts, even a short one. {s} is lined up for you."],
-  ["Small steps, big change 💚", "One more session closer to your goal. Press Start and everything's set up."],
-  ["Proud of you for showing up 💪", "Consistency beats perfection. {s} is waiting, see you there?"],
-  ["Let's make today count, {n} ⚡", "Your body's ready for {s}. Warm-up, then one set at a time."]];
+  ["{hi}, {n}!", "{s} is ready for you. Future you is already grateful."],
+  ["You've got this, {n}", "You don't need to feel ready, you just need to start. {s} is set up and waiting."],
+  ["Gym time?", "Showing up is the hardest part, and you're good at it. {s} is ready when you are."],
+  ["{hi}, {n}", "Every session counts, even a short one. {s} is lined up for you."],
+  ["Small steps, big change", "One more session closer to your goal. Press Start and everything's set up."],
+  ["Proud of you for showing up", "Consistency beats perfection. {s} is waiting, see you there?"],
+  ["Let's make today count, {n}", "Your body's ready for {s}. Warm-up, then one set at a time."]];
 export function gymMsg(date: string, name: string, sess: string, time: string) {
   const n = String(name || "").trim().split(/\s+/)[0] || "you", h = +String(time).split(":")[0], hi = h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening";
   const [t, b] = GYM_LINES[(+date.replace(/-/g, "")) % GYM_LINES.length];
@@ -40,9 +40,9 @@ export function decide(o: { cfg: any; tz: string; now: Date; day: any; ready: an
   const L = localParts(o.tz, o.now), R = { ...DEF, ...(o.cfg || {}) }, out: any[] = [];
   const due = (c: any) => c && c.on && L.mins >= toMins(c.time) && L.mins < toMins(c.time) + 60;
   if (due(R.food) && !(o.day && o.day.foods && o.day.foods.length) && !o.sent.has("food|" + L.date))
-    out.push({ kind: "food", key: L.date, title: "Log today's food 🍽️", body: "Nothing logged yet today. A quick log keeps you and your coach on track.", url: "./?go=food" });
+    out.push({ kind: "food", key: L.date, title: "Log today's food", body: "Nothing logged yet today. A quick log keeps you and your coach on track.", url: "./?go=food" });
   if (due(R.ready) && !o.ready && !o.sent.has("ready|" + L.date))
-    out.push({ kind: "ready", key: L.date, title: "Morning check-in ⚡", body: "30 seconds: how did you sleep and how do you feel? Your readiness sets today's plan.", url: "./?go=ready" });
+    out.push({ kind: "ready", key: L.date, title: "Morning check-in", body: "30 seconds: how did you sleep and how do you feel? Your readiness sets today's plan.", url: "./?go=ready" });
   const p = (o.plansToday || []).find(x => !o.doneIds.has(x.id));
   const G = { ...DEF.gym, ...(R.gym || {}) }, dow = new Date(L.date + "T12:00:00Z").getUTCDay();
   const days = Array.isArray(G.days) && G.days.length ? G.days : (o.usualDays && o.usualDays.length ? o.usualDays : [1, 3, 5]);
@@ -51,11 +51,11 @@ export function decide(o: { cfg: any; tz: string; now: Date; day: any; ready: an
     out.push({ kind: "gym", key: L.date, title: m.title, body: m.body, url: "./?go=train" });
   }
   if (!G.on && due(R.plan) && p && !o.sent.has("plan|" + L.date))
-    out.push({ kind: "plan", key: L.date, title: "Today's session is ready 💪", body: `${p.name || "Your coach's session"} is waiting. Press Start and everything is set up.`, url: "./?go=train" });
+    out.push({ kind: "plan", key: L.date, title: "Today's session is ready", body: `${p.name || "Your coach's session"} is waiting. Press Start and everything is set up.`, url: "./?go=train" });
   // bedtime: the app works out the next 7 wind-down times from the person's sleep data and saves them in reminders.sleep.plan (date → {at, title, body})
   const SL = R.sleep && R.sleep.on && R.sleep.plan ? R.sleep.plan[L.date] : null;
   if (SL && SL.at && L.mins >= toMins(SL.at) && L.mins < toMins(SL.at) + 60 && !o.sent.has("sleep|" + L.date))
-    out.push({ kind: "sleep", key: L.date, title: SL.title || "Wind down for bed 🌙", body: SL.body || "Time to start winding down for bed.", url: "./?go=sleep" });
+    out.push({ kind: "sleep", key: L.date, title: SL.title || "Wind down for bed", body: SL.body || "Time to start winding down for bed.", url: "./?go=sleep" });
   // water: every few hours between from and to, until a water habit is ticked today
   const ticked = (h: string) => !!(o.day && o.day.habits && o.day.habits[h]);
   const H = Array.isArray(o.habits) ? o.habits : [], wh = H.find(h => /water|hydrat|drink|litre/i.test(h));
@@ -71,7 +71,7 @@ export function decide(o: { cfg: any; tz: string; now: Date; day: any; ready: an
   const HB = { ...DEF.habits, ...(R.habits || {}) }, left = H.filter(h => !ticked(h));
   if (HB.on && H.length && left.length && due(HB) && !o.sent.has("habits|" + L.date)) {
     const names = left.length <= 2 ? left.join(" and ") : left.slice(0, 2).join(", ") + ` and ${left.length - 2} more`;
-    out.push({ kind: "habits", key: L.date, title: `${left.length} habit${left.length === 1 ? "" : "s"} to go 🌱`, body: `${names} ${left.length === 1 ? "is" : "are"} left for today. Tick ${left.length === 1 ? "it" : "them"} off to make it a perfect day.`, url: "./?go=food" });
+    out.push({ kind: "habits", key: L.date, title: `${left.length} habit${left.length === 1 ? "" : "s"} to go`, body: `${names} ${left.length === 1 ? "is" : "are"} left for today. Tick ${left.length === 1 ? "it" : "them"} off to make it a perfect day.`, url: "./?go=food" });
   }
   if (R.idle && R.idle.on && o.active && o.active.last && o.now.getTime() - o.active.last > (+R.idle.mins || 45) * 60000 && !o.sent.has("idle|" + o.active.started))
     out.push({ kind: "idle", key: String(o.active.started), title: "Still training?", body: `Your workout has had no activity for ${Math.round((o.now.getTime() - o.active.last) / 60000)} min. Tap to finish and save it, or keep going.`, url: "./?go=train" });
@@ -145,7 +145,7 @@ export async function runRest(sb: any, push: any, now = new Date()) {
     if (now.getTime() - new Date(t.ends_at).getTime() > 5 * 60000) continue; // too old to be useful
     const { data: subs } = await sb.from("push_subs").select("*").eq("user_id", t.user_id);
     for (const s of subs || []) {
-      try { await push.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: "Rest over 💪", body: "Time for your next set.", tag: "rest", url: "./?go=train" }), { TTL: 60, urgency: "high" }); sent++; }
+      try { await push.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: "Rest over", body: "Time for your next set.", tag: "rest", url: "./?go=train" }), { TTL: 60, urgency: "high" }); sent++; }
       catch (e: any) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await sb.from("push_subs").delete().eq("user_id", t.user_id).eq("endpoint", s.endpoint); }
     }
   }

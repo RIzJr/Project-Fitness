@@ -20,6 +20,14 @@ What it unlocks:
 
 Also needed: per-permission consent prompts, privacy notice update, store health-data review.
 
+### Gym look, next releases (designs on the Ephyra canvas, rows 7-13)
+- Today: note from your coach as the headline, one Start button, today's lifts as a list with plates or pin numbers.
+- The climb drawn on real mountain profiles (OS height data), season list with each mountain's silhouette.
+- Session done: best set vs last time as a logbook, "How did it feel?" taps your coach reads.
+- Programme as an ascent (weeks climbing, deload coming down), coach clients sorted by momentum with Nudge / Check in.
+- Run summary in orange: splits as bars, zones, metres added to the mountain.
+- Coach demo clips (film 20-30 key lifts), plate-clank sound on set done.
+
 ### Lock-screen workout timer and programme-day nudges (requested Dec 2026)
 **Status:** planned, after the first store release.
 

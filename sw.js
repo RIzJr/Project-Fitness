@@ -1,6 +1,6 @@
 // Ephyra service worker: works offline, always tries for the newest version first.
-const CACHE = "pf-v43";
-const CORE = ["./", "./index.html", "./privacy.html", "./terms.html", "./manifest.json", "./demos.js", "./foods.js", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./bell.wav"];
+const CACHE = "pf-v44";
+const CORE = ["./", "./index.html", "./privacy.html", "./terms.html", "./manifest.json", "./demos.js", "./foods.js", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./bell.wav", "./fonts/big-shoulders.woff2", "./fonts/archivo.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
