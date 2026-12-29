@@ -26,7 +26,8 @@ Also needed: per-permission consent prompts, privacy notice update, store health
 - Session done: best set vs last time as a logbook ("How did it feel?" taps your coach reads: done Dec 2026).
 - Programme as an ascent (weeks climbing, deload coming down), coach clients sorted by momentum with Nudge / Check in.
 - Run summary in orange: splits as bars, zones, metres added to the mountain.
-- Coach demo clips (film 20-30 key lifts), plate-clank sound on set done.
+- Coach demo clips (film 20-30 key lifts), plate-clank sound on set done (optional, off by default).
+- Done Dec 2026 (canvas row 14): boulder roll on set done, rest-end pulse and GO, session-done climb, chalk-stamp new best, sky by time of day, momentum slope, button press, pull to refresh, opening screen.
 
 ### Lock-screen workout timer and programme-day nudges (requested Dec 2026)
 **Status:** planned, after the first store release.

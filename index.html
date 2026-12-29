@@ -568,7 +568,46 @@ section.panel{border-radius:22px}
 .hero{position:relative;margin:0 0 14px;padding:16px;border-radius:26px;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;color:#fff;background:radial-gradient(60% 45% at 88% 6%,rgba(212,255,58,.13) 0%,rgba(212,255,58,0) 70%),linear-gradient(180deg,#1B1E24 0%,#0D0E10 100%);background-size:cover;background-position:center}
 .wkmtn{display:block;width:calc(100% + 32px);margin:-4px -16px -6px;height:auto}
 .wkmtn text{font-family:var(--body);font-size:10px;fill:rgba(255,255,255,.62)}.wkmtn text.on{fill:#fff;font-weight:800}
-.wp-hill{display:flex;align-items:flex-end;gap:10px;margin:2px 0 -4px}.wp-hill svg{flex:1;min-width:0;height:auto;display:block}
+.wp-hill{display:flex;align-items:flex-end;gap:10px;margin:2px 0 -4px}
+.wp-hill .hb{transform-box:fill-box;transform-origin:center}.wp-rest .wp-hill{align-self:stretch;width:100%;margin:2px 0 0}.wp-hill .hs{stroke-dasharray:1 1}
+@media (prefers-reduced-motion:no-preference){.wp-hill .hb.roll{animation:hbRoll .9s cubic-bezier(.3,0,.2,1) both}.wp-hill .hs.draw{animation:hsDraw .55s cubic-bezier(.3,0,.2,1) both}
+ .wp-hill .hflag.pop{transform-box:fill-box;transform-origin:50% 100%;animation:flagPop .35s .62s cubic-bezier(.2,1.6,.4,1) both}
+ .wp-ring.plate.pulse{animation:rimFlash .45s ease-out}.wp-ring.plate.go{animation:plateJolt .32s ease-out,goGlow 1.4s ease-out both}.wp-next.rise{animation:nextRise .45s cubic-bezier(.2,1,.3,1) both}.hilltop{animation:nextRise .45s .1s cubic-bezier(.2,1,.3,1) both}.hilltop .gi{animation:flagPop .4s .3s cubic-bezier(.2,1.6,.4,1) both}}
+@keyframes hbRoll{0%{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}62%{transform:translate(calc(var(--dx)*-.07),calc(var(--dy)*-.07)) rotate(calc(var(--r)*-.07))}84%{transform:translate(calc(var(--dx)*.025),calc(var(--dy)*.025)) rotate(calc(var(--r)*.025))}100%{transform:none}}
+@keyframes hsDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes flagPop{from{transform:scaleY(0)}to{transform:none}}
+@keyframes rimFlash{0%{box-shadow:0 0 0 0 rgba(212,255,58,.0)}15%{box-shadow:0 0 0 7px rgba(212,255,58,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,58,0)}}
+@keyframes plateJolt{0%{transform:none}20%{transform:translateX(-6px) rotate(-2deg)}45%{transform:translateX(5px) rotate(1.5deg)}70%{transform:translateX(-3px)}100%{transform:none}}
+@keyframes goGlow{0%{box-shadow:0 0 0 0 rgba(212,255,58,.7)}30%{box-shadow:0 0 0 9px rgba(212,255,58,.35)}100%{box-shadow:0 0 0 5px rgba(212,255,58,.18)}}
+@keyframes nextRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.wp-ring.plate.last b,.wp-ring.plate.go b{color:var(--accent)}.wp-ring.plate.go b{font-size:84px}
+.climbdone .cd-n{font-family:var(--display);font-size:46px;line-height:1;color:var(--accent);font-weight:400;display:block}.climbdone .cd-w{font-family:var(--display);font-size:26px;line-height:1;font-weight:400;display:block}
+.climbdone .passed{display:flex;gap:10px;align-items:center;border:1.5px solid var(--fg);border-radius:14px;padding:10px 12px;font-size:13.5px}.climbdone .passed b{font-family:var(--display);font-size:19px;font-weight:400;text-transform:uppercase;display:block}.climbdone .passed .gi{width:24px;height:24px;flex:none}
+.summitbar{position:relative}.summitbar .chalk{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}.summitbar .chalk i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:#F4F4EF;filter:blur(1.5px);opacity:0}
+.ridge .rd-boulder{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.climbdone.anim .rd-draw{stroke-dasharray:1 1;animation:hsDraw 1.5s .3s cubic-bezier(.45,0,.25,1) both}.climbdone.anim .rd-boulder.roll{animation:rdRoll 1.5s .3s cubic-bezier(.45,0,.25,1) both}
+ .climbdone.anim .rd-plant{animation:plant .45s 1.2s cubic-bezier(.2,1.6,.4,1) both}.climbdone.anim .passed{animation:nextRise .45s 1.55s cubic-bezier(.2,1,.3,1) both}
+ .summitbar.stamp{animation:stampIn .34s .5s cubic-bezier(.6,0,.9,.6) both}.summitbar.stamp .chalk i{animation:chalk 1.3s .8s cubic-bezier(.1,.8,.3,1) both}.summitbar.stamp~*{animation:thud .3s .8s ease-out}}
+@keyframes rdRoll{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}to{transform:none}}@keyframes plant{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes stampIn{0%{opacity:0;transform:scale(1.9) rotate(-4deg)}75%{opacity:1;transform:scale(.96) rotate(-1deg)}100%{opacity:1;transform:none}}
+@keyframes chalk{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}@keyframes thud{0%,100%{transform:none}35%{transform:translateY(4px)}70%{transform:translateY(-1px)}}
+.wkstats .momslope{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}.momslope .mb{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.momslope .mb.roll{animation:rdRoll 1.4s .4s cubic-bezier(.4,0,.2,1) both}}
+.hero.sky-dawn{background:radial-gradient(30% 24% at 86% 56%,rgba(255,170,90,.5),rgba(255,122,61,0) 70%),linear-gradient(180deg,#201A2C 0%,#42222E 48%,#7E3A29 82%,#8F4529 100%)}
+.hero.sky-day{background:radial-gradient(40% 30% at 86% 6%,rgba(212,255,58,.16),rgba(212,255,58,0) 70%),linear-gradient(180deg,#141F33 0%,#1B2F4B 58%,#22405F 100%)}
+.hero.sky-dusk{background:radial-gradient(30% 24% at 14% 58%,rgba(255,140,70,.45),rgba(255,122,61,0) 70%),linear-gradient(180deg,#1B1426 0%,#3E1D35 52%,#732E25 100%)}
+.hero.sky-night{background:radial-gradient(1.2px 1.2px at 12% 14%,#fff 99%,transparent),radial-gradient(1px 1px at 28% 30%,rgba(255,255,255,.7) 99%,transparent),radial-gradient(1.4px 1.4px at 46% 10%,#fff 99%,transparent),radial-gradient(1px 1px at 63% 24%,rgba(255,255,255,.6) 99%,transparent),radial-gradient(1.2px 1.2px at 78% 12%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 32%,rgba(255,255,255,.7) 99%,transparent),radial-gradient(1px 1px at 36% 44%,rgba(255,255,255,.5) 99%,transparent),radial-gradient(1.2px 1.2px at 84% 48%,rgba(255,255,255,.6) 99%,transparent),radial-gradient(1px 1px at 6% 40%,rgba(255,255,255,.6) 99%,transparent),linear-gradient(180deg,#06070B 0%,#0C0F17 100%)}
+#splash{display:none}#splash.on{position:fixed;inset:0;z-index:200;background:#0D0E10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;animation:spFade .3s .95s ease-in both}
+#splash svg{width:260px;height:auto;overflow:visible}#splash b{font-family:var(--display);font-weight:400;font-size:40px;letter-spacing:.16em;color:#F4F4EF;animation:spIn .35s .55s ease-out both}
+#splash .sp-b{transform-box:fill-box;transform-origin:center;animation:spRoll .75s cubic-bezier(.4,0,.2,1) both}#splash .sp-rays{stroke:#D4FF3A;stroke-width:3;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 100%;animation:spIn .35s .6s ease-out both}
+@keyframes spRoll{from{transform:translate(-120px,104px) rotate(-560deg)}to{transform:none}}@keyframes spIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}@keyframes spFade{to{opacity:0}}
+/* buttons press like loading a plate: a lip underneath, the button sinks onto it */
+.btn.primary,.wp-big,.startpill{box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 58%,#000);transition:transform .08s,box-shadow .08s}
+.btn.primary:active,.wp-big:active,.startpill:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 58%,#000)}
+.wp-big .gi,.startpill .gi{transition:transform .25s}.wp-big:active .gi,.startpill:active .gi{transform:rotate(90deg)}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;width:34px;height:34px;margin-left:-17px;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#ptr svg{width:30px;height:30px}#ptr span{position:absolute;top:36px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--accent);opacity:0;transition:opacity .2s}#ptr.done span{opacity:1}
+#ptr.spin svg{animation:ptrSpin .8s linear infinite}@keyframes ptrSpin{to{transform:rotate(360deg)}}
+.hilltop{display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px;color:var(--muted)}.hilltop b{color:var(--fg);font-family:var(--display);font-size:20px;font-weight:400;text-transform:uppercase;margin-right:4px}.hilltop .gi{width:22px;height:22px;transform-origin:50% 100%}.wp-hill svg{flex:1;min-width:0;height:auto;display:block}
 .wp-hill .moved{flex:none;text-align:right;line-height:1.1}.wp-hill .moved b{font-family:var(--display);font-size:22px;display:block}.wp-hill .moved span{font-size:11px;color:var(--muted)}
 .wkstats .mom .bar{display:block;height:5px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.wkstats .mom .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .climb{gap:6px}.ridge .rd-rock{fill:var(--sunk)}.ridge .rd-lm{stroke:var(--muted);stroke-opacity:.35;stroke-dasharray:2 4}.ridge .rd-lt{font-size:10px;fill:var(--muted);font-family:var(--body)}.skyline{display:block;width:100%;height:auto}.skyline text{font-family:var(--body)}.skyline .sk-you{font-size:11px;font-weight:800;fill:var(--accent)}.skyline .sk-h{font-size:10.5px;font-weight:700;fill:var(--fg)}.skyline .sk-h.done{fill:var(--muted)}.skyline .sk-n{font-size:9.5px;fill:var(--muted)}.skyline .sk-n.you{fill:var(--accent);font-weight:800}.climb-n{font-family:var(--display);font-size:44px;line-height:1}.climbchart{display:block;width:100%;height:auto}.climbchart text{font-size:10px;fill:var(--muted);font-family:var(--body)}.climbchart text.on{fill:var(--fg);font-weight:800}
@@ -677,6 +716,9 @@ html.kb .wrap{padding-bottom:24px}
 <input type="file" id="importIn" accept="application/json,.json" hidden>
 <input type="file" id="reportIn" accept="application/json,.json" hidden>
 <input type="file" id="progIn" accept=".csv,.json,.txt,text/csv,application/json" hidden>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 300 190"><g class="sp-rays"><line x1="116.0" y1="56.0" x2="102.0" y2="56.0"/><line x1="120.6" y1="39.0" x2="108.4" y2="32.0"/><line x1="133.0" y1="26.6" x2="126.0" y2="14.4"/><line x1="150.0" y1="22.0" x2="150.0" y2="8.0"/><line x1="167.0" y1="26.6" x2="174.0" y2="14.4"/><line x1="179.4" y1="39.0" x2="191.6" y2="32.0"/><line x1="184.0" y1="56.0" x2="198.0" y2="56.0"/></g><path d="M10 190 L150 78 L290 190 Z" fill="#1A1C21"/><path d="M34 178 Q92 130 150 82" fill="none" stroke="#F4F4EF" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2 6"/><g class="sp-b"><circle cx="150" cy="62" r="16" fill="#D4FF3A"/><circle cx="150" cy="62" r="10" fill="none" stroke="#0D0E10" stroke-width="2.2"/><circle cx="150" cy="62" r="3.5" fill="#0D0E10"/><rect x="148.5" y="46.5" width="3" height="5" rx="1" fill="#0D0E10"/></g></svg><b>EPHYRA</b></div>
+<script>(function(){const s=document.getElementById("splash");let skip=false;try{skip=matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("pf-splash")}catch(e){}
+  if(skip){s.remove();return}try{sessionStorage.setItem("pf-splash","1")}catch(e){}s.classList.add("on");setTimeout(()=>s.remove(),1250)})()</script>
 
 <script>
 (function(){
@@ -1107,10 +1149,19 @@ function vsLast(cur,prev){if(!prev)return {t:"First time",c:"muted"};const a=bes
   else return {t:"Last: "+fmtSet(b),c:"muted"};
   return d>0?{t:"▲ "+fmtN(d)+u,c:"good"}:d<0?{t:"▼ "+fmtN(Math.abs(d))+u,c:"muted"}:{t:"Same as last time",c:"muted"}}
 const FEEL=[["easy","Easy"],["good","Good"],["hard","Hard"],["allout","All out"]];
-function renderWoSummary(w){const prs=w.prs||[],fresh=S.woSumFresh;
+/* Session done (canvas row 14): the climb counts up, today's trail draws itself onto the week's ridge with the boulder rolling along it,
+   a landmark passed today gets its flag planted; a new best stamps down with chalk dust. Plays once, in the first 1.5 s after saving. */
+function climbDone(w,anim){const cm=w.type==="workout"?woClimb(w):0,ws=weekStart(),t=todayKey();if(!cm||w.date<ws||w.date>t)return"";
+  const after=climbRange(ws,t).tot,before=Math.max(0,after-cm),passed=PEAKS.filter(([,h])=>h>before&&h<=after).pop(),nx=PEAKS.find(([,h])=>h>after),R=ridgeSvg(ws,anim?{anim:w.date}:{});
+  const cu=(a,b,pre,del)=>anim?` data-cu="${a}" data-to="${b}" data-pre="${pre}" data-suf=" m" data-ms="1500" data-del="${del}"`:"";
+  return `<section class="panel climbdone${anim?" anim":""}"><div class="spread" style="align-items:flex-end"><div><span class="label">Climbed</span><b class="cd-n"${cu(0,cm,"+",300)}>+${fmtClimb(cm)}</b></div>
+    <div style="text-align:right"><span class="label">This week</span><b class="cd-w"${cu(Math.round(before),Math.round(after),"",300)}>${fmtClimb(after)}</b></div></div>${R.svg}
+    ${passed?`<div class="passed">${gi("summit")}<span><b>Passed ${esc(passed[0])}</b> ${fmtClimb(passed[1])}${passed[0]==="Acrocorinth"?", the rock above ancient Ephyra":""}.${nx?" "+esc(nx[0])+" next.":""}</span></div>`:`<span class="small muted">${esc(peakLine(after))}.</span>`}</section>`}
+const CHALK=[...Array(22)].map((_,i)=>{const a=i*2.4+.3*Math.sin(i*7),d=60+((i*37)%70);return [Math.cos(a)*d,Math.sin(a)*d*.6-((i*13)%18),3+(i*5)%6]});
+function renderWoSummary(w){const prs=w.prs||[],fresh=S.woSumFresh,anim=fresh&&S.woSumAt&&Date.now()-S.woSumAt<1500&&!RM();if(anim&&prs.length&&!S.woSumBuzz){S.woSumBuzz=S.woSumAt;setTimeout(()=>buzz(100),850)}
   const parts=["warmup","cooldown"].map(p=>[p==="warmup"?"Warm-up":"Cool-down",(w[p]||[]).filter(x=>x.done)]).filter(([,l])=>l.length);
   return `<header class="top"><div><span class="label">${fmtDay(w.date)}${woMins(w)?" · "+fmtDur(woMins(w)):""}</span><h1 class="done-h">${esc(w.name||kindName(w.kind)+" session")}${fresh?`<span>Done.</span>`:""}</h1></div><button class="btn ghost" data-act="sumClose">${fresh?"Done":"‹ Back"}</button></header>
-  <div class="stack">${prs.length?`<div class="summitbar" role="status">${gi("summit")}<span><b>Summit.</b> ${esc(prs[0].name)} ${esc(prs[0].txt)}, a new best${prs.length>1?` (+${prs.length-1} more)`:""}</span></div>`:""}<section class="panel"><div class="spread"><h2>Summary</h2><span class="kbadge">${kindName(w.kind)}</span></div>${sumTiles(w,prs)}${kcalNote()}${hkOn()&&!w.hr&&w.date>=addDays(todayKey(),-2)?`<span class="small muted">Heart rate from your watch appears here once it syncs to Apple Health.</span>`:""}</section>
+  <div class="stack">${prs.length?`<div class="summitbar${anim?" stamp":""}" role="status">${anim?`<i class="chalk" aria-hidden="true">${CHALK.map(([x,y,z])=>`<i style="--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px;--s:${z}px"></i>`).join("")}</i>`:""}${gi("summit")}<span><b>Summit.</b> ${esc(prs[0].name)} ${esc(prs[0].txt)}, a new best${prs.length>1?` (+${prs.length-1} more)`:""}</span></div>`:""}${climbDone(w,anim)}<section class="panel"><div class="spread"><h2>Summary</h2><span class="kbadge">${kindName(w.kind)}</span></div>${sumTiles(w,prs)}${kcalNote()}${hkOn()&&!w.hr&&w.date>=addDays(todayKey(),-2)?`<span class="small muted">Heart rate from your watch appears here once it syncs to Apple Health.</span>`:""}</section>
   ${w.hrLog&&w.hrLog.length>2?`<section class="panel"><div class="spread"><h2>Heart rate</h2><span class="small muted">avg ${w.hr.avg} · max ${w.hr.max} bpm</span></div>${hrChart(w)}</section>`:""}
   <section class="panel"><h2>Personal bests</h2>${prs.length?prs.map(x=>`<div class="spread"><b>${gi("summit","acc")} ${esc(x.name)}</b><span style="font-variant-numeric:tabular-nums">${esc(x.txt)}</span></div>`).join("")
     :`<p class="small muted" style="margin:0">No new PBs this time. Matching your numbers still counts: strength comes from showing up week after week.</p>`}</section>
@@ -1313,7 +1364,7 @@ function rtTick(){const R=S.routine;if(!R||R.done||R.paused)return;const rt=find
 
 /* ---------- automatic updates ---------- */
 // bumped on every release; the app compares it with the live copy and refreshes itself
-const APP_VERSION="2026-12-29-1";
+const APP_VERSION="2026-12-29-2";
 /* ---------- iPhone app (App Store version, built with Capacitor): native vibration and notifications ---------- */
 function nativeSafeArea(){try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.documentElement.appendChild(d);const cs=getComputedStyle(d),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;d.remove();
   const h=Math.max(screen.height,screen.width);if(t>0||h<812)return;const top={812:47,844:47,852:59,874:62,896:48,926:47,932:59,956:62}[h]||50;
@@ -1994,11 +2045,33 @@ function barSvg(kg,W=300,H=70){const P=platesFor(kg);if(!P)return"";const cx=W/2
   return `<svg class="barload" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar loaded with ${P.L.map(p=>p[0]).join(" + ")} kg each side">${parts}</svg>`}
 function barLine(kg,name){if(!isBarbell(name))return"";const P=platesFor(kg);if(!P)return +kg>0&&+kg<20?`<div class="barwrap small muted">Lighter than an Olympic bar (20 kg)</div>`:"";
   return `<div class="barwrap">${barSvg(kg)}<span class="small muted">Bar 20 + ${P.L.map(p=>String(p[0])).join(" + ")} each side${P.rest?` (+${P.rest} kg to make up)`:""}</span></div>`}
-function setsHill(ex,si,mode){const n=ex.sets.length;if(!n)return"";const W=300,H=46,x=i=>n<2?W/2:14+i*(W-40)/(n-1),y=i=>H-10-(n<2?14:i*(H-26)/(n-1));
-  const ridge=`M0 ${H} `+ex.sets.map((_,i)=>`L${x(i).toFixed(1)} ${y(i).toFixed(1)}`).join(" ")+` L${W} ${(y(n-1)-6).toFixed(1)} L${W} ${H} Z`;
-  const marks=ex.sets.map((s,i)=>i===si?plateSvg(x(i).toFixed(1),(y(i)-9).toFixed(1),8,"var(--accent)","var(--accent-ink)"):s.done?`<circle cx="${x(i).toFixed(1)}" cy="${y(i).toFixed(1)}" r="4.5" fill="var(--accent)"/>`:`<circle cx="${x(i).toFixed(1)}" cy="${y(i).toFixed(1)}" r="4" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`).join("");
-  const kg=mode==="time"?0:ex.sets.filter(s=>s.done).reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
-  return `<div class="wp-hill"><svg viewBox="0 0 ${W} ${H+2}" role="img" aria-label="Set ${si>=0?si+1:n} of ${n}">${`<path d="${ridge}" fill="var(--sunk)"/>`}${marks}</svg>${kg?`<span class="moved"><b>${Math.round(kg).toLocaleString("en-GB")} kg</b><span>moved on this lift</span></span>`:""}</div>`}
+/* Bringing it to life (Dec 2026, canvas row 14). The sets hill: a base and one step per set; the boulder sits on the number of sets done,
+   rolls up a step (overshoots, rocks back) when a set is ticked, the trail behind it lights up, and a flag pops at the top after the last set.
+   S.hillAnim = {ei, at, from, to} is set by wpDoneSet; the roll only plays in the first 700 ms after that, so later re-renders don't replay it. */
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setsHill(ex,si,mode,ei){const n=ex.sets.length;if(!n)return"";const W=300,H=50,x=i=>14+i*(W-40)/n,y=i=>H-10-i*(H-26)/n,f=v=>v.toFixed(1);
+  const dn=ex.sets.filter(s=>s.done).length,A=S.hillAnim,live=A&&A.ei===ei&&Date.now()-A.at<700&&A.to===dn&&A.from<dn;
+  const ridge=`M0 ${H} L${f(x(0))} ${f(y(0))} `+ex.sets.map((_,i)=>`L${f(x(i+1))} ${f(y(i+1))}`).join(" ")+` L${W} ${f(y(n)-4)} L${W} ${H} Z`;
+  const seg=(a,b,cls)=>`<path class="${cls}" d="M${f(x(a))} ${f(y(a))} L${f(x(b))} ${f(y(b))}" pathLength="1" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>`;
+  const lit=live?(A.from>0?seg(0,A.from,"hs"):"")+seg(A.from,dn,"hs draw"):dn?seg(0,dn,"hs"):"";
+  const marks=ex.sets.map((s,i)=>{const cx=f(x(i+1)),cy=f(y(i+1));return i===si&&i+1!==dn?`<circle cx="${cx}" cy="${cy}" r="5.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>`:s.done?`<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--accent)"/>`:`<circle cx="${cx}" cy="${cy}" r="4" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`}).join("");
+  const r=9,bx=x(dn),by=y(dn)-r-1.5,roll=live?(()=>{const dx=x(A.from)-bx,dy=y(A.from)-r-1.5-by,d=Math.hypot(dx,dy);return ` roll" style="--dx:${f(dx)}px;--dy:${f(dy)}px;--r:${f(-d/r*57.3)}deg`})():"";
+  const top=dn===n?`<g class="hflag${live?" pop":""}"><path d="M${f(x(n)+4)} ${f(y(n))} V${f(y(n)-24)}" stroke="var(--fg)" stroke-width="1.8"/><path d="M${f(x(n)+4)} ${f(y(n)-24)} L${f(x(n)+17)} ${f(y(n)-20)} L${f(x(n)+4)} ${f(y(n)-16)} Z" fill="var(--accent)"/></g>`:"";
+  const kg=mode==="time"?0:ex.sets.filter(s=>s.done).reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),kg0=live&&mode!=="time"?kg-ex.sets.filter(s=>s.done).slice(-1).reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0):kg;
+  return `<div class="wp-hill"><svg viewBox="0 -16 ${W} ${H+18}" role="img" aria-label="${dn} of ${n} sets done${dn===n?", top of the hill":""}"><path d="${ridge}" fill="var(--sunk)"/>${lit}${marks}${top}<g class="hb${roll}">${plateSvg(f(bx),f(by),r,"var(--accent)","var(--accent-ink)")}</g></svg>${kg?`<span class="moved"><b${kg0!==kg?` data-cu="${Math.round(kg0)}" data-to="${Math.round(kg)}" data-suf=" kg"`:""}>${Math.round(kg).toLocaleString("en-GB")} kg</b><span>${dn===n?"top of the hill":"moved on this lift"}</span></span>`:""}</div>`}
+// count a number up (data-cu = from, data-to, data-pre, data-suf) after a render; once per element
+/* pull to refresh (Today, Train, You): pull down at the top of the page, a boulder rolls in, then a full sync (and Apple Health when on) */
+const PTR={};function ptrEl(){let e=document.getElementById("ptr");if(!e){e=document.createElement("div");e.id="ptr";e.setAttribute("aria-hidden","true");e.innerHTML=`<svg viewBox="-12 -12 24 24">${plateSvg(0,0,11,"var(--accent)","var(--accent-ink)")}<rect x="-1.2" y="-11" width="2.4" height="4" rx="1" fill="var(--accent-ink)"/></svg><span>Up to date</span>`;document.body.appendChild(e)}return e}
+function ptrOk(){return window.scrollY<=0&&["today","train","you"].includes(S.tab)&&!playerOn()&&!S.cFocus&&!document.querySelector("#sheetRoot>*,#viewerRoot>*")}
+document.addEventListener("touchstart",e=>{PTR.y=null;if(e.touches.length!==1||PTR.busy||!ptrOk())return;PTR.y=e.touches[0].clientY;PTR.x=e.touches[0].clientX;PTR.d=0},{passive:true});
+document.addEventListener("touchmove",e=>{if(PTR.y==null)return;const t=e.touches[0],dy=t.clientY-PTR.y,dx=t.clientX-PTR.x;if(window.scrollY>0||dy<=0||Math.abs(dx)>dy){PTR.d=0;ptrEl().style.opacity=0;return}
+  PTR.d=dy;const p=Math.min(1,dy/140),el=ptrEl();el.classList.remove("done","spin");el.style.opacity=p;el.style.transform=`translateY(${Math.min(70,dy*.5)}px)`;el.firstChild.style.transform=`rotate(${dy*3}deg)`},{passive:true});
+document.addEventListener("touchend",async()=>{if(PTR.y==null)return;PTR.y=null;const el=ptrEl();if(PTR.d<120){el.style.opacity=0;return}
+  PTR.busy=true;el.firstChild.style.transform="";el.classList.add("spin");buzz(30);try{await Promise.race([Promise.all([CL.user?fullSync():null,hkOn()&&typeof hkPull==="function"?hkPull():null]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
+  render();el.classList.remove("spin");el.classList.add("done");setTimeout(()=>{el.style.opacity=0;el.style.transform="";el.classList.remove("done");PTR.busy=false},900)},{passive:true});
+function countUps(){document.querySelectorAll("[data-cu]:not([data-cud])").forEach(el=>{el.dataset.cud="1";const a=+el.dataset.cu,b=+el.dataset.to,pre=el.dataset.pre||"",suf=el.dataset.suf||"",ms=+el.dataset.ms||650,del=+el.dataset.del||0;
+  const fmt=v=>pre+Math.round(v).toLocaleString("en-GB")+suf;if(RM()||a===b){el.textContent=fmt(b);return}el.textContent=fmt(a);const t0=performance.now()+del;
+  const step=now=>{if(!el.isConnected)return;const u=Math.min(1,Math.max(0,(now-t0)/ms)),e=1-Math.pow(1-u,3);el.textContent=fmt(a+(b-a)*e);if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 /* ---------- Sisyphus ideas (Dec 2026) ----------
    1. Momentum, the forgiving boulder: replaces the fragile streak on Today. Last 4 weeks of sessions, recent weeks weigh more (1, .75, .5, .25),
       capped at the weekly target, so a missed session rolls the boulder back a little and nothing ever resets to zero.
@@ -2024,14 +2097,14 @@ function weekClimbPlan(ws){const t=todayKey(),done=planDoneIds(),bw=null;
     if(d<=t){ofType("workout").filter(w=>w.date===d).forEach(w=>{const m=woClimb(w);if(m)segs.push(["L",m])});ofType("cardio").filter(c=>c.date===d).forEach(c=>{const m=cardioClimb(c);if(m)segs.push(["C",m])})}
     const P=myPlans().filter(p=>p.date===d&&!done.has(p.id)),plan=d>=t?P.map(p=>[isRunLike(p)?"C":"L",Math.max(60,Math.round(((MET[p.kind]||5)-1)*woMins(p)*CLIMB_METMIN))]):[];
     return {d,segs,plan,missed:d<t&&!segs.length&&P.length>0,planned:P.length>0}})}
-function ridgeSvg(ws){const t=todayKey(),D=weekClimbPlan(ws),W=320,H=190,base=H-24,top=14,x0=6,dw=(W-12)/7;
+function ridgeSvg(ws,o={}){const t=todayKey(),D=weekClimbPlan(ws),W=320,H=190,base=H-24,top=14,x0=6,dw=(W-12)/7;
   const actual=D.reduce((a,x)=>a+x.segs.reduce((b,s)=>b+s[1],0),0),planTot=actual+D.reduce((a,x)=>a+(x.d>t||!x.segs.length?x.plan.reduce((b,s)=>b+s[1],0):0),0),
     hasPlan=planTot>actual,nx=PEAKS.find(([,h])=>h>actual),ymax=Math.max(400,planTot,nx?nx[1]:actual)*1.3,y=m=>base-m/ymax*(base-top),r=v=>v.toFixed(1);
   const ti=D.findIndex(x=>x.d===t),todayDone=ti>=0&&D[ti].segs.length>0;
   // actual trail
-  let cum=0;const pts=[[x0,0]],segs=[],camps=[],rings=[];
+  let cum=0,dayAt=null;const pts=[[x0,0]],segs=[],camps=[],rings=[];
   D.forEach((x,i)=>{const xs=x0+i*dw,xe=xs+dw;if(x.d>t||(x.d===t&&!todayDone))return;
-    if(x.segs.length){let a=xs;const tot=x.segs.reduce((b,s)=>b+s[1],0);x.segs.forEach(([k,m])=>{const e=a+dw*m/tot,c0=cum,p=[[a+(e-a)*.5,c0+m*.72],[a+(e-a)*.66,c0+m*.62],[e-2,c0+m]];segs.push([k,[[a,c0],...p]]);pts.push(...p);cum+=m;a=e});pts.push([xe,cum])}
+    if(x.segs.length){let a=xs;if(x.d===o.anim)dayAt=[xs,cum];const tot=x.segs.reduce((b,s)=>b+s[1],0);x.segs.forEach(([k,m])=>{const e=a+dw*m/tot,c0=cum,p=[[a+(e-a)*.5,c0+m*.72],[a+(e-a)*.66,c0+m*.62],[e-2,c0+m]];segs.push([k,[[a,c0],...p],x.d]);pts.push(...p);cum+=m;a=e});pts.push([xe,cum])}
     else{segs.push(["R",[[xs,cum],[xe,cum]]]);pts.push([xe,cum]);if(x.missed)rings.push([xs+dw/2,cum,"M"]);else camps.push([xs+dw/2,cum])}});
   const endX=pts[pts.length-1][0],bx=ti>=0&&!todayDone?x0+ti*dw:endX;
   // plan
@@ -2048,13 +2121,13 @@ function ridgeSvg(ws){const t=todayKey(),D=weekClimbPlan(ws),W=320,H=190,base=H-
       for(const below of [0,1])for(const[x,an,a]of [[4,"start",4],[W/2,"middle",W/2-tw/2],[W-2,"end",W-2-tw]]){if(pick)break;const t1=below?yl+2:yl-13,t2=below?yl+13:yl-2;if(free(a,a+tw,t1,t2))pick={x,an,yy:below?yl+11:yl-4}}
       pick=pick||{x:4,an:"start",yy:yl-4};
       return `<text x="${pick.x}" text-anchor="${pick.an}" y="${r(pick.yy)}" class="rd-lt">${esc(txt)}</text>`}).join("");
-  const flags=LMs.filter(([,h])=>actual>=h).map(([,h])=>{for(let i=1;i<pts.length;i++){const[a1,m1]=pts[i-1],[a2,m2]=pts[i];if(m1<h&&h<=m2){const xx=a1+(a2-a1)*(h-m1)/(m2-m1),yy=y(h);return `<path d="M${r(xx)} ${r(yy)} V${r(yy-12)}" stroke="var(--fg)" stroke-width="1.4"/><path d="M${r(xx)} ${r(yy-12)} L${r(xx+8)} ${r(yy-9.5)} L${r(xx)} ${r(yy-7)} Z" fill="var(--fg)"/>`}}return""}).join("");
+  const flags=LMs.filter(([,h])=>actual>=h).map(([,h])=>{const nw=dayAt&&h>dayAt[1];for(let i=1;i<pts.length;i++){const[a1,m1]=pts[i-1],[a2,m2]=pts[i];if(m1<h&&h<=m2){const xx=a1+(a2-a1)*(h-m1)/(m2-m1),yy=y(h);return `<g${nw?` class="rd-plant"`:""}><path d="M${r(xx)} ${r(yy)} V${r(yy-12)}" stroke="var(--fg)" stroke-width="1.4"/><path d="M${r(xx)} ${r(yy-12)} L${r(xx+8)} ${r(yy-9.5)} L${r(xx)} ${r(yy-7)} Z" fill="var(--fg)"/></g>`}}return""}).join("");
   const tent=(cx,m,dim)=>{const yy=y(m)-3;return `<path d="M${r(cx-6.5)} ${r(yy)} L${r(cx)} ${r(yy-9)} L${r(cx+6.5)} ${r(yy)} Z M${r(cx-2)} ${r(yy)} L${r(cx)} ${r(yy-3.6)} L${r(cx+2)} ${r(yy)}" fill="none" stroke="var(--muted)" stroke-opacity="${dim?.6:1}" stroke-width="1.4" stroke-linejoin="round"/>`};
   const poly=pts.map(([a,m])=>r(a)+","+r(y(m))).join(" ");
-  const trail=segs.map(([k,p])=>`<polyline points="${p.map(([a,m])=>r(a)+","+r(y(m))).join(" ")}" fill="none" stroke="${k==="L"?"var(--accent)":k==="C"?"var(--run)":"var(--muted)"}" stroke-opacity="${k==="R"?.6:1}" stroke-width="${k==="R"?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+  const trail=segs.map(([k,p,d])=>`<polyline${dayAt&&d===o.anim?` class="rd-draw" pathLength="1"`:""} points="${p.map(([a,m])=>r(a)+","+r(y(m))).join(" ")}" fill="none" stroke="${k==="L"?"var(--accent)":k==="C"?"var(--run)":"var(--muted)"}" stroke-opacity="${k==="R"?.6:1}" stroke-width="${k==="R"?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
   const rg=rings.map(([a,m,k])=>k==="M"?`<circle cx="${r(a)}" cy="${r(y(m)-5)}" r="4.5" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>`:`<circle cx="${r(a)}" cy="${r(y(m))}" r="4.5" fill="var(--surface)" stroke="${k==="L"?"var(--accent)":"var(--run)"}" stroke-width="1.8"/>`).join("");
   const labels=D.map((x,i)=>`<text x="${r(x0+(i+.5)*dw)}" y="${H-5}" text-anchor="middle"${x.d===t?' class="on"':""}>${"MTWTFSS"[i]}</text>`).join("");
-  const by=y(cum)-8,boulder=`<g class="rd-boulder"><circle cx="${r(bx)}" cy="${r(by)}" r="7.5" fill="var(--accent)"/><circle cx="${r(bx)}" cy="${r(by)}" r="4.6" fill="none" stroke="#0D0E10" stroke-width="1.4"/><circle cx="${r(bx)}" cy="${r(by)}" r="1.7" fill="#0D0E10"/></g>`;
+  const by=y(cum)-8,rollV=dayAt&&todayDone&&bx===endX?`--dx:${r(dayAt[0]-bx)}px;--dy:${r(y(dayAt[1])-y(cum))}px;--r:${r(-Math.hypot(dayAt[0]-bx,y(dayAt[1])-y(cum))/7.5*57.3)}deg`:"",boulder=`<g class="rd-boulder${rollV?" roll":""}"${rollV?` style="${rollV}"`:""}><circle cx="${r(bx)}" cy="${r(by)}" r="7.5" fill="var(--accent)"/><circle cx="${r(bx)}" cy="${r(by)}" r="4.6" fill="none" stroke="#0D0E10" stroke-width="1.4"/><circle cx="${r(bx)}" cy="${r(by)}" r="1.7" fill="#0D0E10"/></g>`;
   // what the plan gets you
   let planLine="";if(hasPlan&&ti>=0){let c3=cum;const passed=[];D.forEach((x,i)=>{if(i<ti||(i===ti&&todayDone))return;const m=x.plan.reduce((b,s)=>b+s[1],0);if(!m)return;PEAKS.forEach(([n,h])=>{if(c3<h&&c3+m>=h&&h>actual)passed.push([n,x.d])});c3+=m});
     if(passed.length){const[n,d]=passed[passed.length-1];planLine=`Stick to the plan and you pass ${n} ${d===t?"today":d===addDays(t,1)?"tomorrow":"on "+fmtDay(d).split(/[ ,]/)[0]}.`}}
@@ -2120,9 +2193,16 @@ function ascentsPanel(){const L=ascents();if(!L.length)return"";const t=todayKey
       return `<div class="asc${cur?" cur":fin?" fin":" next"}"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M2 30 L20 6 L38 30 Z" fill="${cur?"var(--accent)":"var(--sunk)"}"/>${fin?`<path d="M20 6 V0 L27 2.5 L20 5" fill="var(--fg)"/>`:""}</svg>
         <span><b>Ascent ${A.no}: ${esc(A.name||"Programme")}</b><span class="small muted">${cur?`You are here · ${A.done} of ${A.n} sessions${A.weeks?" · "+A.weeks+" weeks":""}`:fin?`Completed ${fmtDay(A.last)} · ${A.done} of ${A.n} sessions`:`Starts ${fmtDay(A.first)}`}</span>${cur?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</span></div>`}).join("")}</div>
     <span class="small muted">Summit = a new best · Ascent = a training block · Descent = deload week · Camp = rest day</span></section>`}
-window.PFSIS={report:n=>buildReport(n||4),flags:c=>clientFlags(c),ridge:ws=>ridgeSvg(ws||weekStart()),skyline:m=>skylineSvg(m),peaks:()=>PEAKS,momentum:()=>momentum(),woClimb:w=>woClimb(w),cardioClimb:c=>cardioClimb(c),ascentsPanel:()=>ascentsPanel(),woSummary:w=>renderWoSummary(w)}; // used by tests/tsisyphus.mjs
+window.PFSIS={state:()=>S,sky:h=>skyPhase(h),report:n=>buildReport(n||4),flags:c=>clientFlags(c),ridge:ws=>ridgeSvg(ws||weekStart()),skyline:m=>skylineSvg(m),peaks:()=>PEAKS,momentum:()=>momentum(),woClimb:w=>woClimb(w),cardioClimb:c=>cardioClimb(c),ascentsPanel:()=>ascentsPanel(),woSummary:w=>renderWoSummary(w)}; // used by tests/tsisyphus.mjs
+// Today's sky follows the clock (canvas row 14): sunrise 05-10, day 10-16, sunset 16-20, night with stars after that
+function skyPhase(h){h=h==null?new Date().getHours():h;return h>=5&&h<10?"dawn":h>=10&&h<16?"day":h>=16&&h<20?"dusk":"night"}
+// momentum as a boulder on a slope; it rolls from where it was last time you looked (back a little after a missed session, up after training)
+function momSlope(m){const k="pf-mom:"+PROF.active,prev=lsGet(k),W=100,H=24,px=v=>8+v/100*(W-16),py=v=>H-6-v/100*(H-12),f=v=>v.toFixed(1);
+  if(String(prev)!==String(m))setTimeout(()=>lsSet(k,String(m)),0);const p0=prev==null?m:+prev,mv=p0!==m&&!RM(),dx=px(p0)-px(m),dy=py(p0)-py(m);
+  return `<svg class="momslope" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M0 ${H} L0 ${f(py(0)+2)} L${W} ${f(py(100)-2)} L${W} ${H} Z" fill="var(--sunk)"/><path d="M0 ${f(py(0)+2)} L${W} ${f(py(100)-2)}" stroke="var(--muted)" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2 3"/>
+    <g class="mb${mv?" roll":""}"${mv?` style="--dx:${f(dx)}px;--dy:${f(dy)}px;--r:${f(-dx/5*57.3)}deg"`:""}>${plateSvg(f(px(m)),f(py(m)-5.5),5,"var(--accent)","var(--accent-ink)")}</g></svg>`}
 function todayHero(rsc){const I=heroInfo(),n=QUOTES.length,qi=(((dayIndex()+(S.quoteShift||0))%n)+n)%n,first=String((S.docs.profile&&S.docs.profile.name)||activeProf().name||"").trim().split(/\s+/)[0],st=planStreak().n;
-  return `<section class="hero${LOOK.photo?" photo":""}"><div class="hero-top"><span class="dt"><button data-act="prevDay" aria-label="Previous day">‹</button>${fmtDay(S.day)}${st?" · "+gi("boulder")+" "+st:""}</span>
+  return `<section class="hero${LOOK.photo?" photo":S.day===todayKey()?" sky-"+skyPhase():""}"><div class="hero-top"><span class="dt"><button data-act="prevDay" aria-label="Previous day">‹</button>${fmtDay(S.day)}${st?" · "+gi("boulder")+" "+st:""}</span>
       <span class="hbtns"><button class="iconbtn" data-act="themeToggle" aria-label="Switch to ${curTheme()==="dark"?"light":"dark"} mode">${curTheme()==="dark"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'}</button>${rsc!=null?`<button class="rd" data-tab="recover" aria-label="Readiness ${rsc}, open Recover"><b>${rsc}</b>ready</button>`:`<button class="rd" data-act="rdPopOpen">Check in</button>`}</span></div>
     <div><div class="hero-k">${esc((first?first+" · ":"")+I.k)}</div><h1 class="hero-h${String(I.h).length>16?" long":""}">${esc(I.h)}</h1></div>
     ${LOOK.photo?"":weekMountain()}
@@ -2146,7 +2226,7 @@ function todayBody(){const I=heroInfo(),t=todayKey(),ws=weekStart(),G=myGoals()[
   const ciDue=!S.docs["ci_"+ws]&&days>=5;let gb="";
   if(G){const P=goalProgress(G);gb=`<button class="goalbar" data-act="goGoals"><span class="gt"><span class="label">${G.coach?"Your goal · from "+esc(G.coachBy):"Your goal"}</span><span class="small muted">${G.by?"by "+fmtDay(G.by):esc(P.label)}</span></span><span class="gt"><b>${esc(goalName(G))}</b><b style="color:${P.status==="behind"?"var(--carb)":"var(--accent)"}">${Math.round(P.pct*100)}%</b></span><span class="bar"><i style="width:${Math.round(P.pct*100)}%;background:${P.status==="behind"?"var(--carb)":"var(--accent)"}"></i></span></button>`}
   return `${coachNote(I.cp)}${I.act}${I.cp?todayLifts(I.cp):""}${gb}
-    <div class="wkstats"><div><b>${done}${planned&&planned>=done?"/"+planned:""}</b><span>${done===1&&!planned?"Session":"Sessions"} this week</span></div>${NUM()?`<div><b>${pd}/${days}</b><span>Protein days</span></div>`:`<div><b>${(settings().habits||[]).filter(h=>(dayDoc(t).habits||{})[h]).length}/${(settings().habits||[]).length}</b><span>Habits today</span></div>`}<div class="mom"><b>${momentum()}%</b><span>Momentum</span><i class="bar"><i style="width:${momentum()}%"></i></i></div></div>
+    <div class="wkstats"><div><b>${done}${planned&&planned>=done?"/"+planned:""}</b><span>${done===1&&!planned?"Session":"Sessions"} this week</span></div>${NUM()?`<div><b>${pd}/${days}</b><span>Protein days</span></div>`:`<div><b>${(settings().habits||[]).filter(h=>(dayDoc(t).habits||{})[h]).length}/${(settings().habits||[]).length}</b><span>Habits today</span></div>`}<div class="mom"><b>${momentum()}%</b><span>Momentum</span>${momSlope(momentum())}</div></div>
     ${!G?`<button class="btn ghost" style="align-self:flex-start;padding:2px 0" data-act="goGoals">+ Set a goal</button>`:""}
     ${summitCard()}${climbPanel()}
     ${recoveryRow()}${watchPrompt()}${pulseRow()}
@@ -2366,7 +2446,8 @@ function wpUnfinished(dw){const st=wpSteps(dw),left=dw.exercises.map((e,ei)=>({e
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="wpGo" data-v="${go}">Finish ${n>1?"them":"it"} now</button><button class="btn" data-act="wpMarkAll">I did ${n>1?"them":"it"}, tick ${n>1?"all":"it"}</button></div>
     <span class="small muted">Or save below and ${n>1?"they're":"it's"} left out.</span></section>`}
 function wpDoneSet(){if(!wpEnsureName())return;const dw=S.draftWorkout,cur=wpSteps(dw)[S.wp.step],ex=dw.exercises[cur.ei],si=wpCurSet(ex),st=ex.sets[si];if(!st)return;
-  st.done=true;if(st.kg==="")st.kg=0;S.wp.si=null;buzz(30);
+  const dn0=ex.sets.filter(x=>x.done).length;st.done=true;if(st.kg==="")st.kg=0;S.wp.si=null;buzz(30);S.hillAnim={ei:cur.ei,at:Date.now(),from:dn0,to:dn0+1};
+  if(!ex.sets.some(x=>!x.done)){const kg=ex.sets.reduce((a,x)=>a+(+x.kg||0)*(+x.reps||0),0);S.hillTop={name:ex.name,kg:exMode(ex.name,ex.mode)==="time"?0:Math.round(kg),at:Date.now()};buzz(100)}
   // more sets: rest; last set: move on (rest before the next exercise, straight to cool-down/finish otherwise)
   const more=ex.sets.some(x=>!x.done),nxt=wpSteps(dw)[S.wp.step+1];
   if(more)startRest(restFor(dw,ex));else if(nxt&&nxt.t==="ex"){S.wp.step++;startRest(restFor(dw,ex))}render()}
@@ -2393,11 +2474,13 @@ function workoutPlayer(){const dw=S.draftWorkout,steps=wpSteps(dw);if(!S.wp)S.wp
   if(R&&cur.t==="ex"){const left=Math.max(0,(R.end-Date.now())/1000),ex=dw.exercises[cur.ei],si=wpCurSet(ex),nextEx=si<0?dw.exercises[cur.ei+1]:null,st=si>=0?ex.sets[si]:null,md=exMode(ex.name,ex.mode),last=[...ex.sets].reverse().find(x=>x.done);
     const val=x=>md==="time"?(+x.secs||0)+" s"+(+x.kg?" +"+fmtN(+x.kg)+" kg":""):(+x.kg?fmtN(+x.kg)+" × ":"")+(x.reps||0),kgStep=dw.kind==="gym"||dw.kind==="functional"?2.5:1,canAsk=NATIVE?/^prompt/.test(nPerm||""):"Notification" in window&&Notification.permission==="default";
     return `<div class="player">${head}<div class="wp-body wp-rest">
-      <div class="wp-ring plate" id="wpRing" style="--p:${R.fired?100:Math.min(100,(1-left/R.total)*100).toFixed(1)}"><div><span class="label stamp-t">${R.fired?"Rest over":"Rest"}</span><i class="stamp-b" aria-hidden="true">Ephyra</i><b id="wpRest">${R.fired?"Go!":mmss(left)}</b><span>of ${mmss(R.total)}</span></div></div>
+      <div class="wp-ring plate${R.fired?" go":left<=3.05?" last":""}" id="wpRing" style="--p:${R.fired?100:Math.min(100,(1-left/R.total)*100).toFixed(1)}"><div><span class="label stamp-t">${R.fired?"Rest over":"Rest"}</span><i class="stamp-b" aria-hidden="true">Ephyra</i><b id="wpRest">${R.fired?"Go":mmss(left)}</b><span>of ${mmss(R.total)}</span></div></div>
+      ${(()=>{const A=S.hillAnim,top=S.hillTop&&R.t0>=S.hillTop.at-1500&&!last&&A&&A.ei!==cur.ei&&dw.exercises[A.ei],hx=top?dw.exercises[A.ei]:ex;return setsHill(hx,top?-1:si,exMode(hx.name,hx.mode),top?A.ei:cur.ei)})()}
+      ${S.hillTop&&R.t0>=S.hillTop.at-1500&&!last?`<div class="hilltop">${gi("summit","acc")}<span><b>Top of the hill.</b> ${S.hillTop.kg?S.hillTop.kg.toLocaleString("en-GB")+" kg on ":""}${esc(S.hillTop.name||"that lift")}</span></div>`:""}
       ${last?`<span class="small muted" style="text-align:center">Set ${ex.sets.indexOf(last)+1} logged · ${esc(val(last))}${last.rir!==""&&last.rir!=null?" · "+last.rir+" in reserve":""}</span>`:""}
       ${hrNow()?`<span class="small" style="text-align:center"><span class="hrdot">♥</span> <b class="hrlive">${hrNow().bpm}</b> bpm · <span class="hrzone"></span> <span class="muted hrsrc"></span> <span class="muted" id="hrDown"></span></span>`:""}
       <div class="wp-trio"><button class="btn" data-act="restAdj" data-d="-15">−15 s</button><button class="btn" data-act="restAdj" data-d="15">+15 s</button><button class="btn" data-act="restSkip">Skip</button></div>
-      <section class="panel wp-next"><span class="label">Up next${st?" · set "+(si+1)+" of "+ex.sets.length:""}</span>
+      <section class="panel wp-next${R.fired?" rise":""}"><span class="label">Up next${st?" · set "+(si+1)+" of "+ex.sets.length:""}</span>
         ${st?`<div class="spread" style="align-items:baseline"><b class="wp-nx">${esc(ex.name||"Exercise")}</b><b class="wp-nx" id="wpNextVal">${esc(val(st))}</b></div>
           <div class="wp-quad">${md==="time"?`<button data-act="wpAdj" data-f="secs" data-d="-5">−5 s</button><button data-act="wpAdj" data-f="secs" data-d="5">+5 s</button>`:`<button data-act="wpAdj" data-f="kg" data-d="-${kgStep}">−${fmtN(kgStep)}</button><button data-act="wpAdj" data-f="kg" data-d="${kgStep}">+${fmtN(kgStep)}</button><button data-act="wpAdj" data-f="reps" data-d="-1">−1 rep</button><button data-act="wpAdj" data-f="reps" data-d="1">+1 rep</button>`}</div>
           <span class="small muted">Adjust now, while you rest.</span>`
@@ -2439,7 +2522,7 @@ function workoutPlayer(){const dw=S.draftWorkout,steps=wpSteps(dw);if(!S.wp)S.wp
       ?`<section class="exdemo"><div class="demo-wrap">${demoSVG(ex.name,150)}</div><div class="exdemo-txt"><span class="label">Works</span><b>${esc(demoMuscles(ex.name))}</b><span class="small muted">${esc(demoTip(ex.name))}</span>
         <span class="row" style="gap:10px"><a class="vidlink" href="${videoLink(ex.name)}" target="_blank" rel="noopener">▶ Video</a><button class="btn ghost" data-act="demoToggle" data-v="${esc(ex.name)}">Hide</button></span></div></section>`
       :`<button class="howto" data-act="demoToggle" data-v="${esc(ex.name)}">${demoSVG(ex.name,40,1)}<span>How to do it · <b>${esc(demoMuscles(ex.name))}</b></span></button>`})():ex.name&&S.wpRename!==cur.ei?`<a class="howto" href="${videoLink(ex.name)}" target="_blank" rel="noopener"><span class="howto-play" aria-hidden="true">▶</span><span>How to do it · <b>watch a video</b></span></a>`:""}
-    ${setsHill(ex,si,mode)}
+    ${setsHill(ex,si,mode,cur.ei)}
     <div class="wp-sets">${ex.sets.map((x,i)=>`<button class="wp-chip sw-row${x.done?" done":""}${i===si?" cur":""}" data-act="wpSet" data-i="${i}" data-ei="${cur.ei}" data-si="${i}">${x.done?fmtSet(x):"Set "+(i+1)}</button>`).join("")}<button class="wp-chip add" data-act="wpAddSet" aria-label="Add a set">+</button></div>
     ${st&&mode!=="time"&&!bw?barLine(st.kg,ex.name):""}
     ${st?`<div class="wp-pair">
@@ -2957,7 +3040,7 @@ function render(){bumpDocs();
     vr.innerHTML=workoutPlayer();const np=vr.querySelector(".player"),key=wpScreenKey();S._wpKey=key;
     if(np){wpWrapFoot(np);np.scrollTop=S._wpScroll[key]||0;if(fk){const el=np.querySelector(fk);if(el){el.focus({preventScroll:true});try{if(sel!=null)el.setSelectionRange(sel,sel)}catch(e){}}}wpPinFoot()}
     document.getElementById("restbar").hidden=true;cfMini();return}
-  document.getElementById("viewerRoot").innerHTML=S.tab==="you"&&S.youView==="body"?photoViewer():S.scan?scanView():S.routine?routineRunner():S.cLive&&S.cFocus?cardioFocus():"";cfMini();setTimeout(routeMapsInit,0);if(S.cLive&&S.cFocus)setTimeout(hrPaint,0);if(S.scan)scanAttach();if(S.pwShow&&!document.querySelector(".pwwrap"))S.pwShow=false;if(document.documentElement.classList.contains("kb"))setTimeout(kbCheck,0);
+  document.getElementById("viewerRoot").innerHTML=S.tab==="you"&&S.youView==="body"?photoViewer():S.scan?scanView():S.routine?routineRunner():S.cLive&&S.cFocus?cardioFocus():"";cfMini();setTimeout(routeMapsInit,0);setTimeout(countUps,0);if(S.cLive&&S.cFocus)setTimeout(hrPaint,0);if(S.scan)scanAttach();if(S.pwShow&&!document.querySelector(".pwwrap"))S.pwShow=false;if(document.documentElement.classList.contains("kb"))setTimeout(kbCheck,0);
   renderTabs();
   const app=document.getElementById("app");
   const fe=document.activeElement, fid=fe&&fe.id, sel=fe&&fe.selectionStart;
@@ -3641,7 +3724,10 @@ function tickRest(){const R=S.rest,el=document.getElementById("restbar");if(!R){
   if(S.lock){el.hidden=true;return}
   if(playerOn()){el.hidden=true;const left=(R.end-Date.now())/1000,t=document.getElementById("wpRest"),ring=document.getElementById("wpRing");
     if(left<=0&&!R.fired){R.fired=true;restFire(R);restServer(null);notifyRestOver();render();setTimeout(()=>{if(S.rest===R){stopRest();render()}},2500);return}
-    if(t&&!R.fired){t.textContent=mmss(left);ring&&ring.style.setProperty("--p",Math.min(100,(1-left/R.total)*100).toFixed(1))}else if(!t&&!R.fired)render();return}
+    if(t&&!R.fired){t.textContent=mmss(left);ring&&ring.style.setProperty("--p",Math.min(100,(1-left/R.total)*100).toFixed(1));
+      // the last 3 seconds: the numbers turn lime, the plate's rim flashes and a light buzz on each second
+      const sec=Math.ceil(left);if(ring&&sec<=3&&sec>=1&&R.pulsed!==sec){R.pulsed=sec;ring.classList.add("last");ring.classList.remove("pulse");void ring.offsetWidth;ring.classList.add("pulse");if(restCfg().vibrate)buzz(30)}}
+    else if(!t&&!R.fired)render();return}
   const left=(R.end-Date.now())/1000,over=left<=0;
   if(over&&!R.fired){R.fired=true;restFire(R);restServer(null);notifyRestOver();setTimeout(()=>{if(S.rest===R)stopRest()},4000)}
   const html=`<div style="flex:1;min-width:0"><div class="lbl">${over?"Rest over":"Rest"}</div><div class="t" id="restTime">${over?"Go!":mmss(left)}</div><div class="prog"><i style="width:${over?100:Math.min(100,(1-left/R.total)*100).toFixed(1)}%"></i></div></div>
@@ -5474,7 +5560,7 @@ document.addEventListener("click",e=>{
       ["warmup","cooldown"].forEach(p=>w[p]=(w[p]||[]).filter(x=>String(x.name||"").trim()).map(x=>({name:x.name.trim(),detail:x.pick?`${x.pick} · ${x.mins||5} min`:x.sel&&x.sel.length?x.sel.map(n=>n.split(",")[0]+" × "+drillTarget(x,n)).join(", "):(x.detail||""),done:!!x.done||!!(x.sub&&x.sub.length),...(x.log&&x.log.length?{log:x.log}:{})})));
       if(!w.exercises.length&&!w.warmup.some(x=>x.done)&&!w.cooldown.some(x=>x.done)){toast("Nothing to save yet. Log a set, or tick off your warm-up");break}
       if(w.started){w.mins=Math.max(1,Math.round(((w.ended||Date.now())-w.started)/60000))}delete w.lastAct;delete w._auto;delete w._repeat;(w.exercises||[]).forEach(e=>{delete e.planSets});{const sm=hrSummary(w.hrLog,hrMaxFor(w.forClient));if(sm){w.hr=sm;w.hrAt=Date.now();w.hrLog=hrThin(w.hrLog)}else delete w.hrLog}if(HRL.state!=="off")hrStop();if(w.forClient){saveClientSession(w);break}const id="wo_"+Date.now(),prs=typeof findPRs==="function"?findPRs(w):[];if(prs.length)w.prs=prs;
-      S.draftWorkout=null;S.wp=null;S.wpEnd=false;stopRest();wakeOff();S.woSum=id;S.woSumFresh=true;S.tab="train";save(id,w);window.scrollTo(0,0);setTimeout(()=>pushReports(true),2000);hkSaveWorkout(id);toast(prs.length?` New personal best${prs.length>1?"s":""}: ${prs.map(x=>x.name).join(", ")}`:"Session saved");break}
+      S.draftWorkout=null;S.wp=null;S.wpEnd=false;stopRest();wakeOff();S.woSum=id;S.woSumFresh=true;S.woSumAt=Date.now();S.tab="train";save(id,w);window.scrollTo(0,0);setTimeout(()=>pushReports(true),2000);hkSaveWorkout(id);toast(prs.length?` New personal best${prs.length>1?"s":""}: ${prs.map(x=>x.name).join(", ")}`:"Session saved");break}
     case "woSum":S.woSum=ds.id;S.woSumFresh=false;S.tab="train";render();window.scrollTo(0,0);break;
     case "sumClose":S.woSum=null;S.woSumFresh=false;render();window.scrollTo(0,0);break;
     case "goProgress":S.woSum=null;S.woSumFresh=false;S.tab="you";S.youView="progress";render();window.scrollTo(0,0);break;
