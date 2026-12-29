@@ -1,7 +1,7 @@
 // Bringing it to life (canvas row 14): opening screen, set done roll, rest-end pulse/GO, top of the hill, session-done climb, new-best stamp, sky by time, momentum slope, pull to refresh
 import { createRequire } from 'module';const { chromium } = createRequire(import.meta.url)('playwright');
 const b=await chromium.launch();const errs=[],fails=[];const check=(c,m)=>{console.log((c?'ok  ':'FAIL ')+m);if(!c)fails.push(m)};
-const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true});await ctx.addInitScript(()=>{try{localStorage.setItem('pf-rdpopoff','1')}catch(e){}});
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,timezoneId:'Europe/London'});await ctx.addInitScript(()=>{try{localStorage.setItem('pf-rdpopoff','1')}catch(e){}});
 await ctx.route('**/cdn.jsdelivr.net/**',r=>r.abort());await ctx.route(/supabase\.co/,r=>r.abort());
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8767/');
 check(await p.locator('#splash.on').count()===1,'opening screen shows on first open');
@@ -16,7 +16,12 @@ await p.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('hp
 await p.reload();await p.waitForTimeout(1500);
 // Today: sky and momentum
 const sky=await p.evaluate(()=>[...document.querySelector('.hero').classList].find(c=>c.startsWith('sky-')));const want=await p.evaluate(()=>PFSIS.sky());check(sky==='sky-'+want,'Today sky follows the clock: '+sky);
-check(JSON.stringify(await p.evaluate(()=>[5,9,10,15,16,19,20,4].map(h=>PFSIS.sky(h))))==='["dawn","dawn","day","day","dusk","dusk","night","night"]','sky phases by hour');
+const ph=await p.evaluate(()=>['2026-12-29T07:45','2026-12-29T12:00','2026-12-29T15:45','2026-12-29T17:47','2026-12-29T23:30','2026-06-21T21:00','2026-06-21T13:00'].map(d=>PFSIS.sky(d)));
+check(JSON.stringify(ph)==='["dawn","day","dusk","eve","night","dusk","day"]','sky follows the real sun (winter evening at 17:47 is after dark): '+ph.join(','));
+const sun=await p.evaluate(()=>[PFSIS.sun('2026-12-29T12:00'),PFSIS.sun('2026-06-21T12:00')]);const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+check(Math.abs(mins(sun[0][0])-486)<=12&&Math.abs(mins(sun[0][1])-958)<=12&&Math.abs(mins(sun[1][0])-283)<=12&&Math.abs(mins(sun[1][1])-1281)<=12,'London sunrise/sunset close to real times (Dec 08:06/15:58, Jun 04:43/21:21): '+JSON.stringify(sun));
+check(await p.evaluate(()=>PFSIS.greet('2026-12-29T17:47'))==='Good evening','greeting follows the clock');
+check(await p.locator('.hero .hsky').count()===1&&/Sun(rise|set) \d\d:\d\d/i.test(await p.locator('.hero .hsky-t').innerText()),'sun or moon in the sky with the next sunrise/sunset time');
 check(await p.locator('.wkstats .mom svg.momslope .mb').count()===1,'momentum boulder on a slope');
 const act=(a,v)=>p.evaluate(([a,v])=>{const x=document.createElement('button');x.dataset.act=a;if(v!=null)x.dataset.v=v;document.body.appendChild(x);x.click();x.remove()},[a,v]);
 // pull to refresh
